@@ -39,6 +39,10 @@ import { buildPlannedEntry, buildSessionEntry, plannedConfigOf, builtOutOfProgre
 import { routineChangesFromEntry, updateRoutineFromEntry } from '../lib/routines.js'
 import { sessionNoProg, setSessionNoProg, setEntryNoProg, joinSessionNoProg } from '../lib/session-noprog.js'
 import { glyphOf } from '../lib/glyphs.js'
+// Fork: the workout's screens in Home's parts (views/home.css + views/workout.css)
+import { routineColor } from '../lib/day-colors.js'
+import './home.css'
+import './workout.css'
 import { markAllSetsDone, sessionHistory } from '../lib/backfill.js'
 import { bindWatchActions, markDiscarded } from '../lib/watch-sync.js'
 import { bestSetFor } from '../lib/exercise-history.js'
@@ -66,24 +70,29 @@ function StartChooser() {
   const todayOvr = S.dayPlan[todayISO()] !== undefined && pinState(S, S.dayPlan[todayISO()]) !== 'done' // a fulfilled pin is no override
   const idSet = new Set(todayIds)
   const others = S.routines.filter(r => !idSet.has(r.id))
-  return <div className="narrow">
-    <div className="hdr"><div><h1>{t('Start workout')}</h1><div className="sub">{t(DAYN[new Date().getDay()])} · {todayRoutines.length ? t('today is {0}', todayName) : t('rest day, but no one’s stopping you')}</div></div></div>
-    {todayRoutines.length > 0 && <div className="card" style={{ borderColor: 'var(--acc)' }}>
-      <h2 className="accent">{t("Today's plan")}{todayOvr ? ' · ' + t('rescheduled') : ''}</h2>
-      <div className="row between" style={{ marginBottom: 12 }}>
-        <div><div className="big">{todayName}</div><div className="muted small">{exCount(todayRoutines.reduce((n, r) => n + r.ex.length, 0))}</div></div>
-        <span className="lrow-i" style={{ width: 38, height: 38, borderRadius: 9, fontSize: 22 }}><Icon name={glyphOf(todayRoutines[0].emoji)} /></span>
-      </div>
-      <Button variant="primary" icon="play" onClick={() => startFlow(todayIds)}>{t('Start {0}', todayName)}</Button>
+  // Fork: Home's parts (views/home.css). Today's day is Home's day card in the day's own colour
+  // with its Start; the other days are one block like Home's "Recent", a round play on each; the
+  // freestyle workout is the outlined capsule under them.
+  const dc = id => ({ '--dc': routineColor(S, id) })
+  return <div className="home narrow wk-start">
+    <div className="wk-head"><h1>{t('Start workout')}</h1>
+      <div className="sub">{t(DAYN[new Date().getDay()])} · {todayRoutines.length ? t('today is {0}', todayName) : t('rest day, but no one’s stopping you')}</div></div>
+    {todayRoutines.length > 0 && <div className="hm-card wk-today" style={dc(todayIds[0])}>
+      <div className="top"><span className="gl"><Icon name={glyphOf(todayRoutines[0].emoji)} /></span>
+        <div><div className="k">{t("Today's plan")}{todayOvr ? ' · ' + t('rescheduled') : ''}</div><div className={'ttl' + (todayName.length > 22 ? ' long' : '')}>{todayName}</div></div></div>
+      <div className="meta">{exCount(todayRoutines.reduce((n, r) => n + r.ex.length, 0))}</div>
+      <div className="row2"><button className="hm-go" onClick={() => startFlow(todayIds)}><span className="pc"><Icon name="play" /></span>{t('Start')}</button></div>
     </div>}
-    {others.length > 0 && <><h4 className="sec">{t('Other routines')}</h4>
-      <div className="list">{others.map(r => <div key={r.id} className="item" onClick={() => startFlow([r.id])}>
-        <span className="lrow-i"><Icon name={glyphOf(r.emoji)} /></span>
-        <div className="grow"><div className="tt">{r.name}</div><div className="ss">{exCount(r.ex.length)}</div></div>
-        <span className="tag acc">{t('Start')}</span></div>)}</div></>}
-    <div style={{ height: 14 }} />
-    <Button icon="shuffle" onClick={() => startFlow([])}>{t('Freestyle workout (pick as you go)')}</Button>
-    {!S.routines.length && <><div style={{ height: 10 }} /><Button variant="primary" onClick={() => nav('/plan')}>{t('Build a plan first')}</Button></>}
+    {others.length > 0 && <section className="hm-rec wk-others">
+      {todayRoutines.length > 0 && <div className="rh"><span>{t('Other routines')}</span></div>}
+      {others.map(r => <button key={r.id} className="hm-ri" style={dc(r.id)} onClick={() => startFlow([r.id])}>
+        <span className="gx"><Icon name={glyphOf(r.emoji)} /></span>
+        <span className="l"><b>{r.name}</b><small>{exCount(r.ex.length)}</small></span>
+        <span className="wk-play" aria-hidden="true"><Icon name="play" /></span>
+      </button>)}
+    </section>}
+    <button className="hm-ghost wk-free" onClick={() => startFlow([])}><Icon name="shuffle" />{t('Freestyle workout (pick as you go)')}</button>
+    {!S.routines.length && <button className="hm-go wk-build" onClick={() => nav('/plan')}><span className="pc"><Icon name="calendar" /></span>{t('Build a plan first')}</button>}
   </div>
 }
 

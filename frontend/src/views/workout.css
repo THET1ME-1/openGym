@@ -1,0 +1,18 @@
+/* Fork: the workout's screens in Home's parts (home.css). The start chooser first: today's day on
+   Home's day card, the other days in one block like "Recent", the freestyle workout as the
+   outlined capsule. Tokens only (lib/theme.js) and the days' own colours (lib/day-colors.js). */
+
+.wk-start{padding-top:4px}
+.wk-head{padding:8px 4px 14px}
+.wk-head h1{font-size:clamp(30px,9vw,38px);font-weight:500;letter-spacing:-.02em;line-height:1.05}
+.wk-head .sub{font-size:14.5px;color:var(--label-2);margin-top:6px}
+.wk-today{margin-bottom:8px}
+.wk-today .row2 .hm-go{flex:1 1 auto}
+.wk-others{margin-bottom:8px}
+.wk-others:not(:has(.rh)){padding-top:8px}
+.wk-others .hm-ri .l b{white-space:normal}
+.wk-play{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:16px;flex:none;background:var(--dc,var(--cal));color:var(--on-cal)}
+.wk-play .icn path{fill:currentColor}
+.wk-free{width:100%;justify-content:center;min-height:56px;border-radius:28px;margin-top:4px}
+.wk-free .icn{color:var(--acc)}
+.wk-build{width:100%;margin-top:8px}
