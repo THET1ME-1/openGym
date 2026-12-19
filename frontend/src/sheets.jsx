@@ -3724,31 +3724,41 @@ function KeepInRoutine({ additions }) {
 
 function FinishSummary({ w, prs, e1prs = [], additions = [], close }) {
   const st = useStore(s => s.S)
-  return <div style={{ textAlign: 'center', padding: '8px 0' }}>
-    {/* Sticky, so the summary can be left from the top however far it has been scrolled. */}
-    <div className="fin-x"><button type="button" className="iconbtn" aria-label={t('Close')} onClick={() => closeThenNav(close, '/home')}><Icon name="xmark" /></button></div>
-    <div style={{ fontSize: 44, display: 'flex', justifyContent: 'center', color: 'var(--acc)', position: 'relative' }}><Icon name="trophy" /><SeasonDeco spot="finish" workout /></div>
-    <h3 style={{ margin: '8px 0' }}>{t('Workout complete!')}</h3>
-    <div className="tiles fin" style={{ textAlign: 'start' }}>
-      <div className="tile"><div className="l">{t('Duration')}</div><div className="v" style={{ fontSize: '1.1rem' }}>{fmtDur(w.end - w.start)}</div></div>
-      <div className="tile"><div className="l">{t('Volume')}</div><div className="v" style={{ fontSize: '1.1rem' }}>{fmtVol(sessionVolume(w, st), st.unit)}</div></div>
-      <div className="tile wide"><div className="l">{t('Sets')}</div><div className="v" style={{ fontSize: '1.1rem' }}>{setsWorkCount(setsDone(w), workSetsDone(w))}</div></div>
-      <div className="tile narrow"><div className="l">{t('PRs')}</div><div className="v" style={{ fontSize: '1.1rem' }}>{prs.length || '–'}</div></div>
+  // Fork: a screen of its own (components/Page.jsx), the moment to be proud of: the trophy and
+  // the session's figures large like Home's, then what it trained and what comes next time, and
+  // "Nice!" pinned under the thumb however far it scrolls.
+  return <div className="fin">
+    <div className="fin-top">
+      <button type="button" className="hm-rb" aria-label={t('Close')} onClick={() => closeThenNav(close, '/home')}><Icon name="xmark" /></button>
     </div>
-    {(prs.length > 0 || e1prs.length > 0) && <div style={{ textAlign: 'start', marginBottom: 12 }}>
-      {prs.map(id => <div key={id} className="small accent row" style={{ gap: 6, alignItems: 'flex-start' }}><Icon name="trophy" style={{ fontSize: 13, marginTop: 2, flex: 'none' }} /><span>{t('New PR:')} <span className={exerciseNameClass(EXIDX[id])}>{EXIDX[id] ? exerciseNameFor(EXIDX[id]) : id}</span></span></div>)}
-      {e1prs.map(p => <div key={p.id} className="small accent row" style={{ gap: 6, alignItems: 'flex-start' }}><Icon name="chartLine" style={{ fontSize: 13, marginTop: 2, flex: 'none' }} /><span>{t('Best estimated 1RM:')} <span className={exerciseNameClass(EXIDX[p.id])}>{EXIDX[p.id] ? exerciseNameFor(EXIDX[p.id]) : p.id}</span> · {fmtNum(p.est)} {st.unit}</span></div>)}
-    </div>}
-    <h4 className="sec" style={{ textAlign: 'start' }}>{t('What you just trained')}</h4>
-    <BodyMap load={loadOfWorkouts([w])} body={st.body} />
-    <div style={{ height: 14 }} />
-    <LastAndNext st={st} w={w} />
-    <CardioDone st={st} w={w} />
-    <KeepInRoutine additions={additions} />
-    {/* The moment for a progress photo or the clip of a set: the workout is already saved, so
-        what is added here goes straight onto its record. */}
-    <div style={{ textAlign: 'start' }}><WorkoutMediaSection w={w} hint /></div>
-    <Button variant="primary" onClick={() => closeThenNav(close, '/home')}>{t('Nice!')}</Button>
+    <div className="fin-hero">
+      <span className="fin-cup"><Icon name="trophy" /><SeasonDeco spot="finish" workout /></span>
+      <h3>{t('Workout complete!')}</h3>
+      {w.name && <div className="fin-name">{w.name}</div>}
+    </div>
+    <div className="fin-figs">
+      <div><b className="num">{fmtDur(w.end - w.start)}</b><span>{t('Duration')}</span></div>
+      <div><b className="num">{fmtVol(sessionVolume(w, st), st.unit)}</b><span>{t('Volume')}</span></div>
+      <div><b className="num">{setsDone(w)}</b><span>{t('Sets')}</span></div>
+      <div><b className="num">{prs.length || '–'}</b><span>{t('PRs')}</span></div>
+    </div>
+    {(prs.length > 0 || e1prs.length > 0) && <section className="exd-blk fin-prs">
+      {prs.map(id => <div key={id} className="fin-pr"><span className="gx"><Icon name="trophy" /></span><span>{t('New PR:')} <span className={exerciseNameClass(EXIDX[id])}>{EXIDX[id] ? exerciseNameFor(EXIDX[id]) : id}</span></span></div>)}
+      {e1prs.map(p => <div key={p.id} className="fin-pr"><span className="gx"><Icon name="chartLine" /></span><span>{t('Best estimated 1RM:')} <span className={exerciseNameClass(EXIDX[p.id])}>{EXIDX[p.id] ? exerciseNameFor(EXIDX[p.id]) : p.id}</span> · {fmtNum(p.est)} {st.unit}</span></div>)}
+    </section>}
+    <section className="exd-blk">
+      <div className="exd-rh"><span>{t('What you just trained')}</span><small>{setsWorkCount(setsDone(w), workSetsDone(w))}</small></div>
+      <BodyMap load={loadOfWorkouts([w])} body={st.body} />
+    </section>
+    <div className="fin-rest">
+      <LastAndNext st={st} w={w} />
+      <CardioDone st={st} w={w} />
+      <KeepInRoutine additions={additions} />
+      {/* The moment for a progress photo or the clip of a set: the workout is already saved, so
+          what is added here goes straight onto its record. */}
+      <WorkoutMediaSection w={w} hint />
+    </div>
+    <div className="fin-go"><button className="hm-go" onClick={() => closeThenNav(close, '/home')}><span className="pc"><Icon name="check" /></span>{t('Nice!')}</button></div>
   </div>
 }
 export function finishWorkout() {
@@ -3843,5 +3853,5 @@ function doFinishWorkout() {
   // into s.active, which is gone. What it held is not logged, like any set left unchecked.
   useUI.getState().stopWork()
   beep(snd(), 880, 0.15); beep(snd(), 1100, 0.15, 0.18); beep(snd(), 1320, 0.3, 0.36)
-  ui().openSheet(close => <FinishSummary w={shown} prs={prs} e1prs={e1prs} additions={additions} close={close} />, { kind: 'center', locked: true, wide: true })
+  ui().openSheet(close => <FinishSummary w={shown} prs={prs} e1prs={e1prs} additions={additions} close={close} />, { kind: 'page', locked: true })
 }
