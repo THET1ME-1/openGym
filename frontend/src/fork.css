@@ -50,6 +50,15 @@ body{letter-spacing:0}
 .routine-list .thumb{border-radius:50%;object-fit:contain;padding:4px}
 .routine-list .thumb.thumb-x{padding:0}
 
+/* ---- Settings: the back is a capsule that names where it goes, the page's title large under it ---- */
+.sp-nav{display:flex;flex-direction:column;align-items:flex-start;gap:12px;margin:6px 0 14px}
+.sp-back{min-height:44px;padding:0 16px 0 10px;border-radius:22px;background:var(--surface);color:var(--label);font-size:15px;font-weight:500;gap:4px;max-width:100%}
+.sp-back .icn{font-size:19px;color:var(--acc)}
+.sp-title{text-align:start;font-size:clamp(26px,8vw,32px);font-weight:500;letter-spacing:-.02em;line-height:1.08;padding:0 4px;-webkit-line-clamp:3;line-clamp:3}
+.sp-root-title{font-weight:500;letter-spacing:-.02em;padding:0 4px}
+.sp-acct .lrow-t{font-weight:500}
+.sp-avatar{background:var(--surface-2)}
+
 /* ---- section titles ---- */
 h4.sec,.sect-t,.card h2{font-size:15px;font-weight:500;letter-spacing:0;color:var(--label-2)}
 
@@ -119,6 +128,8 @@ h4.sec,.sect-t,.card h2{font-size:15px;font-weight:500;letter-spacing:0;color:va
 .seg button.on{color:var(--bg)}
 .seg button:not(.on){color:var(--label-2);font-weight:500}
 .seg-inline button{min-height:34px;padding:0 8px;font-size:13.5px}
+/* four words in one control on a narrow phone ("Cards · List · Compact · Focus") */
+@media (max-width:360px){.seg-inline button{padding:0 3px;font-size:12.5px}}
 
 /* ---- stepper: a capsule with round ends ---- */
 .stp{border-radius:24px;background:var(--surface-2)}
