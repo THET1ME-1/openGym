@@ -5,6 +5,7 @@ import { MOBILE } from './lib/mobile.js'
 import { useStore } from './store/useStore.js'
 import { startMediaSync } from './lib/media-sync.js'
 import { startNativeKeyboard } from './lib/native-keyboard.js'
+import { startMediaOffline } from './lib/media-offline.js'
 // The Coach's and the admin dashboard's styles stay in the main stylesheet, in the place they
 // always had (before index.css), although their screens are now loaded on demand (App.jsx).
 import './admin.css'
@@ -18,6 +19,10 @@ window.addEventListener('error', hideBoot, { once: true })
 handOverFromLaunchScreen()
 
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
+
+// Fork, the light Android build: exercise media from the phone's own folder, fetched once from
+// the fork's repository (lib/media-offline.js). Before the first render, so no picture flips.
+if (MOBILE) startMediaOffline(useStore)
 
 createRoot(document.getElementById('root')).render(
   <StrictMode><App /></StrictMode>

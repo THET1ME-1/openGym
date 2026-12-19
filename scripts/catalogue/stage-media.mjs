@@ -35,6 +35,15 @@ const copyDir = (from, to, ext) => {
   return n
 }
 const dest = path.join(out, 'exercise-media')
+// Fork, the light Android build: no media in the package, the app keeps what it fetches from the
+// repository (frontend/src/lib/media-offline.js); only the licence notice goes along
+if (process.env.VITE_MEDIA_REMOTE) {
+  fs.rmSync(dest, { recursive: true, force: true })
+  fs.mkdirSync(dest, { recursive: true })
+  fs.copyFileSync(path.join(media, 'NOTICE.md'), path.join(dest, 'NOTICE.md'))
+  console.log(`media: none in the package, read from ${process.env.VITE_MEDIA_REMOTE}`)
+  process.exit(0)
+}
 const stills = copyDir(path.join(media, 'still'), path.join(dest, 'still'), '.webp')
 const clips = copyDir(appDir || path.join(media, 'clip'), path.join(dest, 'clip'), clipExt)
 fs.copyFileSync(path.join(media, 'NOTICE.md'), path.join(dest, 'NOTICE.md'))

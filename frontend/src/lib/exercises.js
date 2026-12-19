@@ -181,8 +181,15 @@ export function searchScore(exercise, query) {
 const ENV = import.meta.env || {}
 // Under their own folder since v1.4.0: a docker-compose.yml from before then still mounts the old
 // dataset's media over img/ and gif/, and would hide the catalogue's files if they lived there.
-const IMG_BASE = ENV.VITE_IMG_BASE || 'exercise-media/still/'
-const GIF_BASE = ENV.VITE_GIF_BASE || 'exercise-media/clip/'
+// Fork, the light Android build (VITE_MEDIA_REMOTE, lib/media-offline.js): no media in the APK,
+// each file read from the fork's repository once and kept on the phone. The repository holds the
+// 180 px files, which the licence allows there (catalogue/media/NOTICE.md).
+export const MEDIA_REMOTE = ENV.VITE_MEDIA_REMOTE ? ENV.VITE_MEDIA_REMOTE.replace(/\/?$/, '/') : ''
+const IMG_BASE = ENV.VITE_IMG_BASE || (MEDIA_REMOTE ? MEDIA_REMOTE + 'still/' : 'exercise-media/still/')
+const GIF_BASE = ENV.VITE_GIF_BASE || (MEDIA_REMOTE ? MEDIA_REMOTE + 'clip/' : 'exercise-media/clip/')
+// A file kept on the phone stands in for its address (lib/media-offline.js setMediaResolver)
+let resolveMedia = url => url
+export const setMediaResolver = fn => { resolveMedia = typeof fn === 'function' ? fn : (url => url) }
 // The animations are MP4 loops, except in the Android release: there they are animated WebP
 // (VITE_CLIP_EXT=webp, staged from APP_MEDIA_DIR), shown as a plain image. The WebView's video
 // player stalled at every loop of these 3-second clips on real phones; an image decodes like the
@@ -197,9 +204,14 @@ export const figureOf = S => (S?.exFigure === 'female' || S?.exFigure === 'male'
   ? S.exFigure
   : (S?.body === 'female' ? 'female' : 'male')
 const drawing = (ex, figure) => (figure === 'female' ? ex.fv : figure === 'male' ? ex.mv : null) || null
-export const imgSrc = (ex, figure) => IMG_BASE + (drawing(ex, figure) ? drawing(ex, figure) + '.webp' : ex.img)
+export const imgSrc = (ex, figure) => resolveMedia(IMG_BASE + (drawing(ex, figure) ? drawing(ex, figure) + '.webp' : ex.img))
 const clipFile = f => (CLIP_EXT !== '.mp4' && f.endsWith('.mp4') ? f.slice(0, -4) + CLIP_EXT : f)
-export const gifSrc = (ex, figure) => GIF_BASE + clipFile(drawing(ex, figure) ? drawing(ex, figure) + '.mp4' : ex.gif)
+export const gifSrc = (ex, figure) => resolveMedia(GIF_BASE + clipFile(drawing(ex, figure) ? drawing(ex, figure) + '.mp4' : ex.gif))
+/** The still and the clip of a catalogue exercise as paths under the media folder: 'still/0001.webp'. */
+export const mediaFiles = (ex, figure) => ({
+  still: ex?.img ? 'still/' + (drawing(ex, figure) ? drawing(ex, figure) + '.webp' : ex.img) : null,
+  clip: ex?.gif ? 'clip/' + clipFile(drawing(ex, figure) ? drawing(ex, figure) + '.mp4' : ex.gif) : null,
+})
 // The catalogue's animations are short MP4 loops; a fork's or an older build's may still be GIFs.
 export const isVideoSrc = src => /\.(mp4|webm)(\?|$)/i.test(src || '')
 
