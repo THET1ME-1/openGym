@@ -144,15 +144,25 @@ export function effectiveRoutineId(S, iso) {
 // when no circle runs, so the weekday plan answers instead. A running program with nothing saved
 // gets the same default circle as the app (frontend lib/cycle-core.js defaultCycle).
 function cycleIdOn(S, iso) {
-  if (S?.scheduleMode !== 'cycle' || !S.activeProgramId) return undefined;
-  const known = new Set((S.routines || []).map(r => r?.id));
+  const c = runningCycle(S);
+  if (!c) return undefined;
+  const days = Math.round((new Date(iso + 'T12:00:00') - new Date(c.start + 'T12:00:00')) / 864e5);
+  const at = ((days % c.length) + c.length) % c.length;
+  return c.days.find(d => d.at === at)?.id || null;
+}
+
+/**
+ * The running program's circle of dates ({ length, start, days: [{ id, at }] }, known routines
+ * only), or null when no circle runs. The Coach reads it too (core/payload.js).
+ */
+export function runningCycle(S) {
+  if (S?.scheduleMode !== 'cycle' || !S.activeProgramId) return null;
+  const known = new Set((Array.isArray(S.routines) ? S.routines : []).map(r => r?.id));
   const saved = S.cycles?.[S.activeProgramId];
   const length = Number(saved?.length);
   const usable = saved && Number.isInteger(length) && length >= 3 && length <= 28 && /^\d{4}-\d{2}-\d{2}$/.test(saved.start || '') && Array.isArray(saved.days);
   const c = usable ? saved : defaultCycle(S, known);
-  const days = Math.round((new Date(iso + 'T12:00:00') - new Date(c.start + 'T12:00:00')) / 864e5);
-  const at = ((days % c.length) + c.length) % c.length;
-  return c.days.find(d => d && Number.isInteger(d.at) && d.at === at && known.has(d.id))?.id || null;
+  return { length: c.length, start: c.start, days: c.days.filter(d => d && Number.isInteger(d.at) && d.at >= 0 && d.at < c.length && known.has(d.id)) };
 }
 
 function defaultCycle(S, known) {

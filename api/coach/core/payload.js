@@ -11,6 +11,7 @@
  * and appearance settings, and every other profile's everything.
  */
 import { glyphStr } from './glyphs.js';
+import { runningCycle } from '../../queue.js';
 import { LIBRARY, LIB_BY_ID, libraryHas, libraryName, librarySlice, isStretch, MAX_LIBRARY, ownsNoDumbbells } from './library.js';
 
 export const CONTRACT = 1;
@@ -316,7 +317,12 @@ function aggregates(S, workouts) {
   // Adherence: what the week asked for against what actually happened.
   const trained = new Set(workouts.map(w => w.d));
   // A combined day already counts as 1 — this counts days scheduled, not routines.
-  const plannedDays = Object.keys(S.week || {}).filter(k => S.week[k]?.length).length;
+  // On a circle of dates (fork, ../../queue.js runningCycle) the week is not what runs: its
+  // training days, spread over seven days, are
+  const circle = runningCycle(S);
+  const plannedDays = circle
+    ? Math.round(new Set(circle.days.map(d => d.at)).size * 7 / circle.length * 10) / 10
+    : Object.keys(S.week || {}).filter(k => S.week[k]?.length).length;
   const reschedules = Object.entries(S.dayPlan || {}).filter(([d]) => workouts.some(w => w.d === d) || d >= (workouts[0]?.d || '')).length;
 
   // Muscle coverage in the window, by body part — the "not trained" gap the Stats screen shows.
@@ -515,6 +521,11 @@ export function build(S, opts = {}) {
     coachProfile: profile && typeof profile === 'object' ? cleanProfile(profile) : null,
     plan: cleanPlan(S)
   };
+  // Fork: the days run on a circle of dates instead of the week (common.md "Reading their data")
+  const circle = runningCycle(S);
+  if (circle) {
+    p.schedule = { kind: 'cycle', length: circle.length, days: circle.days.slice().sort((a, b) => a.at - b.at).map(d => ({ day: d.at + 1, routine: ident(d.id) })) };
+  }
   // Someone who set up a home gym under Settings → Equipment and left the Coach's own equipment
   // question empty was handed the whole catalogue, leverage machines and all. The profile they
   // are filtering the app with is the better answer than "everything".

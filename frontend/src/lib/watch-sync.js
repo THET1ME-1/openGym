@@ -493,7 +493,7 @@ export async function startWatchSync ({ useStore, useUI }) {
   // The ready sessions only change with the plan, the log or the day: built again only then.
   let readyKey = null, ready = null
   const readyFor = S => {
-    const key = [S.routines, S.week, S.dayPlan, S.workouts, S.exWeights, S.unit, todayISO()]
+    const key = [S.routines, S.week, S.dayPlan, S.queue, S.rotation, S.scheduleMode, S.cycles, S.programs, S.activeProgramId, S.workouts, S.exWeights, S.unit, todayISO()]
     if (!readyKey || key.some((v, i) => v !== readyKey[i])) {
       readyKey = key
       try { ready = buildReady(S) } catch { ready = null }

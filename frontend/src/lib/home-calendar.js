@@ -19,6 +19,7 @@ import { pinState, queueRemaining, weekTally } from './queue.js'
 import { dayNoteOf } from './day-notes.js'
 import { enabledMeasurementFields, measurementEntryHasValues, measurementValue } from './measurements.js'
 import { routineColor } from './day-colors.js'
+import { cycleIdsOn } from './cycle-core.js'
 
 const list = v => (Array.isArray(v) ? v : [])
 const idsOf = w => (Array.isArray(w.routineIds) ? w.routineIds : w.routineId ? [w.routineId] : [])
@@ -35,7 +36,8 @@ export function dayState(S, iso, today) {
   const weighIn = list(S.bodyweight).some(b => b?.d === iso)
   const meas = checkIn ? 'ruler' : weighIn ? 'scale' : null
   const weekday = new Date(iso + 'T12:00:00').getDay()
-  const weekdayPlan = [].concat(S.week?.[weekday] || []).filter(id => list(S.routines).some(r => r.id === id))
+  // What the plan itself puts on the day, before a reschedule: the circle of dates when one runs
+  const weekdayPlan = (!S.queue && cycleIdsOn(S, iso)) || [].concat(S.week?.[weekday] || []).filter(id => list(S.routines).some(r => r.id === id))
 
   let kind
   if (workouts.length) kind = 'done'

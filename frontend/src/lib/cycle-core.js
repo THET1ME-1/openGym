@@ -71,11 +71,17 @@ export function defaultCycle(S, days) {
   return { length, start, days: ids.map((id, i) => ({ id, at: Math.floor(i * length / Math.max(1, ids.length)) % length })) }
 }
 
-/** The days the running circle puts on `iso`, or null when no circle runs. */
-export function cycleIdsOn(S, iso) {
+/** The running program's circle (saved or default), or null when no circle runs. */
+export function runningCycle(S) {
   if (S?.scheduleMode !== 'cycle' || !S.activeProgramId) return null
   const ids = (Array.isArray(S.routines) ? S.routines : []).map(r => r.id)
-  const c = cleanCycle(S.cycles?.[S.activeProgramId], ids) || defaultCycle(S, programDays(S, S.activeProgramId))
+  return cleanCycle(S.cycles?.[S.activeProgramId], ids) || defaultCycle(S, programDays(S, S.activeProgramId))
+}
+
+/** The days the running circle puts on `iso`, or null when no circle runs. */
+export function cycleIdsOn(S, iso) {
+  const c = runningCycle(S)
+  if (!c) return null
   const at = slotOf(c, iso)
   return c.days.filter(d => d.at === at).map(d => d.id)
 }

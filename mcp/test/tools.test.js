@@ -281,6 +281,17 @@ describe('get_week_plan', () => {
     expect(r.today_routine_name).toBe('Leg Day')
   })
 
+  test('a program on a circle of dates plans the next days from the circle, named "cycle" (fork)', () => {
+    const push = S.routines.find(r => r.name === 'Push Day'), legs = S.routines.find(r => r.name === 'Leg Day')
+    Object.assign(S, { scheduleMode: 'cycle', activeProgramId: 'p', programs: [{ id: 'p', days: [push.id, legs.id] }],
+      cycles: { p: { length: 3, start: FAKE_TODAY_ISO, days: [{ id: push.id, at: 0 }, { id: legs.id, at: 1 }] } } })
+    const r = call('get_week_plan')
+    expect(r.days.slice(0, 4).map(d => [d.routine_names[0] ?? null, d.planned_by]))
+      .toEqual([['Push Day', 'cycle'], ['Leg Day', 'cycle'], [null, 'rest'], ['Push Day', 'cycle']])
+    expect(r.cycle).toEqual({ length_days: 3, started_on: FAKE_TODAY_ISO, days: [
+      { day: 1, routine_id: push.id, routine_name: 'Push Day' }, { day: 2, routine_id: legs.id, routine_name: 'Leg Day' }] })
+  })
+
   test('empty week + no override → today has no routine (a quiet Sunday)', () => {
     S.week = {}
     S.dayPlan = {}

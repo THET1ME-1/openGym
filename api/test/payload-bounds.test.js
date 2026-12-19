@@ -223,3 +223,18 @@ test('the cohort is bounded where it joins the payload, whoever built it', () =>
     assert.equal(p.cohort.exercises[1].median, 60);
   }
 });
+
+test('fork: a program on a circle of dates reaches the Coach as the schedule, adherence from it', () => {
+  const S = sampleState();
+  S.routines = [...S.routines, { id: 'r2', name: 'Legs', ex: [] }];
+  const ids = S.routines.map(r => r.id);
+  S.scheduleMode = 'cycle';
+  S.activeProgramId = 'p';
+  S.programs = [{ id: 'p', days: ids.slice(0, 2) }];
+  S.cycles = { p: { length: 14, start: '2026-01-05', days: [{ id: ids[0], at: 0 }, { id: ids[1], at: 7 }] } };
+  const p = payload.build(S, { handle: 'h', kind: 'review' });
+  assert.deepEqual(p.schedule, { kind: 'cycle', length: 14, days: [{ day: 1, routine: ids[0] }, { day: 8, routine: ids[1] }] });
+  assert.equal(p.aggregates.adherence.plannedPerWeek, 1);
+  delete S.scheduleMode;
+  assert.equal(payload.build(S, { handle: 'h', kind: 'review' }).schedule, undefined);
+});

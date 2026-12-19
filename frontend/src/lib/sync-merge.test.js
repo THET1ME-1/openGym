@@ -893,6 +893,17 @@ describe('settings and plan days keep the change made last', () => {
     expect(onA().edited).toEqual({ sound: 900 })   // a weigh-in has its own merge, no stamp
   })
 
+  it('a circle of dates changed for one program on each device keeps both (fork)', () => {
+    const c = (length, at) => ({ length, start: '2026-09-07', days: [{ id: 'r1', at }] })
+    const s0 = base({ cycles: { p1: c(7, 0), p2: c(7, 0) } })
+    const phone = clone(s0); phone.cycles.p1 = c(9, 2); phone._ts = 500
+    const desk = clone(s0); desk.cycles.p2 = c(10, 4); desk._ts = 900
+    stampEdits(s0, phone, 500); stampEdits(s0, desk, 900)
+    for (const m of [mergeStates(phone, desk), mergeStates(desk, phone)]) {
+      expect(m.cycles).toEqual({ p1: c(9, 2), p2: c(10, 4) })
+    }
+  })
+
   it('takes each from the copy that changed it, whichever copy is newer', () => {
     for (const m of [mergeStates(onA(), onB()), mergeStates(onB(), onA())]) {
       expect(m.week).toEqual({ 1: ['r1'], 3: ['upperB'] })
