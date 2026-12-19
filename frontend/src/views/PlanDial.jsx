@@ -42,7 +42,8 @@ function Dial({ S, p, today, update, running }) {
   const c = cycleOf(S, p.id, today)
   const L = c.length
   const box = useRef(null)
-  const [D, setD] = useState(300)
+  // Measured before the first paint (the dial draws nothing until then), so no day slides at load
+  const [D, setD] = useState(null)
   const [drag, setDrag] = useState(null)      // { index, deg, slot }
   const [sel, setSel] = useState(null)
   const start = useRef(null)
@@ -102,6 +103,7 @@ function Dial({ S, p, today, update, running }) {
   const shownDate = !shown ? null : drag ? slotDate(c, drag.slot, today) : running && sel === shown.index && doneNow(shown) ? slotDate(c, shown.at, today) : ahead(shown)
   const shownRoutine = shown && S.routines.find(r => r.id === shown.id)
 
+  if (!D) return <div className="pl-face" ref={box} style={{ width: '100%', height: 300 }} />
   return <div className="pl-face" ref={box} style={{ width: D, height: D }} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
     <svg><circle className="pl-track" cx={D / 2} cy={D / 2} r={R} />{gaps}</svg>
     {Array.from({ length: L }, (_, i) => {
@@ -305,7 +307,7 @@ export default function PlanDial() {
       </div>
       {sessions.length > 0 ? <>
         <Length L={c.length} n={c.days.length} onSet={k => update(s => setCycleLength(s, p.id, k, today))} />
-        <Dial S={S} p={p} today={today} update={update} running={running} />
+        <Dial key={p.id} S={S} p={p} today={today} update={update} running={running} />
         <div className="pl-tools">
           {[['even', 'target', t('Evenly')], ['row', 'list', t('In a row')], ['earlier', 'chevronLeft', t('Earlier')], ['later', 'chevronRight', t('Later')]].map(([k, icon, label]) =>
             <button key={k} onClick={() => update(s => arrangeCycle(s, p.id, k, today))}><Icon name={icon} />{label}</button>)}
@@ -327,12 +329,13 @@ export default function PlanDial() {
       <div className="pl-strip">
         {strip.map(({ iso, id }) => <button key={iso} className={'pl-dt' + (iso === today ? ' today' : '')} onClick={() => running && dayOverrideSheet(iso)} aria-label={fmtDate(iso, true) + (id ? ', ' + routineOf(id).name : ', ' + t('Rest'))}>
           <small>{weekdayShort(iso)}</small><b>{+iso.slice(8)}</b>
-          {id ? <span className="g" style={{ '--dc': routineColor(S, id) }}><Icon name={glyphOf(routineOf(id).emoji)} /></span> : <span className="g rest"><Icon name="moon" /></span>}
+          {/* keyed by what is on the day, so a day that changes pops in again */}
+          {id ? <span key={id} className="g" style={{ '--dc': routineColor(S, id) }}><Icon name={glyphOf(routineOf(id).emoji)} /></span> : <span key="rest" className="g rest"><Icon name="moon" /></span>}
         </button>)}
       </div>
     </section>
 
-    <div className="pl-cards">
+    <div className="pl-cards" key={p.id}>
       {cards.map((id, i) => <DayCardPlan key={id} S={S} r={routineOf(id)} index={i} total={cards.length} onMenu={() => dayMenu(id)}
         onEdit={() => nav('/plan/r/' + id)} onAdd={() => nav('/plan/r/' + id, { state: { addExercise: true } })} />)}
     </div>

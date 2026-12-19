@@ -40,7 +40,13 @@
 .pl-len .tape button:disabled{opacity:.25}
 .pl-lenhint{font-size:12.5px;color:rgba(var(--on-cal-rgb),.6);text-align:center;margin-top:6px}
 
-.pl-face{position:relative;margin:10px auto 6px;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+/* a program shown from its chip: its dial and its day cards come in, as a new one is opened */
+.pl-face{position:relative;margin:10px auto 6px;user-select:none;-webkit-user-select:none;touch-action:pan-y;animation:plin .42s var(--emph-h)}
+@keyframes plin{from{opacity:0;transform:scale(.96)}}
+.pl-cards{animation:hmin .42s var(--emph-h)}
+/* a day added to the round by a longer length grows in on its place */
+.pl-slot>*{animation:plslot .35s var(--emph-h)}
+@keyframes plslot{from{opacity:0;transform:scale(.5)}}
 .pl-face>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .pl-track{fill:none;stroke:rgba(var(--on-cal-rgb),.14);stroke-width:2}
 .pl-gap{font:500 12px Jost,system-ui,sans-serif;fill:rgba(var(--on-cal-rgb),.5);text-anchor:middle;dominant-baseline:middle}
