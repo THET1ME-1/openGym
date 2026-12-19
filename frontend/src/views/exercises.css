@@ -117,7 +117,8 @@
    capsule pinned on top, one row of body parts, the list in a block like the catalogue's */
 .pk .pk-mus{flex:none;min-height:44px;padding:0 14px;border-radius:22px;font-size:14.5px}
 .pk .pk-mus .icn{color:var(--acc);font-size:17px}
-.pk .picker-search{background:var(--bg);padding:2px 0 8px;margin:0 -8px;padding-inline:8px}
+/* pinned flush with the page's top edge: the page's 8px of padding would let the list show through */
+.pk .picker-search{background:var(--bg);top:-8px;padding:10px 8px 8px;margin:-8px -8px 0}
 :root[data-theme="light"] .pk .picker-search{background:var(--bg)}
 .pk .search-row{gap:8px;align-items:center}
 .pk .search .input{min-height:52px;border-radius:26px;background:var(--surface);padding-inline-start:44px}

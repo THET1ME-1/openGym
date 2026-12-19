@@ -33,7 +33,8 @@ export function sheetKeyboardInsets(win) {
 export function useSheetKeyboard(inputRef, enabled = true, { reveal = false } = {}) {
   const sync = useCallback(() => {
     const input = inputRef.current
-    const sheet = input?.closest?.('.sheet')
+    // Fork: a sheet opened as a full screen (components/Page.jsx) stands on the keyboard the same way
+    const sheet = input?.closest?.('.sheet, .pageview')
     const viewport = typeof window !== 'undefined' ? window.visualViewport : null
     if (!sheet || !viewport) return
     const { bottomInset, visualHeight } = sheetKeyboardInsets(window)
@@ -62,7 +63,7 @@ export function useSheetKeyboard(inputRef, enabled = true, { reveal = false } = 
       window.removeEventListener(NATIVE_KEYBOARD_EVENT, sync)
       // The sheet element outlives this input when the sheet swaps content, so leave it
       // the way we found it rather than pinning a stale keyboard inset on it.
-      const sheet = inputRef.current?.closest?.('.sheet')
+      const sheet = inputRef.current?.closest?.('.sheet, .pageview')
       sheet?.style.removeProperty('--picker-keyboard-bottom')
       sheet?.style.removeProperty('--picker-visual-height')
     }

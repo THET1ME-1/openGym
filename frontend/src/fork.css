@@ -219,13 +219,15 @@ input[type=range]{accent-color:var(--acc)}
 .fin-pr .gx{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:18px;background:var(--cal);color:var(--on-cal)}
 .fin-rest{margin-top:8px}
 .fin-rest .card{border-radius:24px}
-.fin-go{position:sticky;bottom:0;margin:auto -8px 0;padding:14px 8px calc(var(--sab) + 6px);background:var(--bg);z-index:3}
+/* pinned flush with the page's foot: bottom and margin take back the page's own bottom padding */
+.fin-go,.exc-save{position:sticky;z-index:3;background:var(--bg);bottom:calc(-28px - var(--sab));
+  margin:auto -8px calc(-28px - var(--sab));padding:12px 8px calc(34px + var(--sab))}
+:root[data-native-kb] :is(.fin-go,.exc-save){bottom:-28px;margin-bottom:-28px;padding-bottom:34px}
 .fin-go .hm-go{width:100%;justify-content:center}
 
 /* ---- an exercise's settings in a day (sheets.jsx ExConfig, a page): save pinned at the foot ---- */
 .exc{display:flex;flex-direction:column;min-height:100%}
 .exc .exd-media .exmedia img{height:220px}
-.exc-save{position:sticky;bottom:0;margin:auto -8px 0;padding:12px 8px calc(var(--sab) + 6px);background:var(--bg);z-index:3}
 
 /* ---- a past workout (sheets.jsx WorkoutDetail, a page) ---- */
 .wd-list{padding-block:8px}
@@ -263,9 +265,15 @@ input[type=range]{accent-color:var(--acc)}
 .empty{font-size:15px}
 
 /* ---- a screen that opens over the app (components/Page.jsx, useUI kind 'page') ---- */
-/* isolation keeps the page's own pinned parts (Save, Nice!) under a sheet opened over it */
+/* isolation keeps the page's own pinned parts (Save, Nice!) under a sheet opened over it. The
+   status bar's inset is a border, not padding: a scroll container's border does not scroll, so
+   the search pinned at top:0 stops under the status bar instead of sliding beneath it. The page
+   stands on the keyboard the way a sheet does (lib/use-sheet-keyboard.js sets the inset; on
+   Android 15 the app passes --native-kb), so Save and the last field stay above it. */
 .pageview{position:absolute;inset:0;isolation:isolate;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);
-  padding:calc(var(--sat) + 8px) 8px calc(var(--sab) + 28px);animation:pagein .34s var(--emph-f)}
+  border-top:var(--sat) solid var(--bg);padding:8px 8px calc(var(--sab) + 28px);animation:pagein .34s var(--emph-f);
+  bottom:max(var(--picker-keyboard-bottom,0px),var(--native-kb,0px))}
+:root[data-native-kb] .pageview{padding-bottom:28px}
 @keyframes pagein{from{opacity:0;transform:translateX(24px)}}
 [dir="rtl"] .pageview{animation-name:pagein-rtl}
 @keyframes pagein-rtl{from{opacity:0;transform:translateX(-24px)}}
