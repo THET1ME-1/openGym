@@ -231,25 +231,16 @@ describe('no server at all', () => {
     expect(text()).toBe('Your server can’t be reached. Your changes are saved on this device and sync once it answers again.')
   })
 
-  it('a guest in a browser: "Sign in" leads to Settings, where signing in and creating a profile are', () => {
+  // Fork: a guest gets no line at the top. Home marks the profile button, Settings → Account says it.
+  it('a guest in a browser gets no bar at the top', () => {
     mocks.user = null
     mocks.guest = true
     mocks.sync = sync('local')
     render()
-    expect(text()).toBe('Guest mode: your data lives only in this browser.')
-    act(() => button().click())
-    expect(mocks.navs).toEqual(['/settings/account'])
-    expect(mocks.passkeyLogin).not.toHaveBeenCalled()
-  })
-
-  it('a browser without passkeys still hears it, with nothing to press', () => {
-    mocks.user = null
-    mocks.guest = true
+    expect(bar()).toBeNull()
     mocks.webauthn = false
-    mocks.sync = sync('local')
     render()
-    expect(text()).toBe('Guest mode: your data lives only in this browser.')
-    expect(button()).toBeNull()
+    expect(bar()).toBeNull()
   })
 
   it('the sign-in screen of a browser nobody signed in on is left alone', () => {
@@ -273,23 +264,6 @@ describe('hiding the no-server line', () => {
     render()
     expect(bar()).toBeNull()
     expect(conn()).toBe('')
-  })
-
-  it('a guest in a browser: the × hides the line, and Settings is not opened by it', () => {
-    mocks.user = null
-    mocks.guest = true
-    mocks.sync = sync('local')
-    render()
-    act(() => close().click())
-    expect(mocks.navs).toEqual([])
-    render()
-    expect(bar()).toBeNull()
-  })
-
-  it('a profile without the key still shows the line', () => {
-    Object.assign(mocks, { user: null, guest: true, sync: sync('local'), S: {} })
-    render()
-    expect(bar()).not.toBeNull()
   })
 
   it('hidden, a problem with a server still shows, and has no × of its own', () => {
@@ -371,7 +345,6 @@ describe('with the connection status switched off', () => {
   it('hides the bar whatever it would say, and gives the page its height back', () => {
     for (const [st, extra, who] of [
       ['offline', { pending: true }, {}], ['error', { lastError: { status: 502 } }, {}], ['auth', {}, {}], ['held', {}, {}],
-      ['local', {}, { user: null, guest: true }],
     ]) {
       Object.assign(mocks, { MOBILE: false, user: { id: 'u1', name: 'andi' }, guest: false }, who, { sync: sync(st, extra), S: { connStatus: true } })
       both()

@@ -61,7 +61,7 @@ describe('Home — the day card answers for today', () => {
     setS()
     mount()
     expect(title()).toBe('US W1 D1')
-    expect(goButton().textContent).toBe('Start')
+    expect(goButton().textContent).toBe('Begin')
     act(() => goButton().click())
     expect(startFlow).toHaveBeenCalledWith(['d1'])
   })
@@ -128,7 +128,7 @@ describe('Home — the day card answers for today', () => {
     setS({ queue: null, week: { [wd]: ['own'] }, workouts: [{ id: 'f', d: todayISO(), start: now - 3600000, end: now - 3000000, routineIds: [], name: 'Freestyle', entries: [] }] })
     mount()
     expect(title()).toBe('Core')
-    expect(goButton().textContent).toBe('Start')
+    expect(goButton().textContent).toBe('Begin')
   })
 
   it('the planned routine done today reads as done', () => {

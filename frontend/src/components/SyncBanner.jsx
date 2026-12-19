@@ -72,12 +72,13 @@ export function useConnectionTrouble() {
 export default function SyncBanner() {
   const nav = useNavigate()
   const on = useStore(s => showsConnection(s.S))
-  const local = useStore(s => showsLocalLine(s.S))
   const update = useStore(s => s.update)
   const conn = useConnection()
   const { view, user, status } = conn
   const quiet = view?.tone === 'quiet'
-  const show = conn.show && on && (!quiet || local)
+  // Fork: the quiet "no server" line never takes the top of the screen. A guest sees a mark on
+  // the profile button on Home, and the words in Settings → Account, where signing in is.
+  const show = conn.show && on && !quiet
   const row = useRef(null)
 
   useLayoutEffect(() => {

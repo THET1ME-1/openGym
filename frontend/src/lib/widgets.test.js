@@ -69,8 +69,9 @@ describe('buildWidgetSnapshot', () => {
 
   it('carries the accent and its words, and stands up to a thin state', () => {
     const snap = buildWidgetSnapshot(S(), { today: TODAY })
-    expect(snap.accent).toBe('#0a84ff')
-    expect(snap.ink).toBe('#ffffff')
+    // an accent from before the fork's themes ('sky') is drawn as its new colour, Ice
+    expect(snap.accent).toBe('#acd8ee')
+    expect(snap.ink).toBe('#000000')
     expect(buildWidgetSnapshot(S({ accent: 'custom', accentCustom: '#123456' }), { today: TODAY }).accent).toBe('#123456')
     for (const k of ['today', 'restDay', 'upNext', 'thisWeek', 'weekStreak', 'streak', 'lastPR', 'done', 'running']) {
       expect(typeof snap.labels[k], k).toBe('string')

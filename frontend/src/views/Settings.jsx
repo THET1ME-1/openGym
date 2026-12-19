@@ -7,7 +7,7 @@ import { speedUnitOf } from '../lib/speed.js'
 import { formulaOf, FORMULA_NAMES } from '../lib/onerm.js'
 import { copyText } from '../lib/clipboard.js'
 import { useUI } from '../store/useUI.js'
-import { ACCENTS, ACCENT_NAMES, todayISO, localTZ, weekStartOf, MONDAY, SUNDAY, fmtPlate } from '../lib/format.js'
+import { todayISO, localTZ, weekStartOf, MONDAY, SUNDAY, fmtPlate } from '../lib/format.js'
 import { inventoryFor, ownsPlates } from '../lib/plates.js'
 import { BAR_TYPES, ownBarDefault } from '../lib/bar.js'
 import { dumbbellsOf, ownsNoDumbbells } from '../lib/dumbbells.js'
@@ -31,7 +31,9 @@ import { syncMedia, fetchToStore } from '../lib/media-sync.js'
 import { getMediaStatus, subscribeMediaStatus, pendingRefCount } from '../lib/media-owed.js'
 import { limitsFrom, fmtMB, MB } from '../lib/media-limits.js'
 import { setRestAccent } from '../lib/rest-alert.js'
-import { CUSTOM, accentKey, adjustedIn, applyAccent, cleanHex, inkOn, isGrey } from '../lib/accent.js'
+import { CUSTOM, cleanHex, inkOn } from '../lib/accent.js'
+import { THEME_NAMES, THEME_SEEDS, WALLPAPER, applyTheme, themeKey } from '../lib/theme.js'
+import { useWallpaperColor } from '../lib/system-colors.js'
 import { checkForUpdate, downloadAndInstall, fetchChecksum, forgetDownloadedUpdate, RELEASES_PAGE } from '../lib/update.js'
 import { APK_VARIANT, VARIANT_NAMES } from '../lib/apk-variant.js'
 import { BUILTIN_PX } from '../lib/anim-quality.js'
@@ -42,7 +44,6 @@ import { REST_MAX, REST_PAUSE_MIN, REST_PAUSE_MAX, fmtRest, fmtDuration } from '
 import { starterPlanSheet, confirmSheet, importFromApp, importFromHevy, equipmentProfileSheet, plateInventorySheet, dumbbellInventorySheet, barDefaultsSheet, menuSheet } from '../sheets.jsx'
 import Icon from '../components/Icon.jsx'
 import { durationSheet } from '../components/DurationWheel.jsx'
-import { showsConnection, showsLocalLine } from '../components/SyncBanner.jsx'
 import BackupFolderRow, { useBackupFolder, autoBackupSubtitle } from '../components/BackupFolderRow.jsx'
 import AppIconRow from '../components/AppIconRow.jsx'
 import { AnimationQualityRow } from '../components/Animations.jsx'
@@ -439,7 +440,7 @@ export default function Settings({ page = null, find = null, via = null, entryKe
   const layout = ['list', 'compact', 'focus'].includes(S.workoutView) ? S.workoutView : 'cards'
   const layoutLabel = { cards: t('Cards'), list: t('List'), compact: t('Compact') }[layout]
   const activeProfile = (S.equipProfiles || []).find(p => p.id === S.activeEquipId)
-  const themeLabel = { dark: t('Dark'), light: t('Light'), system: t('System') }[S.theme || 'dark'] || t('Dark')
+  const themeLabel = { dark: t('Dark'), light: t('Light'), system: t('System'), time: t('By time') }[S.theme || 'dark'] || t('Dark')
   // The value a root row shows, so most questions are answered without opening the page.
   const preview = {
     workout: () => (S.restSec > 0 ? t('{0} rest', fmtRest(S.restSec)) : t('No rest timer')) + ' · ' + layoutLabel,
@@ -810,24 +811,7 @@ export default function Settings({ page = null, find = null, via = null, entryKe
 
     look: () => <>
       <Section footer={DEMO || MOBILE || !user ? undefined : t('synced with your profile')}>
-        <Row icon="moon" iconTint="var(--indigo)" title={t('Theme')}>
-          <Segmented
-            className="seg-inline"
-            options={[
-              { value: 'dark', icon: 'moon', label: t('Dark') },
-              { value: 'light', icon: 'sun', label: t('Light') },
-              { value: 'system', icon: 'gear', label: t('System') },
-            ]}
-            value={S.theme || 'dark'}
-            onChange={v => update(s => { s.theme = v })}
-          />
-        </Row>
-        <div className="lrow" style={{ flexWrap: 'wrap', rowGap: 12, paddingBottom: 14 }}>
-          <span className="lrow-i" style={{ '--tint': 'var(--purple)' }}><Icon name="palette" /></span>
-          <span className="lrow-m"><span className="lrow-t">{t('Accent color')}</span></span>
-          <span className="lrow-v">{accentLabel(S)}</span>
-          <AccentSwatches S={S} update={update} />
-        </div>
+        <Appearance S={S} update={update} />
         {/* The home-screen icon: the phone's own, not synced. iPhone only in 1.4.3 (Android follows). */}
         {MOBILE && platformNow() === 'ios' && <AppIconRow />}
         {/* How the muscle map is drawn. The exercise drawings follow it until they are set below. */}
@@ -1060,9 +1044,9 @@ export default function Settings({ page = null, find = null, via = null, entryKe
       {user && !DEMO && <Section>
         <DeleteAccountRow exportBackup={doExport} exportBackupZip={doExportZip} hasMedia={hasMedia} done={() => nav('/home')} />
       </Section>}
-      {/* The connection banner already says this to a guest; the line is for when it is switched
-          off, or its × hid it (#454). */}
-      {!user && !DEMO && !MOBILE && !(showsConnection(S) && showsLocalLine(S)) && <p className="sect-f" style={{ marginTop: -18, marginBottom: 22 }}>{t('Guest mode: your data lives only in this browser.')}</p>}
+      {/* Fork: the top line no longer says this to a guest (Home marks the profile button), so the
+          words live here, next to signing in. */}
+      {!user && !DEMO && !MOBILE && <p className="sect-f guest-line" style={{ marginTop: -18, marginBottom: 22 }}>{t('Guest mode: your data lives only in this browser.')}</p>}
     </>,
   }
 
@@ -1386,8 +1370,58 @@ function activeSeasonTitle(S) {
 }
 
 function accentLabel(S) {
-  const k = accentKey(S)
-  return k === CUSTOM ? t('Your own color') : t(ACCENT_NAMES[k] || 'Green')
+  const k = themeKey(S)
+  return k === CUSTOM ? t('Your own color') : k === WALLPAPER ? t('From the wallpaper') : t(THEME_NAMES[k])
+}
+
+// "HH:MM" ⇄ minutes after midnight, for the by-time hours
+const hhmm = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0')
+const minutesOf = v => { const [h, m] = String(v || '').split(':').map(Number); return Number.isFinite(h) && Number.isFinite(m) ? h * 60 + m : null }
+
+/**
+ * Settings → Look, the way Stowa does it (fork redesign, lib/theme.js): the mode (dark, light,
+ * the system's, by the clock with its two hours), the colour (five presets, the wallpaper's on
+ * Android 12+, one of your own), how strongly the greys take the colour, and a black page for
+ * OLED screens. Everything applies at once.
+ */
+function Appearance({ S, update }) {
+  const mode = ['dark', 'light', 'system', 'time'].includes(S.theme) ? S.theme : 'dark'
+  const dark = document.documentElement.dataset.theme !== 'light'
+  const darkFrom = Number.isFinite(S.themeDarkFrom) ? S.themeDarkFrom : 20 * 60
+  const lightFrom = Number.isFinite(S.themeLightFrom) ? S.themeLightFrom : 7 * 60
+  return <>
+    <div className="lrow" style={{ flexWrap: 'wrap', rowGap: 12, paddingBottom: 14 }}>
+      <span className="lrow-i" style={{ '--tint': 'var(--indigo)' }}><Icon name="moon" /></span>
+      <span className="lrow-m"><span className="lrow-t">{t('Theme')}</span></span>
+      <div className="look-modes" role="radiogroup" aria-label={t('Theme')}>
+        {[['dark', 'moon', t('Dark')], ['light', 'sun', t('Light')], ['system', 'gear', t('System')], ['time', 'clock', t('By time')]].map(([v, icon, label]) =>
+          <button key={v} role="radio" aria-checked={mode === v} className={mode === v ? 'on' : ''} onClick={() => update(s => { s.theme = v })}>
+            <Icon name={icon} /><span>{label}</span>
+          </button>)}
+      </div>
+      {mode === 'time' && <div className="look-hours">
+        <label><span>{t('Dark from')}</span><input type="time" value={hhmm(darkFrom)} onChange={e => { const m = minutesOf(e.target.value); if (m != null) update(s => { s.themeDarkFrom = m }) }} /></label>
+        <label><span>{t('Light from')}</span><input type="time" value={hhmm(lightFrom)} onChange={e => { const m = minutesOf(e.target.value); if (m != null) update(s => { s.themeLightFrom = m }) }} /></label>
+      </div>}
+    </div>
+    <div className="lrow" style={{ flexWrap: 'wrap', rowGap: 12, paddingBottom: 14 }}>
+      <span className="lrow-i" style={{ '--tint': 'var(--purple)' }}><Icon name="palette" /></span>
+      <span className="lrow-m"><span className="lrow-t">{t('Color')}</span></span>
+      <span className="lrow-v">{accentLabel(S)}</span>
+      <AccentSwatches S={S} update={update} />
+      <div style={{ flexBasis: '100%' }}>
+        <Segmented
+          options={[{ value: 'vibrant', label: t('Vibrant') }, { value: 'calm', label: t('Calm') }]}
+          value={S.themeCalm === true ? 'calm' : 'vibrant'}
+          onChange={v => update(s => { s.themeCalm = v === 'calm' })}
+        />
+        <div className="lrow-s" style={{ marginTop: 8 }}>{t('Vibrant tints the greys with your colour, calm keeps them neutral.')}</div>
+      </div>
+    </div>
+    {dark && <Row icon="moon" iconTint="var(--grey)" title={t('Black background')} subtitle={t('Pure black under everything, for OLED screens.')}>
+      <Switch aria-label={t('Black background')} checked={S.themeBlack === true} onChange={v => update(s => { s.themeBlack = v })} />
+    </Row>}
+  </>
 }
 
 /**
@@ -1403,10 +1437,11 @@ function accentLabel(S) {
 const OWN_COLOR_SETTLE_MS = 400
 
 function AccentSwatches({ S, update }) {
-  const key = accentKey(S)
+  const key = themeKey(S)
   const own = cleanHex(S.accentCustom)
   const onCustom = key === CUSTOM
-  const pickPreset = k => { update(s => { s.accent = k }); setRestAccent(k) }
+  const wallpaper = useWallpaperColor()
+  const pickPreset = k => { update(s => { s.accent = k }); setRestAccent(k === WALLPAPER ? wallpaper : THEME_SEEDS[k]) }
   const pickOwn = hex => {
     const c = cleanHex(hex)
     if (!c || (onCustom && c === own)) return
@@ -1431,7 +1466,7 @@ function AccentSwatches({ S, update }) {
     const c = cleanHex(hex)
     if (!c) return
     const de = document.documentElement
-    applyAccent(de, c, de.dataset.theme)
+    applyTheme(de, { seed: c, mode: de.dataset.theme === 'light' ? 'light' : 'dark', vibrant: S.themeCalm !== true, amoled: S.themeBlack === true })
     pending.current = c
     clearTimeout(timer.current)
     timer.current = setTimeout(commit, OWN_COLOR_SETTLE_MS)
@@ -1451,17 +1486,14 @@ function AccentSwatches({ S, update }) {
     if (!pending.current && inputRef.current) inputRef.current.value = own || '#30d158'
   }, [own])
   const ownLabel = t('Your own color')
-  const grey = own && isGrey(own)
-  const notes = own && onCustom ? [
-    adjustedIn(own, 'dark') && (grey ? t('Greys show lighter in dark mode, so buttons don’t look switched off.') : t('A touch lighter in dark mode, so you can still read it.')),
-    adjustedIn(own, 'light') && (grey ? t('Greys show darker in light mode, so buttons don’t look switched off.') : t('A touch darker in light mode, so you can still read it.')),
-  ].filter(Boolean) : []
   return <>
-    <div className="swatches" style={{ flexBasis: '100%', paddingInlineStart: 41 }}>
-      {Object.entries(ACCENTS).map(([k, c]) => (
+    <div className="swatches" style={{ flexBasis: '100%' }}>
+      {Object.entries(THEME_SEEDS).map(([k, c]) => (
         <button key={k} className={'swatch' + (key === k ? ' on' : '')}
-          style={{ background: c }} onClick={() => pickPreset(k)} aria-label={t(ACCENT_NAMES[k] || k)} />
+          style={{ background: c }} onClick={() => pickPreset(k)} aria-label={t(THEME_NAMES[k])} aria-pressed={key === k} />
       ))}
+      {wallpaper && <button className={'swatch swatch-own' + (key === WALLPAPER ? ' on' : '')} style={{ background: wallpaper, color: inkOn(wallpaper) }}
+        onClick={() => pickPreset(WALLPAPER)} aria-label={t('From the wallpaper')} aria-pressed={key === WALLPAPER}><Icon name="image" /></button>}
       {!hasInput
         ? <button className="swatch swatch-own" style={{ background: own }} onClick={() => pickOwn(own)} aria-label={ownLabel} />
         : <span className={'swatch swatch-own' + (own ? ' on' : ' unset')} style={own ? { background: own, color: inkOn(own) } : undefined}>
@@ -1471,7 +1503,6 @@ function AccentSwatches({ S, update }) {
             aria-label={own ? t('Change your own color') : t('Pick your own color')} />
         </span>}
     </div>
-    {notes.map(n => <span key={n} className="lrow-s swatch-note" style={{ flexBasis: '100%', paddingInlineStart: 41 }}>{n}</span>)}
   </>
 }
 

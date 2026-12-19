@@ -437,27 +437,21 @@ h4.sec{
    letting text through. The blur is also down from 24px to 10px: this is a fixed element, so
    the WebView recomposites the blurred region on every scroll frame, and on Android that is
    the single most expensive thing on the screen. See @supports below for the no-blur case. */
-/* Fork redesign: the theme's pastel (Home's calendar block, the open tab), dark ink on it */
-/* The calendar block per accent: the pastels of the mockup for the presets, a mix for one's own */
-:root{--cal:color-mix(in oklab,var(--acc) 42%,#f4f3ee);--ink:#141516;--paper:#fbfaf6;--warm:#e9e6dd}
-@supports not (color:color-mix(in srgb,red,red)){:root{--cal:#a9dabf}}
-:root[data-accent="lime"]{--cal:#a9dabf}
-:root[data-accent="teal"],:root[data-accent="sky"]{--cal:#acd8ee}
-:root[data-accent="violet"]{--cal:#c9bdff}
-:root[data-accent="orange"],:root[data-accent="red"],:root[data-accent="pink"]{--cal:#ffc7a3}
-:root[data-accent="gold"]{--cal:#d6ec7a}
-:root[data-theme="light"]{--warm:#e3dfd3}
+/* Fork redesign: the theme is built from one seed in lib/theme.js and set on the root as inline
+   custom properties: the page and surfaces, the accent, the pastel block (--cal) and the ink on
+   it (--on-cal, also as --on-cal-rgb for see-through shades), its light top (--cal-hi), the tab
+   bar chain. These are the Sage theme's dark values, for the frames before the script runs. */
+:root{--cal:#a5dbbe;--on-cal:#121715;--on-cal-rgb:18,23,21;--cal-hi:#f3fbf6;--cal-soft:#cdebda;--chain:#edf1ef;--bead:#d4dbd7;--on-chain:#121715}
 
 /* Fork: the bar is a chain of five round buttons, centred, with no labels on screen (the labels
-   stay in the DOM for screen readers, .tab-lbl). The open tab fills with the accent; Start is a
-   dark bead whose play glyph takes the colour of the day it would start (lib/day-colors.js). In
-   the light theme the chain turns dark so it stays apart from the white cards. */
+   stay in the DOM for screen readers, .tab-lbl). The open tab fills with the pastel; Start is an
+   ink bead whose play glyph takes the colour of the day it would start (lib/day-colors.js). In
+   the light theme the scheme turns the chain dark, so it stays apart from the white cards. */
 #tabbar{
-  --chain:#f3f2ee;--bead:#e2e0d9;--icn:#141516;
+  --icn:var(--on-chain);
   position:fixed;left:50%;bottom:calc(12px + var(--sab));z-index:50;transform:translateX(-50%);
   display:flex;align-items:center;
 }
-:root[data-theme="light"] #tabbar{--chain:#17191a;--bead:#2b2d2e;--icn:#f3f2ee}
 #tabbar::before{content:"";position:absolute;left:32px;right:32px;top:50%;height:44px;margin-top:-22px;background:var(--chain)}
 #tabbar button{position:relative;flex:none;width:64px;height:64px;margin-inline-start:-4px;padding:6px;border-radius:50%;background:var(--chain)}
 #tabbar button:first-child{margin-inline-start:0}
@@ -467,7 +461,7 @@ h4.sec{
 }
 #tabbar button:active .bead{transform:scale(.93)}
 #tabbar button .icn{font-size:22px;--icon-stroke:1.8;color:inherit}
-#tabbar button.on .bead{background:var(--cal);color:var(--ink)}
+#tabbar button.on .bead{background:var(--cal);color:var(--on-cal)}
 #tabbar .tab-lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
 /* A connection problem while the banner is switched off (Settings → Show connection status):
    a dot on the Home tab and on the profile button. */
@@ -477,16 +471,16 @@ h4.sec{
   background:var(--orange);box-shadow:0 0 0 2px var(--bead,var(--bg-el));pointer-events:none;
 }
 .iconbtn .tab-dot{top:5px;right:5px;box-shadow:0 0 0 2px var(--bg)}
-#tabbar button.start .bead{background:#141516;color:var(--dc,var(--cal))}
-:root[data-theme="light"] #tabbar button.start .bead{background:var(--dc,var(--cal));color:#141516}
+#tabbar button.start .bead{background:var(--on-cal);color:var(--dc,var(--cal))}
+:root[data-theme="light"] #tabbar button.start .bead{background:var(--dc,var(--cal));color:var(--on-cal)}
 #tabbar button.start .cir{display:grid;place-items:center}
 #tabbar button.start .cir .icn{font-size:21px;--icon-stroke:2}
 #tabbar button.start .cir .icn path{fill:currentColor}
 /* A minimized session shows its running time in the bead instead of the glyph */
-#tabbar button.start.rec .bead{background:var(--dc,var(--cal));color:#141516}
+#tabbar button.start.rec .bead{background:var(--dc,var(--cal));color:var(--on-cal)}
 #tabbar button.start .tab-time{
   position:absolute;inset:6px;width:auto;height:auto;clip:auto;clip-path:none;border-radius:50%;
-  display:grid;place-items:center;font:500 13px/1 Jost,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#141516;pointer-events:none;
+  display:grid;place-items:center;font:500 13px/1 Jost,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--on-cal);pointer-events:none;
 }
 #tabbar button.start:has(.tab-time) .cir{visibility:hidden}
 
@@ -1915,8 +1909,18 @@ body.no-tabbar.resting #toast{bottom:calc(100px + var(--sab))}
 .cal-legend i{display:inline-block;width:6px;height:6px;border-radius:50%;margin-inline-end:5px}
 
 /* --- accent swatches --- */
-.swatches{display:flex;gap:12px;flex-wrap:wrap}
-.swatch{width:32px;height:32px;border-radius:50%;flex:none;position:relative;transition:transform var(--fast)}
+.swatches{display:flex;gap:10px;flex-wrap:wrap}
+.swatch{width:36px;height:36px;border-radius:50%;flex:none;position:relative;transition:transform var(--fast)}
+/* Settings → Look: the four modes as equal buttons, the icon over its name */
+.look-modes{flex-basis:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.look-modes button{min-height:64px;border-radius:var(--r-lg);background:var(--surface-2);color:var(--label-2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12.5px;padding:6px 2px;text-align:center;transition:background-color var(--med) var(--ease),color var(--med) var(--ease)}
+.look-modes button .icn{font-size:20px}
+.look-modes button span{overflow-wrap:anywhere;line-height:1.15}
+.look-modes button.on{background:var(--acc);color:var(--on-acc)}
+/* Settings → Look, by time: the two hours side by side */
+.look-hours{flex-basis:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.look-hours label{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:var(--r-lg);background:var(--surface-2);font-size:13px;color:var(--label-2)}
+.look-hours input{font:inherit;font-size:20px;color:var(--label);background:none;border:0;padding:0;min-height:32px}
 .swatch:active{transform:scale(.9)}
 /* The ring takes no taps: over the own colour it lay on the colour input, so the picker never opened. */
 .swatch.on::after{content:'';position:absolute;inset:-4px;border-radius:50%;box-shadow:0 0 0 2px var(--label);pointer-events:none}

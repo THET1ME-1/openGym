@@ -26,7 +26,7 @@ const idsOf = w => (Array.isArray(w.routineIds) ? w.routineIds : w.routineId ? [
 const setCount = r => (r?.ex || []).reduce((n, e) => n + (Number(e.sets) || 0), 0)
 
 function exLine(r) {
-  const { head, more } = exerciseSummary((r?.ex || []).map(e => exerciseNameFor(exOr(e.id))))
+  const { head, more } = exerciseSummary((r?.ex || []).map(e => exerciseNameFor(exOr(e.id))), 2)
   return more ? t('{0} and {1} more', head, more) : head
 }
 
@@ -125,7 +125,7 @@ export default function DayCard({ S, today, sel, onToday, onPick, nav }) {
         {exLine(routine) && <div className="ex">{exLine(routine)}</div>}
         <div className="bot">
           <span className="last">{prev ? <>{t('Last time')}<br /><b>{fmtDate(workoutDay(prev))} · {fmtDur(Math.max(0, (prev.end || prev.start) - prev.start))}</b></> : ''}</span>
-          <button className="hm-go" onClick={() => startFlow(effectiveRoutineIds(S, today))}><span className="pc"><Icon name="play" /></span>{t('Start')}</button>
+          <button className="hm-go" onClick={() => startFlow(effectiveRoutineIds(S, today))}><span className="pc"><Icon name="play" /></span>{t('Begin')}</button>
         </div>
       </>
     } else if (rotating && !queueOf(S)) {

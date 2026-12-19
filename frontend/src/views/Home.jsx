@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { streakWeeks } from '../lib/history.js'
 import { fmtDate, fmtNum, fmtVol, fmtDur, todayISO } from '../lib/format.js'
-import { t } from '../lib/i18n.js'
+import { t, tn } from '../lib/i18n.js'
 import { bwSheet, goalSheet, weighInsSheet, workoutDetailSheet } from '../sheets.jsx'
 import Icon from '../components/Icon.jsx'
 import HomeCalendar from '../components/HomeCalendar.jsx'
@@ -65,13 +65,16 @@ export default function Home() {
           : <span className="tt">
               <span className="t1">{pips.planned ? t('Week {0} of {1}', pips.done, pips.planned) : t('{0} this week', pips.done)}
                 <span className="pips">{pips.items.map((p, i) => <i key={i} className={p.done ? '' : 'o'} style={p.color ? { '--dc': p.color } : undefined} />)}</span></span>
-              <span className="t2">{t('{0} week streak', streak)}</span>
+              <span className="t2">{tn('{0} week in a row', '{0} weeks in a row', streak)}</span>
             </span>}
       </button>
       {S.checkIn !== false && <button className="hm-rb" onClick={() => nav('/checkin')} aria-label={t('Check in')}><Icon name="qr" /></button>}
-      <button className="hm-rb av" onClick={() => nav('/settings')} aria-label={trouble ? t('Settings') + ', ' + t('Connection problem') : t('Settings')}>
+      {/* No account (a guest, a phone kept local): a small mark on the profile, the words are in
+          Settings → Account. A connection problem marks it in orange instead. */}
+      <button className="hm-rb av" onClick={() => nav(user ? '/settings' : '/settings/account')}
+        aria-label={t('Settings') + (trouble ? ', ' + t('Connection problem') : !user ? '. ' + t('Guest mode: your data lives only in this browser.') : '')}>
         {user?.name ? user.name.trim().charAt(0).toUpperCase() : <Icon name="person" />}
-        {trouble && <span className="tab-dot" aria-hidden="true" />}
+        {trouble ? <span className="tab-dot" aria-hidden="true" /> : !user && <span className="tab-dot guest" aria-hidden="true" />}
       </button>
     </header>
 

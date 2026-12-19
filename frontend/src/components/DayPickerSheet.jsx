@@ -8,6 +8,7 @@ import { REST } from '../lib/rotation.js'
 import { DAY_PALETTE, routineColor, setRoutineColor } from '../lib/day-colors.js'
 import { glyphOf } from '../lib/glyphs.js'
 import { tn } from '../lib/i18n.js'
+import { dayOverrideSheet } from '../sheets.jsx'
 
 // "Choose a different workout" from Home's narrow button (fork redesign): the programs as chips,
 // the days of the one shown, your own session and the way to all programs. Picking a day makes it
@@ -33,7 +34,7 @@ export default function DayPickerSheet({ close, nav }) {
   }
 
   return <div className="dps">
-    <h3 style={{ marginBottom: 2 }}>{t('Choose a different workout')}</h3>
+    <h3 style={{ marginBottom: 2 }}>{t('Other workout')}</h3>
     <div className="sh-s">{t('Your pick replaces today only.')}</div>
     {programs.length > 1 && <div className="prg">
       {programs.map(p => <button key={p.id} className={p.id === program?.id ? 'on' : ''} onClick={() => setShown(p.id)}>{p.name}</button>)}
@@ -58,6 +59,16 @@ export default function DayPickerSheet({ close, nav }) {
     <button className="dr free" onClick={() => { close(); nav('/workout') }}>
       <span className="c"><Icon name="plus" /></span>
       <span className="tx"><b>{t('Your own workout')}</b><span>{t('No plan, exercises as you go')}</span></span>
+    </button>
+    {/* The day itself: rest today or a note (the day sheet), and back to the plan after a pick */}
+    {S.dayPlan[today] !== undefined && !S.active && <button className="dr more" onClick={() => { close(); update(s => { delete s.dayPlan[today] }) }}>
+      <span className="c"><Icon name="repeat" /></span>
+      <span className="tx"><b>{t('Back to the plan')}</b><span>{t('Today goes back to what the plan says')}</span></span>
+    </button>}
+    <button className="dr more" onClick={() => { close(); dayOverrideSheet(today) }}>
+      <span className="c"><Icon name="moon" /></span>
+      <span className="tx"><b>{t('Rest or a note for today')}</b><span>{t('The day sheet: a rest day, another session, a note')}</span></span>
+      <span className="chev"><Icon name="chevronRight" /></span>
     </button>
     <button className="dr more" onClick={() => { close(); nav('/plan') }}>
       <span className="c"><Icon name="clipboard" /></span>

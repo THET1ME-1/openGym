@@ -96,10 +96,12 @@ export default function HomeCalendar({ S, today, sel, onSelect }) {
         el.style.zIndex = 1
       })
     }
-    let frame = 0, settle = 0, settling = false
+    // Settle only once the finger is off the screen: a slow drag pauses without scroll events too
+    let frame = 0, settle = 0, settling = false, touching = false
     const snap = () => {
       const p = progress()
-      if (p <= 0.001 || p >= 0.999 || settling) return
+      if (p <= 0.001 || p >= 0.999 || settling || touching) return
+      if (document.body.style.position === 'fixed') return
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
       settling = true
       window.scrollTo({ top: p < 0.5 ? 0 : startAt() + geo.current.range, behavior: 'smooth' })
@@ -109,9 +111,20 @@ export default function HomeCalendar({ S, today, sel, onSelect }) {
       if (!frame) frame = requestAnimationFrame(() => { frame = 0; apply(false) })
       clearTimeout(settle); settle = setTimeout(snap, 160)
     }
+    const down = () => { touching = true; clearTimeout(settle) }
+    const up = () => { touching = false; clearTimeout(settle); settle = setTimeout(snap, 160) }
     apply(true)
     window.addEventListener('scroll', onScroll, { passive: true })
-    return () => { window.removeEventListener('scroll', onScroll); cancelAnimationFrame(frame); clearTimeout(settle) }
+    window.addEventListener('touchstart', down, { passive: true })
+    window.addEventListener('touchend', up, { passive: true })
+    window.addEventListener('touchcancel', up, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('touchstart', down)
+      window.removeEventListener('touchend', up)
+      window.removeEventListener('touchcancel', up)
+      cancelAnimationFrame(frame); clearTimeout(settle)
+    }
   })
 
   // The page has to be tall enough for the month to fold all the way

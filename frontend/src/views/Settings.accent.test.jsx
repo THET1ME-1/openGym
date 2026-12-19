@@ -5,7 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Settings from './Settings.jsx'
 import { searchSettings } from './settings-pages.js'
 import { setRestAccent } from '../lib/rest-alert.js'
-import { readableIn } from '../lib/accent.js'
+import { contrast } from '../lib/accent.js'
+import { schemeOf } from '../lib/theme.js'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
@@ -105,8 +106,7 @@ describe('Settings: your own accent colour', () => {
     drag('#ff0000'); drag('#00ff00'); drag('#0000ff')
     expect(mocks.S).toBe(before)                 // no store write per drag step
     expect(setRestAccent).not.toHaveBeenCalled()  // no native call per drag step
-    expect(document.documentElement.dataset.accent).toBe('custom')
-    expect(document.documentElement.style.getPropertyValue('--acc')).toBe(readableIn('#0000ff', 'dark'))
+    expect(document.documentElement.style.getPropertyValue('--acc')).toBe(schemeOf('#0000ff', { mode: 'dark' })['--acc'])
     release()
     expect(mocks.S.accentCustom).toBe('#0000ff')
     expect(setRestAccent).toHaveBeenCalledTimes(1)
@@ -139,8 +139,8 @@ describe('Settings: your own accent colour', () => {
   it('a preset in between keeps the colour, and one tap brings it back', () => {
     mocks.S.accent = 'custom'; mocks.S.accentCustom = '#123456'
     mount()
-    act(() => host.querySelector('.swatch[aria-label="Blue"]').click())
-    expect(mocks.S.accent).toBe('sky')
+    act(() => host.querySelector('.swatch[aria-label="Ice"]').click())
+    expect(mocks.S.accent).toBe('ice')
     expect(mocks.S.accentCustom).toBe('#123456')
     mount()
     expect(picker()).toBe(null)   // not the accent now: a tap selects it, no picker
@@ -151,33 +151,22 @@ describe('Settings: your own accent colour', () => {
     expect(picker().getAttribute('aria-label')).toBe('Change your own color')
   })
 
-  it('says when the colour is drawn lighter in dark mode', () => {
-    mocks.S.accent = 'custom'; mocks.S.accentCustom = '#000033'
-    mount()
-    expect(host.textContent).toContain('A touch lighter in dark mode, so you can still read it.')
-    expect(host.textContent).not.toContain('A touch darker in light mode')
-    mocks.S.accentCustom = '#0a84ff'
-    mount()
-    expect(host.querySelector('.swatch-note')).toBe(null)
-  })
-
-  it('says so when a grey is drawn darker in light mode', () => {
-    mocks.S.accent = 'custom'; mocks.S.accentCustom = '#ffffff'
-    mount()
-    expect(host.textContent).toContain('Greys show darker in light mode, so buttons don’t look switched off.')
-    expect(host.textContent).not.toContain('A touch')
+  it('a dark own colour still gives a readable theme: its pastel block and ink, its accent text', () => {
+    const v = schemeOf('#000033', { mode: 'dark' })
+    expect(contrast(v['--cal'], v['--on-cal'])).toBeGreaterThanOrEqual(7)
+    expect(contrast(v['--acc'], v['--bg'])).toBeGreaterThanOrEqual(3)
   })
 
   it('ignores a value that is not a colour', () => {
     mocks.S.accent = 'custom'; mocks.S.accentCustom = 'red;}'
     mount()
-    expect(host.querySelector('.lrow-v').textContent).toBe('Green')
+    expect(host.querySelector('.lrow-v').textContent).toBe('Sage')
     expect(own().classList.contains('unset')).toBe(true)
   })
 
   it('the settings search finds it', () => {
     for (const q of ['custom color', 'own color', 'picker', 'hex']) {
-      expect(searchSettings(q, {}).map(h => h.title), q).toContain('Accent color')
+      expect(searchSettings(q, {}).map(h => h.title), q).toContain('Color')
     }
   })
 })

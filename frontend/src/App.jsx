@@ -5,7 +5,10 @@ import { useStore } from './store/useStore.js'
 import { useUI } from './store/useUI.js'
 import { bindUI } from './components/ui.jsx'
 import { setWeightDecimals } from './lib/format.js'
-import { accentValue, applyAccent } from './lib/accent.js'
+import { applyTintFallback } from './lib/accent.js'
+import { ACCENTS } from './lib/format.js'
+import { applyTheme, themeKey, themeMode, themeSeed } from './lib/theme.js'
+import { useWallpaperColor } from './lib/system-colors.js'
 import { seasonAccent } from './lib/seasonal.js'
 import { setLang, useLang, baseLang } from './lib/i18n.js'
 import { effectiveLang } from './lib/default-lang.js'
@@ -93,18 +96,20 @@ const scrollPositions = new Map()
 
 bindUI(useUI)   // lets the shared controls open sheets without importing the store at module scope
 
-// theme === 'system' follows the OS/browser preference instead of a fixed choice.
-const resolveTheme = theme => theme === 'light' || theme === 'dark'
-  ? theme
-  : (window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
-
-function applyPrefs(theme, accent) {
+// The whole palette from one seed (lib/theme.js): the mode from the setting, the system's
+// preference or the clock; the seed from the preset, the user's own colour, the wallpaper, or a
+// seasonal theme's colour while that one shows.
+function applyPrefs(S, season, wallpaper) {
   const de = document.documentElement
-  de.dataset.theme = resolveTheme(theme)
-  applyAccent(de, accent, de.dataset.theme)
+  const systemDark = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)').matches : true
+  const mode = themeMode(S, { systemDark })
+  const seed = season ? (ACCENTS[season] || season) : themeSeed(S, wallpaper)
+  const vars = applyTheme(de, { seed, mode, vibrant: S.themeCalm !== true, amoled: S.themeBlack === true })
+  de.dataset.accent = themeKey(S)
+  applyTintFallback(de, vars['--acc'])
   const meta = document.querySelector('meta[name="theme-color"]')
-  if (meta) meta.content = de.dataset.theme === 'light' ? '#f2f2f7' : '#000000'
-  if (MOBILE) setSystemBarsLight(de.dataset.theme === 'light')
+  if (meta) meta.content = vars['--bg']
+  if (MOBILE) setSystemBarsLight(mode === 'light')
 }
 
 function Shell() {
@@ -146,18 +151,22 @@ function Shell() {
   // A preset key, or the user's own colour as '#rrggbb' (lib/accent.js), already checked. A
   // seasonal theme's colours stand in for it while that theme shows, and only when chosen
   // (Settings → Look & Home → Seasonal themes); the saved accent itself is never touched.
-  const accent = seasonAccent(S) || accentValue(S)
-  useEffect(() => { applyPrefs(S.theme, accent) }, [S.theme, accent])
-  // 'system' needs to react live if the OS theme flips while the app is open, not just on
-  // the next mount — a fixed 'dark'/'light' choice never re-fires this since matchMedia
-  // isn't consulted for those.
+  const season = seasonAccent(S)
+  const wallpaper = useWallpaperColor()
+  const look = [S.theme, S.accent, S.accentCustom, S.themeCalm, S.themeBlack, S.themeDarkFrom, S.themeLightFrom, season, wallpaper]
+  useEffect(() => { applyPrefs(S, season, wallpaper) }, look) // eslint-disable-line react-hooks/exhaustive-deps
+  // 'system' follows the OS live while the app is open, 'time' checks the clock every minute
   useEffect(() => {
+    if (S.theme === 'time') {
+      const iv = setInterval(() => applyPrefs(useStore.getState().S, season, wallpaper), 60000)
+      return () => clearInterval(iv)
+    }
     if (S.theme !== 'system' || !window.matchMedia) return
     const mql = window.matchMedia('(prefers-color-scheme: dark)')
-    const onChange = () => applyPrefs(S.theme, accent)
+    const onChange = () => applyPrefs(useStore.getState().S, season, wallpaper)
     mql.addEventListener('change', onChange)
     return () => mql.removeEventListener('change', onChange)
-  }, [S.theme, accent])
+  }, look) // eslint-disable-line react-hooks/exhaustive-deps
   // A profile that never picked a language follows the instance default or the browser (#303) —
   // worked out here, on this device, and never written into the synced state (lib/default-lang.js).
   const config = useStore(s => s.config)

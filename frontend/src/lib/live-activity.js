@@ -28,7 +28,8 @@ import { setLabel, supersetUnits } from './history.js'
 import { isWarmupRow } from './workout-model.js'
 import { nextUnfinishedUnit, restSecFor } from './supersetFlow.js'
 import { speedUnitOf } from './speed.js'
-import { accentPair, accentValue } from './accent.js'
+import { accentPair } from './accent.js'
+import { nativeAccent as accentValue } from './system-colors.js'
 
 export const LIVE_VERSION = 2
 const APPLIED_KEY = 'gym_live_applied'

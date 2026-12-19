@@ -16,7 +16,8 @@ import { effectiveRoutines, streakWeeks, exLine, bestWeightForEntry } from './hi
 import { deriveSessionName } from './session-merge.js'
 import { queueOf, weekTally } from './queue.js'
 import { todayISO, isoOf, fmtNum, weekStartOf, startOfWeek, exerciseNameText } from './format.js'
-import { accentPair, accentValue } from './accent.js'
+import { accentPair } from './accent.js'
+import { nativeAccent as accentValue } from './system-colors.js'
 import { speedUnitOf } from './speed.js'
 
 export const WIDGET_SNAPSHOT_VERSION = 1

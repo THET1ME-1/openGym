@@ -116,9 +116,10 @@ describe('guest footers', () => {
     expect(host.textContent).toContain('synced with your profile')
   })
 
-  it('Account says guest mode once: the banner says it, the footer only when the banner is off', () => {
+  // Fork: the top line no longer says it, so Account always does, banner on or off
+  it('Account says guest mode, with the status bar on and off', () => {
     act(() => root.render(<Settings page="account" />))
-    expect(footers().filter(f => f.includes('Guest mode'))).toEqual([])
+    expect(footers().filter(f => f.includes('Guest mode'))).toHaveLength(1)
     mocks.S = { ...mocks.S, connStatus: false }
     act(() => root.render(<Settings key="off" page="account" />))
     expect(footers().filter(f => f.includes('Guest mode'))).toHaveLength(1)
