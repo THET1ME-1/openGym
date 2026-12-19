@@ -397,10 +397,10 @@ function WeighInRow({ b, unit, confirm = false }) {
     title: t('Delete weigh-in?'), message: `${fmtDate(b.d, true)} · ${fmtNum(b.w)} ${unit}`,
     confirmText: t('Delete'), danger: true, onConfirm: delEntry,
   })
-  return <div className="row between" style={{ padding: '9px 2px', borderBottom: '1px solid var(--sep)' }}>
+  return <div className="row between bw-row">
     <span className="small muted">{fmtDate(b.d, true)}</span>
     <span className="row" style={{ gap: 12 }}><b>{fmtNum(b.w)} {unit}</b>
-      <button className="iconbtn" style={{ width: 32, height: 30, borderRadius: 8, fontSize: 15, color: 'var(--red)' }} onClick={confirm ? ask : delEntry} aria-label={t('Delete weigh-in')}><Icon name="trash" /></button></span>
+      <button className="iconbtn bw-del" onClick={confirm ? ask : delEntry} aria-label={t('Delete weigh-in')}><Icon name="trash" /></button></span>
   </div>
 }
 
@@ -409,28 +409,33 @@ function WeighInRow({ b, unit, confirm = false }) {
 // moved from the week before, the numbers behind the curve on the card. The chart plots the
 // weekly means, since the swing from one morning to the next is what makes a single weigh-in
 // hard to read. The weeks start on the profile's first day of the week.
-function WeighIns() {
+// Fork: a screen of its own (components/Page.jsx): the curve in a block like Home's weight card,
+// then each week as a block of its days.
+function WeighIns({ close }) {
   const st = useStore(s => s.S)
   const ws = weekStartOf(st)
   const weeks = useMemo(() => weeklyWeights(st.bodyweight, ws), [st.bodyweight, ws])
   const points = useMemo(() => [...weeks].reverse()
     .map(w => ({ t: new Date(w.key + 'T12:00:00').getTime(), y: Math.round(w.avg * 100) / 100, d: w.key })), [weeks])
   const n = weeks.reduce((sum, w) => sum + w.n, 0)
-  if (!n) return <>
-    <h3>{t('Weigh-ins')}</h3>
+  if (!n) return <div className="exd">
+    <PageHead as="h3" title={t('Weigh-ins')} close={close} />
     <div className="empty"><div className="ico"><Icon name="scale" /></div>{t('No weigh-ins yet. Log your weight to start the curve.')}</div>
-  </>
-  return <>
-    <h3 style={{ marginBottom: 2 }}>{t('Weigh-ins')}</h3>
-    <div className="muted small" style={{ marginBottom: 10 }}>{tn('{0} weigh-in', '{0} weigh-ins', n)}</div>
-    <div className="chart"><LineChart points={points} h={140} unit={st.unit} goal={st.targetW} /></div>
-    <div className="small dim" style={{ marginTop: 6 }}>{t('Weekly average')}</div>
+  </div>
+  return <div className="exd wi">
+    <PageHead as="h3" title={t('Weigh-ins')} sub={tn('{0} weigh-in', '{0} weigh-ins', n)} close={close}>
+      <button className="hm-rb" aria-label={t('Log body weight')} onClick={() => bwSheet()}><Icon name="plus" /></button>
+    </PageHead>
+    <section className="exd-blk">
+      <div className="chart"><LineChart points={points} h={150} unit={st.unit} goal={st.targetW} color="var(--acc)" /></div>
+      <div className="small dim" style={{ marginTop: 6 }}>{t('Weekly average')}</div>
+    </section>
     {weeks.map(w => {
       // Only a change the display can show: at one decimal, 0.02 kg is "0", and an arrow over a
       // zero says something moved when, as far as the screen goes, nothing did.
       const moved = w.delta != null && fmtNum(Math.abs(w.delta)) !== fmtNum(0)
-      return <div key={w.key} data-week={w.key}>
-        <div className="row between" style={{ margin: '16px 2px 4px', gap: 8 }}>
+      return <div key={w.key} data-week={w.key} className="exd-blk wi-week">
+        <div className="row between" style={{ margin: '8px 0 2px', gap: 8 }}>
           <span className="small" style={{ fontWeight: 600 }}>{t('Week of {0}', fmtDate(w.key))}</span>
           <span className="small row" style={{ gap: 8 }}>
             {moved && <span className="row" style={{ gap: 2, fontWeight: 500, color: bwDeltaColor(w.delta, w.avg) }}>
@@ -442,9 +447,9 @@ function WeighIns() {
         <div className="list" style={{ gap: 0 }}>{w.entries.map(b => <WeighInRow key={b.d} b={b} unit={st.unit} confirm />)}</div>
       </div>
     })}
-  </>
+  </div>
 }
-export const weighInsSheet = () => ui().openSheet(close => <WeighIns close={close} />)
+export const weighInsSheet = () => openPage(close => <WeighIns close={close} />)
 
 /* ============================ import from another app ============================ */
 // "12 sets bring an RPE with them": the file rated its sets. The column is off by default, so

@@ -75,6 +75,9 @@
 .exd-best b{font-size:28px;font-weight:500;letter-spacing:-.01em}
 .exd-best span{font-size:13px;color:var(--label-2)}
 .exh .list{gap:8px}
+/* weigh-ins (sheets.jsx WeighIns, a page): each week a block of its days */
+.wi .wi-week{padding-block:4px 6px}
+.wi .wi-week .bw-del{background:var(--surface-2)}
 .exd .exfix-link{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:12px 4px 0}
 .exd-stats{display:flex;flex-wrap:wrap;gap:6px 22px;margin:4px 0 4px;font-family:Jost,system-ui,sans-serif}
 .exd-stats b{display:block;font-size:24px;font-weight:500;line-height:1.05;letter-spacing:-.01em;white-space:nowrap}
