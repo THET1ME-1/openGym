@@ -11,6 +11,8 @@ import { startMediaOffline } from './lib/media-offline.js'
 import './admin.css'
 import './coach.css'
 import './index.css'
+// Fork: the new design's shared parts over upstream's (fork.css), so no screen keeps the old look
+import './fork.css'
 import { hideBoot, handOverFromLaunchScreen } from './lib/boot.js'
 
 // App.jsx restores per-route scroll itself; the browser's own attempt races it.

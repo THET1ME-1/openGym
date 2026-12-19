@@ -1,0 +1,128 @@
+/* Fork design layer, loaded after index.css (main.jsx). The new system is Home's (views/home.css):
+   Jost, capsules, round buttons and beads, surfaces with a 28px radius, no hairlines and no
+   shadows, the theme colour (--cal) on the one main action. This file dresses the shared parts
+   every screen and sheet is built from, so nothing is left in the old look; screens that were
+   rethought from scratch (Home, Plan, Stats, Exercises) keep their own files on top of it.
+   index.css stays as upstream wrote it: its tests read its text. Every colour is a theme token
+   (lib/theme.js). */
+
+@font-face{font-family:Jost;src:url(./assets/fonts/jost-cyr.woff2) format('woff2');font-weight:300 600;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Jost;src:url(./assets/fonts/jost-lat.woff2) format('woff2');font-weight:300 600;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+:root{
+  --r-sm:14px; --r:18px; --r-lg:24px; --r-xl:32px; --r-card:28px;
+  --ease-f:cubic-bezier(.2,0,0,1); --emph-f:cubic-bezier(.05,.7,.1,1);
+  --font:Jost,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+body,button,input,select,textarea{font-family:var(--font)}
+body{letter-spacing:0}
+
+/* ---- header of a screen: the title in Jost, round back and action buttons ---- */
+.hdr h1{font-weight:500;letter-spacing:-.02em}
+.hdr .sub{letter-spacing:0}
+.iconbtn{width:44px;height:44px;font-size:19px}
+.iconbtn:active{transform:scale(.94)}
+/* the text back link ("‹ Home") reads as Home's round back button */
+.back,.hdr-back{font-weight:500}
+
+/* ---- section titles ---- */
+h4.sec,.sect-t,.card h2{font-size:15px;font-weight:500;letter-spacing:0;color:var(--label-2)}
+
+/* ---- blocks ---- */
+.card{border-radius:var(--r-card)}
+.card .big{font-weight:500;letter-spacing:-.02em}
+
+/* ---- rows: a list of rows is one surface, rows apart by space, never a hairline ---- */
+.sect-b{border-radius:var(--r-card);padding:4px 0}
+.lrow+.lrow::before{display:none}
+.lrow{padding:12px 16px;min-height:56px}
+.lrow-t{font-size:16px;letter-spacing:0;line-height:1.25}
+.lrow-v{font-size:16px;letter-spacing:0}
+.lrow-s{font-size:13px}
+/* the coloured square in front of a row is Home's round bead: one tint for all, the icon in the
+   theme's accent (--acc: the pastel in the dark theme, its deep tone in the light one, where the
+   pastel would vanish on a pale surface) */
+.lrow-i{width:40px;height:40px;border-radius:50%;font-size:19px;background:var(--surface-2);color:var(--acc)}
+.lrow.danger .lrow-i{color:var(--red)}
+.item{border-radius:24px;padding:10px 12px;min-height:64px}
+.item .tt{font-weight:500}
+
+/* ---- buttons: capsules, the main one in the theme colour ---- */
+.btn{min-height:56px;padding:0 22px;border-radius:28px;font-weight:500;font-size:17px;letter-spacing:0}
+.btn.primary{background:var(--cal);color:var(--on-cal)}
+.btn.primary:active{background:var(--cal);filter:brightness(.95)}
+.btn.tinted{background:var(--surface-2);color:var(--label)}
+.btn.tinted .icn{color:var(--acc)}
+.btn.ghost,.btn.plain{background:none;color:var(--label);font-weight:500;box-shadow:inset 0 0 0 1.5px var(--surface-3)}
+.btn.ghost .icn,.btn.plain .icn{color:var(--acc)}
+.btn.ghost:active,.btn.plain:active{background:var(--surface)}
+.btn.danger{font-weight:500}
+.btn.sm{min-height:44px;padding:0 16px;border-radius:22px;font-size:15px}
+.btn.xs{min-height:34px;padding:0 12px;border-radius:17px;font-size:13px}
+
+/* ---- chips: outlined capsules, the chosen one filled with the theme colour ---- */
+.chip{min-height:40px;padding:0 15px;border-radius:20px;background:none;box-shadow:inset 0 0 0 1.5px var(--surface-3);font-size:15px;font-weight:500;letter-spacing:0;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.chip:active{background:var(--surface)}
+.chip.on{background:var(--cal);color:var(--on-cal);box-shadow:none}
+.chip.on .dim{color:var(--on-cal);opacity:.7}
+.chips{gap:6px}
+
+/* ---- tags: small soft capsules ---- */
+.tag{border-radius:12px;padding:4px 10px;font-size:13px;font-weight:500}
+.tag.acc{background:var(--cal-soft);color:var(--on-cal)}
+
+/* ---- fields ---- */
+.field,.input{background:var(--surface-2);border-radius:var(--r);padding:15px 18px;font-size:16px;letter-spacing:0}
+.field:focus,.input:focus{box-shadow:inset 0 0 0 1.5px var(--cal)}
+.search .input,.searchf .field{border-radius:28px;min-height:52px;background:var(--surface)}
+:root[data-theme="light"] .search .input,:root[data-theme="light"] .searchf .field{background:var(--surface)}
+.timef{border-radius:14px;padding:8px 12px}
+
+/* ---- switch: Home's capsule, the theme colour when on, no shadow ---- */
+.sw{width:52px;height:32px;padding:4px}
+.sw .knob{width:24px;height:24px;background:var(--label-2);box-shadow:none}
+.sw.on{background:var(--cal)}
+.sw.on .knob{background:var(--on-cal);box-shadow:none}
+.sw:active .knob{width:28px}
+
+/* ---- segmented control: a capsule track, the chosen part in the ink colour ---- */
+.seg{border-radius:24px;padding:3px;background:var(--surface-2)}
+:root[data-theme="light"] .seg{background:var(--surface-2)}
+.seg-sel{top:3px;bottom:3px;inset-inline-start:3px;width:calc((100% - 6px)/var(--n));border-radius:21px;background:var(--label);box-shadow:none}
+:root[data-theme="light"] .seg-sel{background:var(--label)}
+.seg button{min-height:40px;padding:0 8px;font-size:14px;font-weight:500;letter-spacing:0;transition:color var(--med) var(--ease-f)}
+.seg button.on{color:var(--bg)}
+.seg button:not(.on){color:var(--label-2);font-weight:500}
+.seg-inline button{min-height:34px;padding:0 8px;font-size:13.5px}
+
+/* ---- stepper: a capsule with round ends ---- */
+.stp{border-radius:24px;background:var(--surface-2)}
+.stp button{width:44px;height:48px}
+.stp .num{font-size:18px;font-weight:500;letter-spacing:0}
+.stp-l{font-size:13px}
+
+/* ---- sheets and dialogs ---- */
+.sheet{border-radius:32px 32px 0 0;padding-inline:16px}
+.sheet .grab{width:36px;height:4px;background:var(--surface-3);margin:6px auto 14px}
+.sheet h3,.center h3{font-size:24px;font-weight:500;letter-spacing:-.01em;line-height:1.15}
+.center{border-radius:28px;box-shadow:none}
+:root[data-theme="light"] .center{background:var(--bg-el)}
+.exnote{border-radius:var(--r-lg)}
+
+/* ---- empty states ---- */
+.empty{font-size:15px}
+
+/* ---- a screen that opens over the app (components/Page.jsx, useUI kind 'page') ---- */
+.pageview{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);
+  padding:calc(var(--sat) + 8px) 8px calc(var(--sab) + 28px);animation:pagein .34s var(--emph-f)}
+@keyframes pagein{from{opacity:0;transform:translateX(24px)}}
+[dir="rtl"] .pageview{animation-name:pagein-rtl}
+@keyframes pagein-rtl{from{opacity:0;transform:translateX(-24px)}}
+.pageview>*{max-width:640px;margin-inline:auto}
+.pg-head{display:flex;align-items:center;gap:10px;padding:6px 0 12px}
+.pg-head .pg-back{flex:none}
+.pg-title{flex:1;min-width:0}
+.pg-title h2{font-size:22px;font-weight:500;letter-spacing:-.01em;line-height:1.15;overflow-wrap:break-word}
+.pg-sub{font-size:13px;color:var(--label-2);margin-top:2px}
+
+@media (prefers-reduced-motion:reduce){.pageview{animation:none}}

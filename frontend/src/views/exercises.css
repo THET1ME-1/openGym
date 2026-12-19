@@ -8,7 +8,7 @@
 /* the top: search capsule, filter, create */
 .ex-top{display:flex;align-items:center;gap:10px;padding:6px 0 10px}
 .ex-pill{position:relative;display:flex;align-items:center;gap:10px;flex:1;min-width:0;height:56px;padding:4px 6px 4px 4px;border-radius:28px;background:var(--surface);color:var(--label)}
-.ex-pill .fl{width:48px;height:48px;border-radius:50%;background:var(--surface-2);color:var(--cal);display:grid;place-items:center;font-size:21px;flex:none}
+.ex-pill .fl{width:48px;height:48px;border-radius:50%;background:var(--surface-2);color:var(--acc);display:grid;place-items:center;font-size:21px;flex:none}
 .ex-pill .input{flex:1;min-width:0;height:48px;padding:0;border:0;border-radius:24px;background:none;font:inherit;font-size:16px;color:var(--label);outline:0}
 .ex-pill .input::placeholder{color:var(--label-2)}
 .ex-pill .input::-webkit-search-cancel-button{display:none}
@@ -23,7 +23,7 @@
 .ex-parts .chip{flex:none;min-height:44px;padding:0 16px;border-radius:22px;background:none;box-shadow:inset 0 0 0 1.5px var(--surface-3);font:500 15px Jost,system-ui;text-transform:none;white-space:nowrap;color:var(--label);display:inline-flex;align-items:center;gap:6px;transition:background-color .25s var(--ease-h),color .25s var(--ease-h)}
 .ex-parts .chip.on{background:var(--cal);color:var(--on-cal);box-shadow:none}
 .ex-parts .chip.mus{background:var(--surface);box-shadow:none;padding-inline-start:12px}
-.ex-parts .chip.mus .icn{font-size:18px;color:var(--cal)}
+.ex-parts .chip.mus .icn{font-size:18px;color:var(--acc)}
 
 /* the picture in a white circle */
 .ex-th{width:48px;height:48px;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden;flex:none}
