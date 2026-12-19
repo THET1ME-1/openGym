@@ -292,6 +292,20 @@ input[type=range]{accent-color:var(--acc)}
 .plates-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 8px;padding-block:14px}
 .plates-grid .stp .val i{display:none}
 
+/* ---- body measurements (views/Measurements.jsx): Home's weight card for a measurement ---- */
+.ms-hero{padding-top:12px}
+.ms-pick{margin:0 -16px 12px;padding:0 16px}
+.ms-label{margin-top:2px}
+.ms-big{font-size:44px!important;font-weight:400!important;letter-spacing:-.02em;line-height:1.05;margin-top:4px}
+.ms-big .muted{font-size:17px}
+.ms-delta{margin-top:4px;color:var(--label-2)}
+.ms-hero .seg-range{margin:14px 0 6px}
+.ms-log{width:100%;justify-content:flex-start;margin:0 0 6px}
+.ms-hist{margin-top:18px}
+.measure-history{padding:14px 16px}
+.measure-history .iconbtn{width:40px;height:40px;background:var(--surface-2)}
+.measure-preview{border-top:0;padding-top:4px}
+
 /* ---- empty states ---- */
 .empty{font-size:15px}
 

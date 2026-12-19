@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
+import { useRevealActiveChip } from '../lib/use-sheet-keyboard.js'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
@@ -197,6 +198,8 @@ export default function Measurements() {
   const [selected, setSelected] = useState(fallback)
   const key = available.some(f => f.key === selected) ? selected : fallback
   const field = available.find(f => f.key === key)
+  const pickStrip = useRef(null)
+  useRevealActiveChip(pickStrip, key)
   const points = key ? measurementSeries(S, key, range) : []
   const unit = fieldUnit(field, S.unit)
   const all = key ? measurementSeries(S, key) : []
@@ -219,33 +222,29 @@ export default function Measurements() {
       <button className="iconbtn" onClick={manageMeasurementsSheet} aria-label={t('Choose measurements')}><Icon name="gear" /></button>
     </div>
 
-    <div className="card">
-      <div className="row between" style={{ marginBottom: 10 }}>
-        <div>
-          <div className="muted small">{field ? t(field.label) : t('Body measurements')}</div>
-          <div className="big" style={{ marginTop: 3 }}>{latest ? <>{fmtNum(latest.y)} <span className="muted" style={{ fontSize: '1rem' }}>{unit}</span></> : '–'}</div>
-          {delta != null && delta !== 0 && <div className="small" style={{ marginTop: 3, color: 'var(--label-2)' }}>{delta > 0 ? '+' : ''}{withUnit(delta, unit)} {t('since previous')}</div>}
-        </div>
-        <Button size="sm" icon="plus" onClick={() => measurementLogSheet()}>{t('Log')}</Button>
-      </div>
-      {available.length > 0 && <div className="sect-b measure-select"><SelectRow
-        title={t('Measurement')} sheetTitle={t('Choose measurement')} value={key} onChange={setSelected}
-        options={available.map(f => ({ value: f.key, label: t(f.label) }))} />
+    {/* Fork: Home's weight card for a measurement (views/home.css .hm-blk): the measurements you
+        track as one row of capsules to choose from, the latest figure large with its change, the
+        range and the curve; logging a check-in is the main capsule under it, in thumb reach. */}
+    <div className="card ms-hero">
+      {available.length > 1 && <div className="chips ms-pick" ref={pickStrip} role="tablist" aria-label={t('Choose measurement')}>
+        {available.map(f => <button key={f.key} role="tab" aria-selected={f.key === key} className={'chip' + (f.key === key ? ' on' : '')}
+          onClick={() => setSelected(f.key)}>{t(f.label)}</button>)}
       </div>}
+      <div className="muted small ms-label">{field ? t(field.label) : t('Body measurements')}</div>
+      <div className="big ms-big">{latest ? <>{fmtNum(latest.y)} <span className="muted">{unit}</span></> : '–'}</div>
+      {delta != null && delta !== 0 && <div className="small ms-delta">{delta > 0 ? '+' : ''}{withUnit(delta, unit)} {t('since previous')}</div>}
       <Segmented className="seg-range" value={range} onChange={setRange}
         options={[{ value: 30, label: '1M' }, { value: 90, label: '3M' }, { value: 365, label: '1Y' }, { value: 0, label: t('All') }]} />
-      <div className="chart"><LineChart points={points} h={170} unit={unit} color="var(--teal)" /></div>
+      <div className="chart"><LineChart points={points} h={170} unit={unit} color="var(--acc)" /></div>
     </div>
+    {available.length > 0 && <button className="hm-go ms-log" onClick={() => measurementLogSheet()}><span className="pc"><Icon name="plus" /></span>{t('Log')}</button>}
 
     {!available.length && <div className="card">
       <div className="muted small">{t('Choose the measurements you want to track, then log your first check-in.')}</div>
       <div style={{ height: 10 }} /><Button onClick={manageMeasurementsSheet}>{t('Choose measurements')}</Button>
     </div>}
 
-    <div className="row between" style={{ margin: '18px 2px 10px' }}>
-      <h4 className="sec" style={{ margin: 0 }}>{t('Measurement history')}</h4>
-      <Button size="sm" variant="ghost" icon="gear" onClick={manageMeasurementsSheet}>{t('Fields')}</Button>
-    </div>
+    <h4 className="sec ms-hist">{t('Measurement history')}</h4>
     {recent.length ? <div className="list">{recent.map(entry => {
       const count = MEASUREMENT_KEYS.filter(k => entry[k] != null).length + (entry.other || []).filter(o => o.value != null).length
       const previewFields = enabledMeasurementFields(S).map(f => ({ field: f, value: shownValue(entry, f, S.unit) })).filter(x => x.value != null).slice(0, 3)
