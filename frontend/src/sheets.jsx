@@ -1165,7 +1165,7 @@ function ExerciseDetail({ ex, close }) {
     </PageHead>
     <div className="exd-media"><Media ex={ex} /></div>
     <div className="exd-tags">
-      {detailTags(ex).map(tg => <span key={tg.key} className={'tag' + (tg.acc ? ' acc' : '')}>{tg.icon && <Icon name={tg.icon} />}{tg.label}</span>)}
+      {detailTags(ex).map(tg => <span key={tg.key} className={'tag' + (tg.acc ? ' acc' : '')}>{tg.icon && <Icon name={tg.icon} />}<span className="tg-t">{tg.label}</span></span>)}
     </div>
     <div className="exd-btns">
       <button className="hm-go" onClick={() => addToRoutineSheet(ex)}><span className="pc"><Icon name="plus" /></span>{t('Add to my plan')}</button>

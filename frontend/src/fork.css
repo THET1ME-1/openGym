@@ -96,6 +96,15 @@ h4.sec,.sect-t,.card h2{font-size:15px;font-weight:500;letter-spacing:0;color:va
 
 /* ---- chips: outlined capsules, the chosen one filled with the theme colour ---- */
 .chip{min-height:40px;padding:0 15px;border-radius:20px;background:none;box-shadow:inset 0 0 0 1.5px var(--surface-3);font-size:15px;font-weight:500;letter-spacing:0;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+/* A chip or tag of plain words is an inline block, the one box ::first-letter works on: "Свой вес",
+   not "Свой Вес". One with an icon in front stays a flex row with upstream's word casing. */
+.chip:not(:has(>.icn,>svg)){display:inline-block;line-height:40px;white-space:nowrap;text-transform:none}
+.chip:not(:has(>.icn,>svg))::first-letter{text-transform:uppercase}
+.tag:not(:has(>.icn,>svg)){display:inline-block;text-transform:none;line-height:1.35}
+.tag:not(:has(>.icn,>svg))::first-letter{text-transform:uppercase}
+.tag:has(>.tg-t){text-transform:none}
+.tag>.tg-t{display:inline-block}
+.tag>.tg-t::first-letter{text-transform:uppercase}
 .chip:active{background:var(--surface)}
 .chip.on{background:var(--cal);color:var(--on-cal);box-shadow:none}
 .chip.on .dim{color:var(--on-cal);opacity:.7}
