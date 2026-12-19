@@ -87,7 +87,8 @@ describe('the connection dot on Home', () => {
 // play button whether or not a session runs, and Exercises is the dumbbell (no more generic list).
 describe('the tab icons and labels', () => {
   const icon = el => el.querySelector('svg')?.getAttribute('data-icon')
-  const label = el => el.querySelector('span:last-child').textContent
+  // the name sits in .tab-lbl: hidden on screen (the bar is a chain of round buttons), read aloud
+  const label = el => el.querySelector('.tab-lbl').textContent
   it('labels every tab and uses one icon per concept', () => {
     act(() => { root.render(<TabBar onStart={() => {}} />) })
     expect(tabs().map(icon)).toEqual(['house', 'calendar', 'play', 'chart', 'dumbbell'])

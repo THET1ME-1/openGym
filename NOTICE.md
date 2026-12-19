@@ -159,3 +159,9 @@ by the Capawesome Team (Robin Genz), a Capacitor wrapper around Google's ML Kit,
 **Apache License 2.0**. openGym pins the `7.x` line to stay on Capacitor 7. The full license text is
 available at <https://www.apache.org/licenses/LICENSE-2.0> and in the package's own `LICENSE` file.
 The decoded string is what openGym keeps; the photo itself is never stored.
+
+### Home screen typeface — Jost
+
+The fork's Home screen and tab bar are set in [**Jost**](https://github.com/indestructible-type/Jost) by
+Owen Earl (indestructible type*), used under the **SIL Open Font License 1.1**
+(<https://openfontlicense.org>). The two subsets (Latin, Cyrillic) are in `frontend/src/assets/fonts/`.

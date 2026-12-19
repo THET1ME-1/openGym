@@ -6,6 +6,7 @@ import { t } from '../lib/i18n.js'
 import Icon from './Icon.jsx'
 import Elapsed from './Elapsed.jsx'
 import { useConnectionTrouble } from './SyncBanner.jsx'
+import { routineColor } from '../lib/day-colors.js'
 
 // Module scope, not TabBar's render body. Declared inside it, `Tab` was a new function on every
 // render, so React saw a different component type each time and threw the button away and built a
@@ -14,7 +15,7 @@ import { useConnectionTrouble } from './SyncBanner.jsx'
 function Tab({ active, icon, label, onClick, dot }) {
   return (
     <button className={active ? 'on' : ''} onClick={onClick} aria-label={dot ? label + ', ' + t('Connection problem') : undefined}>
-      <span className="tab-ic"><Icon name={icon} />{dot && <span className="tab-dot" aria-hidden="true" />}</span><span>{label}</span>
+      <span className="bead"><span className="tab-ic"><Icon name={icon} />{dot && <span className="tab-dot" aria-hidden="true" />}</span></span><span className="tab-lbl">{label}</span>
     </button>
   )
 }
@@ -40,6 +41,8 @@ export default function TabBar({ onStart }) {
     if (loc.pathname !== path || loc.search) nav(path, { replace: true })
   }
 
+  // The play glyph takes the colour of the day it would start (lib/day-colors.js)
+  const todayId = S.active?.routineIds?.[0] || effectiveRoutineIds(S, todayISO())[0]
   const running = !!S.active && cur !== 'workout' && !S.active.editingWorkoutId && !S.active.backfill && S.active.start > 0
   const startWorkout = () => {
     if (!S.active) {
@@ -62,10 +65,11 @@ export default function TabBar({ onStart }) {
           button still named Resume; a past workout being edited or logged after the fact has no
           clock to run. */}
       <button className={'start' + (S.active ? ' rec' : '') + (S.active && cur === 'workout' ? ' on' : '')} onClick={startWorkout}
+        style={todayId ? { '--dc': routineColor(S, todayId) } : undefined}
         aria-label={running ? t('Resume') : undefined}>
-        <span className="cir"><Icon name="play" /></span>
-        {running ? <span className="tab-time"><Elapsed start={S.active.start} /></span>
-          : <span>{S.active ? (cur === 'workout' ? t('Workout') : S.active.editingWorkoutId ? t('Edit workout') : t('Resume')) : t('Start')}</span>}
+        <span className="bead"><span className="cir"><Icon name="play" /></span></span>
+        {running ? <span className="tab-lbl tab-time"><Elapsed start={S.active.start} /></span>
+          : <span className="tab-lbl">{S.active ? (cur === 'workout' ? t('Workout') : S.active.editingWorkoutId ? t('Edit workout') : t('Resume')) : t('Start')}</span>}
       </button>
       <Tab active={on('stats')} icon="chart" label={t('Stats')} onClick={() => switchTab('/stats')} />
       <Tab active={on('library')} icon="dumbbell" label={t('Exercises')} onClick={() => switchTab('/library')} />
