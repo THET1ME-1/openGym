@@ -970,24 +970,26 @@ function PlateInventorySheet({ close }) {
   const own = ownsPlates(st)
   const setPairs = (w, n) => update(s => { s.plates = withPlatePairs(s, w, n) })
   const reset = () => update(s => { s.plates = withStandardPlates(s) })
-  return <>
-    <h3>{t('Plates')}</h3>
-    <div className="muted small" style={{ marginBottom: 14 }}>
-      {t('Pairs of each size you own. Every set row loads from this list, so a home gym with one pair of 45s is never told to use two.')}
-    </div>
-    {PLATE_SIZES[unit].map(w => (
-      <div className="row cfgrow" key={w} style={{ marginBottom: 6 }}>
-        <Stepper label={fmtPlate(w) + ' ' + unit} value={pairsOf(st, w)} step={1} decimal={false} unit={t('pairs')} onChange={n => setPairs(w, n)} />
-      </div>
-    ))}
-    <div className="small dim" style={{ margin: '4px 0 14px' }}>
+  // Fork: a screen of its own (components/Page.jsx): eleven counters were a sheet and a half. Two
+  // to a row in one block, "Done" pinned at the foot.
+  return <div className="exd exc">
+    <PageHead as="h3" title={t('Plates')} close={close}
+      sub={t('Pairs of each size you own. Every set row loads from this list, so a home gym with one pair of 45s is never told to use two.')} />
+    <section className="exd-blk plates-grid">
+      {PLATE_SIZES[unit].map(w => (
+        <div className="cfgrow" key={w}>
+          <Stepper label={fmtPlate(w) + ' ' + unit} value={pairsOf(st, w)} step={1} decimal={false} unit={t('pairs')} onChange={n => setPairs(w, n)} />
+        </div>
+      ))}
+    </section>
+    <div className="small dim" style={{ margin: '10px 4px 14px' }}>
       {own ? t('Your own list for {0}.', unit) : t('The standard set, plenty of each. Change any count to make it yours.')}
     </div>
     {own && <Button onClick={reset} style={{ marginBottom: 8 }}>{t('Back to the standard set')}</Button>}
-    <Button variant="primary" onClick={close}>{t('Done')}</Button>
-  </>
+    <div className="exc-save"><Button variant="primary" onClick={close}>{t('Done')}</Button></div>
+  </div>
 }
-export const plateInventorySheet = () => ui().openSheet(close => <PlateInventorySheet close={close} />)
+export const plateInventorySheet = () => openPage(close => <PlateInventorySheet close={close} />)
 
 // The dumbbells you own, for the profile's unit (Settings → Equipment → Dumbbells, issue #376):
 // a list of single bells, kept per unit like the plates (lib/dumbbells.js). With one, progression,

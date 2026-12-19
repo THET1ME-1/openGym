@@ -284,6 +284,10 @@ input[type=range]{accent-color:var(--acc)}
 .hist-list .hist-month{margin:18px 4px 2px}
 .hist-list .hist-month:first-child{margin-top:4px}
 
+/* ---- the plates you own (sheets.jsx PlateInventorySheet, a page): two counters to a row ---- */
+.plates-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 8px;padding-block:14px}
+.plates-grid .stp .val i{display:none}
+
 /* ---- empty states ---- */
 .empty{font-size:15px}
 
@@ -302,7 +306,9 @@ input[type=range]{accent-color:var(--acc)}
 @keyframes pagein-rtl{from{opacity:0;transform:translateX(-24px)}}
 .pageview>*{max-width:640px;margin-inline:auto}
 .pg-head{display:flex;align-items:center;gap:10px;padding:6px 0 12px}
-.pg-head .pg-back{flex:none}
+.pg-head .pg-back{flex:none;align-self:flex-start}
+.pg-head>:not(.pg-title){align-self:flex-start}
+.pg-title{padding-top:4px}
 .pg-title{flex:1;min-width:0}
 .pg-title .pg-h{margin:0;font-size:22px;font-weight:500;letter-spacing:-.01em;line-height:1.15;overflow-wrap:break-word}
 .pg-sub{font-size:13px;color:var(--label-2);margin-top:2px}
