@@ -50,7 +50,11 @@
 .hm-letters span{position:absolute;top:0;font-size:12px;line-height:16px;text-align:center;color:rgba(var(--on-cal-rgb),.5)}
 :root:lang(ru) .hm-letters span,:root:lang(uk) .hm-letters span,:root:lang(ru) .hm-ctitle .s2,:root:lang(uk) .hm-ctitle .s2{text-transform:lowercase}
 .hm-letters span.on{color:var(--on-cal);font-weight:600}
-.hm-cells{position:absolute;inset:0}
+/* the layer spans the whole block, header included: only the cells themselves take a touch, or
+   it sat over the arrows and the expand button and swallowed every tap (phone, 19.12.2026) */
+.hm-cells{position:absolute;inset:0;pointer-events:none}
+.hm-cells .cell{pointer-events:auto}
+.hm-cells .cell.k-out{pointer-events:none}
 .hm-cells.swap{animation:hmswap .42s var(--emph-h)}
 @keyframes hmswap{from{opacity:0;transform:translateX(var(--sx,16px))}}
 

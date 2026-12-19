@@ -302,12 +302,13 @@ function WeightInput({ value, setValue, unit }) {
 }
 
 /* ============================ body weight ============================ */
-function BwSheet({ required, onDone, close }) {
+function BwSheet({ required, onDone, date: day, close }) {
   const st = useStore(s => s.S)
   const unit = st.unit
   const bw = lastBW(st)
   const [v, setV] = useState(bw ? bw.w : 70)
-  const [date, setDate] = useState(todayISO())
+  // a day picked on Home's calendar (fork) opens on that day
+  const [date, setDate] = useState(typeof day === 'string' && day ? day : todayISO())
   const save = () => {
     const n = Math.round((v || 0) * 10) / 10
     if (!n || n <= 0) { toast(t('Enter a valid weight')); return }

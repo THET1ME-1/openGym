@@ -2769,4 +2769,5 @@ export default {
   'Charts': 'चार्ट',
   'Exercises, muscles, body weight': 'एक्सरसाइज़, मांसपेशियाँ, वज़न',
   'Your first workout lands here as a bead.': 'आपका पहला वर्कआउट यहाँ एक मनके की तरह दिखेगा।',
+  'Change the plan for this day': 'इस दिन का प्लान बदलें',
 }

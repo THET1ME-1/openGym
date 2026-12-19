@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createRoot } from 'react-dom/client'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
-import { startFlow } from '../sheets.jsx'
+import { startFlow, menuSheet, dayOverrideSheet } from '../sheets.jsx'
 import { todayISO, isoOf } from '../lib/format.js'
 import Home from './Home.jsx'
 import DayPickerSheet from '../components/DayPickerSheet.jsx'
@@ -17,7 +17,7 @@ const nav = vi.fn()
 vi.mock('react-router-dom', () => ({ useNavigate: () => nav }))
 vi.mock('../sheets.jsx', () => ({
   starterPlanSheet: vi.fn(), bwSheet: vi.fn(), goalSheet: vi.fn(), dayOverrideSheet: vi.fn(),
-  startFlow: vi.fn(), weighInsSheet: vi.fn(), workoutDetailSheet: vi.fn(),
+  startFlow: vi.fn(), weighInsSheet: vi.fn(), workoutDetailSheet: vi.fn(), menuSheet: vi.fn(), logPastWorkoutSheet: vi.fn(),
 }))
 
 const routines = [
@@ -187,6 +187,52 @@ describe('Home — the narrow button', () => {
     mount()
     act(() => host.querySelector('.hm-alt').click())
     expect(open).toHaveBeenCalledTimes(1)
+  })
+
+  it('a day tapped opens what can be done with it: its plan, a past workout, a weigh-in', () => {
+    setS()
+    mount()
+    menuSheet.mockClear()
+    const past = daysFromToday(-1)
+    const cell = host.querySelector(`.cell[data-iso="${past}"]`)
+    if (!cell) return   // the first of the month: yesterday is on the other page
+    act(() => cell.click())
+    expect(menuSheet).toHaveBeenCalledTimes(1)
+    const { items, title } = menuSheet.mock.calls[0][0]
+    expect(title).toBeTruthy()
+    expect(items.map(i => i.label)).toEqual(expect.arrayContaining(['Change the plan for this day', 'Log a past workout', 'Log body weight', 'Body measurements']))
+    items.find(i => i.label === 'Change the plan for this day').onClick()
+    expect(dayOverrideSheet).toHaveBeenCalledWith(past)
+  })
+
+  it('a future day offers only its plan', () => {
+    setS()
+    mount()
+    menuSheet.mockClear()
+    const next = daysFromToday(1)
+    const cell = host.querySelector(`.cell[data-iso="${next}"]`)
+    if (!cell) return   // the last of the month
+    act(() => cell.click())
+    expect(menuSheet.mock.calls[0][0].items.map(i => i.label)).toEqual(['Change the plan for this day'])
+  })
+
+  it('a sideways swipe over the month turns it, a page scroll does not', () => {
+    setS()
+    mount()
+    const month = () => host.querySelector('.hm-ctitle .m').textContent
+    const cal = host.querySelector('.hm-cal')
+    const touch = (type, x, y) => {
+      const e = new Event(type, { bubbles: true })
+      Object.assign(e, type === 'touchstart' ? { touches: [{ clientX: x, clientY: y }] } : { changedTouches: [{ clientX: x, clientY: y }] })
+      act(() => cal.dispatchEvent(e))
+    }
+    const before = month()
+    touch('touchstart', 300, 300); touch('touchend', 290, 120)      // up the page
+    expect(month()).toBe(before)
+    touch('touchstart', 300, 300); touch('touchend', 150, 310)      // to the left: the next month
+    expect(month()).not.toBe(before)
+    touch('touchstart', 150, 300); touch('touchend', 300, 300)      // back
+    expect(month()).toBe(before)
   })
 
   it('on another day it brings the card back to today', () => {

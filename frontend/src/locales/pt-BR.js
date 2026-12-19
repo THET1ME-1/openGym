@@ -1849,6 +1849,7 @@ export const PT_BR_OVERRIDES = {
   'Charts': 'Gráficos',
   'Exercises, muscles, body weight': 'Exercícios, músculos, peso',
   'Your first workout lands here as a bead.': 'Seu primeiro treino aparece aqui como uma conta.',
+  'Change the plan for this day': 'Mudar o plano deste dia',
 }
 
 export default { ...pt, ...PT_BR_OVERRIDES }

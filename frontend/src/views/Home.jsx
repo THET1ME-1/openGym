@@ -9,6 +9,7 @@ import Icon from '../components/Icon.jsx'
 import HomeCalendar from '../components/HomeCalendar.jsx'
 import DayCard from '../components/DayCard.jsx'
 import DayPickerSheet from '../components/DayPickerSheet.jsx'
+import { dayActionsSheet } from '../components/DayActions.jsx'
 import { useConnectionTrouble } from '../components/SyncBanner.jsx'
 import { useUI } from '../store/useUI.js'
 import { weekPips, weightChange, recentWorkouts, latestMeasurements } from '../lib/home-calendar.js'
@@ -78,7 +79,8 @@ export default function Home() {
       </button>
     </header>
 
-    <HomeCalendar S={S} today={today} sel={sel} onSelect={setSel} />
+    {/* a day tapped is the day of the card below, and its sheet of what can be done with it */}
+    <HomeCalendar S={S} today={today} sel={sel} onSelect={iso => { setSel(iso); dayActionsSheet(S, iso, today, nav) }} />
 
     <DayCard S={S} today={today} sel={sel} onToday={() => setSel(today)} onPick={openPicker} nav={nav} />
 

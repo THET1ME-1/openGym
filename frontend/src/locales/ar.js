@@ -2824,4 +2824,5 @@ export default {
   'Charts': 'الرسوم البيانية',
   'Exercises, muscles, body weight': 'التمارين، العضلات، وزن الجسم',
   'Your first workout lands here as a bead.': 'سيظهر تمرينك الأول هنا كخرزة.',
+  'Change the plan for this day': 'تغيير خطة هذا اليوم',
 }

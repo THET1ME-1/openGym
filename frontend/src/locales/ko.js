@@ -2769,4 +2769,5 @@ export default {
   'Charts': '차트',
   'Exercises, muscles, body weight': '운동, 근육, 체중',
   'Your first workout lands here as a bead.': '첫 운동이 여기 구슬로 나타나요.',
+  'Change the plan for this day': '이날 계획 바꾸기',
 }

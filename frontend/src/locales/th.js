@@ -2780,4 +2780,5 @@ export default {
   'Charts': 'กราฟ',
   'Exercises, muscles, body weight': 'ท่า กล้ามเนื้อ น้ำหนักตัว',
   'Your first workout lands here as a bead.': 'การออกกำลังครั้งแรกจะขึ้นที่นี่เป็นลูกปัด',
+  'Change the plan for this day': 'เปลี่ยนแผนของวันนี้',
 }

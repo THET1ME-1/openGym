@@ -144,6 +144,17 @@ export default function HomeCalendar({ S, today, sel, onSelect }) {
     if (el) { el.style.setProperty('--sx', dir * 18 + 'px'); el.classList.remove('swap'); void el.offsetWidth; el.classList.add('swap') }
   }
   const expand = () => window.scrollTo({ top: 0, behavior: 'smooth' })
+  // A sideways swipe over the open month turns it: further than 56 px, and more across than down,
+  // so a scroll of the page that drifts a little never changes the month
+  const swipe = useRef(null)
+  const onTouchStart = e => { const p = e.touches?.[0]; swipe.current = p ? { x: p.clientX, y: p.clientY } : null }
+  const onTouchEnd = e => {
+    const s = swipe.current, p = e.changedTouches?.[0]
+    swipe.current = null
+    if (!s || !p || cal.current?.classList.contains('col')) return
+    const dx = p.clientX - s.x, dy = p.clientY - s.y
+    if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1)
+  }
   const pick = e => {
     const el = e.target.closest('.cell[data-iso]')
     if (el) onSelect(el.dataset.iso)
@@ -158,7 +169,7 @@ export default function HomeCalendar({ S, today, sel, onSelect }) {
   return <>
     <div ref={mark} />
     <section ref={box} className="hm-calbox" style={{ height: hCol }} aria-label={t(MONTHS_LONG[ym.m]) + ' ' + ym.y}>
-      <div ref={cal} className="hm-cal" style={{ height: hExp, '--c': c + 'px', '--p': 0 }}>
+      <div ref={cal} className="hm-cal" style={{ height: hExp, '--c': c + 'px', '--p': 0 }} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
         <div className="hm-chead">
           <span className="ic"><Icon name="calendar" /></span>
           <button className="hm-ctitle" onClick={() => cal.current?.classList.contains('col') && expand()}>

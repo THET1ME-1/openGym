@@ -2769,4 +2769,5 @@ export default {
   'Charts': 'Graphiques',
   'Exercises, muscles, body weight': 'Exercices, muscles, poids',
   'Your first workout lands here as a bead.': 'Votre première séance apparaîtra ici comme une perle.',
+  'Change the plan for this day': 'Changer le plan de ce jour',
 }

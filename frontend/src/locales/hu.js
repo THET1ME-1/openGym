@@ -2772,4 +2772,5 @@ export default {
   'Charts': 'Grafikonok',
   'Exercises, muscles, body weight': 'Gyakorlatok, izmok, testsúly',
   'Your first workout lands here as a bead.': 'Az első edzésed itt jelenik meg gyöngyként.',
+  'Change the plan for this day': 'A nap tervének módosítása',
 }

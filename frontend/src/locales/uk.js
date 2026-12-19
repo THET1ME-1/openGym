@@ -2766,4 +2766,5 @@ export default {
   'Charts': 'Графіки',
   'Exercises, muscles, body weight': 'Вправи, м’язи, вага тіла',
   'Your first workout lands here as a bead.': 'Перше тренування з’явиться тут намистиною.',
+  'Change the plan for this day': 'Змінити план на цей день',
 }
