@@ -181,9 +181,20 @@ input[type=range]{accent-color:var(--acc)}
 .setsep{background:none;margin:6px 0}
 .setph{letter-spacing:.02em;text-transform:none;font-size:13px;font-weight:500}
 .sethead{text-transform:none;letter-spacing:0}
-.setrow .n,.setrow-side>.n{width:28px;height:28px;font-size:13px}
+.setrow .n,.setrow-side>.n{font-size:13px}
 .setrow .stp{border-radius:22px}
-.chk,.ck{width:44px;height:44px;box-shadow:inset 0 0 0 1.8px var(--surface-3)}
+/* 36px painted: upstream sized the set row's columns for a 30px tick, and a bigger one ran off a
+   320px screen with RPE on or in a superset; the ::before around it still gives a 44px target */
+.chk,.ck{width:36px;height:36px;box-shadow:inset 0 0 0 1.8px var(--surface-3)}
+/* a cardio row carries three columns (time, speed, incline): there the tick keeps upstream's size */
+.setrow:has(.stp ~ .stp ~ .stp) .chk,.setrow:has(.stp ~ .stp ~ .stp) .ck{width:30px;height:30px}
+/* …and on a narrow phone its −/+ buttons narrow, or the tick fell off the card (upstream too) */
+@media (max-width:380px){
+  .setrow:has(.stp ~ .stp ~ .stp){gap:3px}
+  .setrow:has(.stp ~ .stp ~ .stp) .stp{--btn-floor:16px}
+  .card:has(.setrow .stp ~ .stp ~ .stp){padding-inline:8px}
+  .wl-unit:has(.setrow .stp ~ .stp ~ .stp){padding-inline:4px}
+}
 .chk .icn{font-size:19px}
 .ck svg{width:19px;height:19px}
 .chk.on,.ck.on{background:var(--cal);color:var(--on-cal)}
