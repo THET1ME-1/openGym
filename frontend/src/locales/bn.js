@@ -2849,4 +2849,7 @@ export default {
   'Exercises, muscles, body weight': 'ব্যায়াম, পেশি, শরীরের ওজন',
   'Your first workout lands here as a bead.': 'আপনার প্রথম ওয়ার্কআউট এখানে একটি পুঁতি হয়ে দেখা যাবে।',
   'Change the plan for this day': 'এই দিনের পরিকল্পনা বদলান',
+  'This round': 'এই চক্র',
+  'Next round': 'পরের চক্র',
+  'Last round': 'আগের চক্র',
 }

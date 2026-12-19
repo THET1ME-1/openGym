@@ -2781,4 +2781,7 @@ export default {
   'Exercises, muscles, body weight': 'ท่า กล้ามเนื้อ น้ำหนักตัว',
   'Your first workout lands here as a bead.': 'การออกกำลังครั้งแรกจะขึ้นที่นี่เป็นลูกปัด',
   'Change the plan for this day': 'เปลี่ยนแผนของวันนี้',
+  'This round': 'รอบนี้',
+  'Next round': 'รอบถัดไป',
+  'Last round': 'รอบก่อน',
 }

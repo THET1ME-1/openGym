@@ -2763,4 +2763,7 @@ export default {
   'Exercises, muscles, body weight': '動作、肌肉、體重',
   'Your first workout lands here as a bead.': '你的第一次訓練會以一顆珠子出現在這裡。',
   'Change the plan for this day': '更改這一天的計畫',
+  'This round': '這一輪',
+  'Next round': '下一輪',
+  'Last round': '上一輪',
 }

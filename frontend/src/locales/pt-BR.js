@@ -1850,6 +1850,9 @@ export const PT_BR_OVERRIDES = {
   'Exercises, muscles, body weight': 'Exercícios, músculos, peso',
   'Your first workout lands here as a bead.': 'Seu primeiro treino aparece aqui como uma conta.',
   'Change the plan for this day': 'Mudar o plano deste dia',
+  'This round': 'Este ciclo',
+  'Next round': 'Próximo ciclo',
+  'Last round': 'Ciclo anterior',
 }
 
 export default { ...pt, ...PT_BR_OVERRIDES }

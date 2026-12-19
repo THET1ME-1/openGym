@@ -2770,4 +2770,7 @@ export default {
   'Exercises, muscles, body weight': 'Egzersizler, kaslar, vücut ağırlığı',
   'Your first workout lands here as a bead.': 'İlk antrenmanın burada bir boncuk olarak görünür.',
   'Change the plan for this day': 'Bu günün planını değiştir',
+  'This round': 'Bu tur',
+  'Next round': 'Sonraki tur',
+  'Last round': 'Önceki tur',
 }

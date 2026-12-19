@@ -2825,4 +2825,7 @@ export default {
   'Exercises, muscles, body weight': 'التمارين، العضلات، وزن الجسم',
   'Your first workout lands here as a bead.': 'سيظهر تمرينك الأول هنا كخرزة.',
   'Change the plan for this day': 'تغيير خطة هذا اليوم',
+  'This round': 'هذه الدورة',
+  'Next round': 'الدورة التالية',
+  'Last round': 'الدورة السابقة',
 }

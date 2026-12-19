@@ -2770,4 +2770,7 @@ export default {
   'Exercises, muscles, body weight': 'Ćwiczenia, mięśnie, waga ciała',
   'Your first workout lands here as a bead.': 'Pierwszy trening pojawi się tu jako koralik.',
   'Change the plan for this day': 'Zmień plan na ten dzień',
+  'This round': 'Ten cykl',
+  'Next round': 'Następny cykl',
+  'Last round': 'Poprzedni cykl',
 }

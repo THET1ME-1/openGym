@@ -39,6 +39,13 @@
 .pl-len .tape button.on{color:var(--on-cal);transform:scale(1.25)}
 .pl-len .tape button:disabled{opacity:.25}
 .pl-lenhint{font-size:12.5px;color:rgba(var(--on-cal-rgb),.6);text-align:center;margin-top:6px}
+/* which round the dial shows: the one with today, the next, the one before; the name back to today */
+.pl-rounds{display:flex;align-items:center;gap:6px;margin-top:12px}
+.pl-rounds>button:not(.nm){width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:18px;color:var(--on-cal);background:rgba(var(--on-cal-rgb),.08);flex:none}
+.pl-rounds .nm{flex:1;min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--on-cal);animation:hmin .3s var(--emph-h)}
+.pl-rounds .nm b{font-size:15px;font-weight:500;line-height:1.2}
+.pl-rounds .nm span{font-size:13px;color:rgba(var(--on-cal-rgb),.62);line-height:1.25}
+.pl-rounds .nm:disabled{cursor:default}
 
 /* a program shown from its chip: its dial and its day cards come in, as a new one is opened */
 .pl-face{position:relative;margin:10px auto 6px;user-select:none;-webkit-user-select:none;touch-action:pan-y;animation:plin .42s var(--emph-h)}

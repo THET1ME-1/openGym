@@ -2770,4 +2770,7 @@ export default {
   'Exercises, muscles, body weight': '운동, 근육, 체중',
   'Your first workout lands here as a bead.': '첫 운동이 여기 구슬로 나타나요.',
   'Change the plan for this day': '이날 계획 바꾸기',
+  'This round': '이번 주기',
+  'Next round': '다음 주기',
+  'Last round': '지난 주기',
 }

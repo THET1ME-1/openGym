@@ -140,7 +140,25 @@ describe('changing the circle', () => {
     expect(s.cycles.p.days.map(d => d.at)).toEqual([6, 0, 1])
   })
 
-  it('a new length scales the days and keeps them apart, within 3 to 28 and never under the count', () => {
+  it('a new length keeps every date of this round: only the next round starts sooner or later', () => {
+    // a week from Monday 14 December: Tue 15, Thu 17, Sat 19 (phone, 19.12.2026)
+    const s = S({ cycles: { p: { length: 7, start: '2026-12-14', days: [{ id: 'up', at: 1 }, { id: 'lg', at: 3 }, { id: 'fl', at: 5 }] } } })
+    const dates = () => s.cycles.p.days.map(d => slotDate(s.cycles.p, d.at, TODAY))
+    expect(dates()).toEqual(['2026-12-15', '2026-12-17', '2026-12-19'])
+    setCycleLength(s, 'p', 9, TODAY)
+    expect(dates()).toEqual(['2026-12-15', '2026-12-17', '2026-12-19'])
+    expect(slotDate(s.cycles.p, 0, '2026-12-23')).toBe('2026-12-23')   // the next round: from Wednesday 23
+    setCycleLength(s, 'p', 7, TODAY)
+    expect(dates()).toEqual(['2026-12-15', '2026-12-17', '2026-12-19'])
+  })
+
+  it('a shorter round moves a day that no longer fits onto the last free day of it', () => {
+    const s = S({ cycles: { p: { length: 9, start: '2026-12-14', days: [{ id: 'up', at: 0 }, { id: 'lg', at: 4 }, { id: 'fl', at: 8 }] } } })
+    setCycleLength(s, 'p', 6, '2026-12-15')
+    expect(s.cycles.p.days.map(d => d.at)).toEqual([0, 4, 5])
+  })
+
+  it('a new length keeps the days apart, within 3 to 28 and never under the count', () => {
     const s = draft()
     setCycleLength(s, 'p', 14, TODAY)
     expect(s.cycles.p.length).toBe(14)

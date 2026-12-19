@@ -50,15 +50,20 @@ export function arrangeCycle(s, id, kind, today) {
   }
 }
 
-/** A round of `length` days (3..28, never fewer than the days in it): the days keep their place on the dial. */
+/**
+ * A new length for the circle of `id`, 3..28 and never fewer than the days in it. The dates already set stay put: this round keeps the day
+ * it started on and every workout keeps its day of it, so only the next round starts sooner or
+ * later. A day past the end of a shorter round takes the last free day before the end.
+ */
 export function setCycleLength(s, id, length, today) {
   const c = edit(s, id, today)
   const n = Math.max(MIN_LENGTH, c.days.length, Math.min(MAX_LENGTH, Math.round(length) || MIN_LENGTH))
   if (n === c.length) return
-  const used = new Set()
-  ;[...c.days].sort((a, b) => a.at - b.at).forEach(d => {
-    let at = Math.round(d.at * n / c.length) % n
-    while (used.has(at)) at = (at + 1) % n
+  c.start = slotDate(c, 0, today)
+  const used = new Set(c.days.filter(d => d.at < n).map(d => d.at))
+  ;[...c.days].filter(d => d.at >= n).sort((a, b) => a.at - b.at).forEach(d => {
+    let at = n - 1
+    while (used.has(at)) at--
     used.add(at)
     d.at = at
   })

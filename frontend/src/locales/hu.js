@@ -2773,4 +2773,7 @@ export default {
   'Exercises, muscles, body weight': 'Gyakorlatok, izmok, testsúly',
   'Your first workout lands here as a bead.': 'Az első edzésed itt jelenik meg gyöngyként.',
   'Change the plan for this day': 'A nap tervének módosítása',
+  'This round': 'Ez a kör',
+  'Next round': 'Következő kör',
+  'Last round': 'Előző kör',
 }

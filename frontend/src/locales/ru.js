@@ -2774,4 +2774,7 @@ export default {
   'Exercises, muscles, body weight': 'Упражнения, мышцы, вес тела',
   'Your first workout lands here as a bead.': 'Первая тренировка появится здесь бусиной.',
   'Change the plan for this day': 'Изменить план на этот день',
+  'This round': 'Этот круг',
+  'Next round': 'Следующий круг',
+  'Last round': 'Прошлый круг',
 }

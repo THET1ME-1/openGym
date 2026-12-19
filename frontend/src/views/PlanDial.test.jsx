@@ -62,6 +62,30 @@ describe('Plan — the dial', () => {
     expect(S().cycles.p1.days.find(d => d.id === 'lg').at).toBe(3)
   })
 
+  it('the next round and the one before are a tap away, the name brings back today’s', () => {
+    setS()
+    mount()
+    const days = () => [...host.querySelectorAll('.pl-slot b')].map(b => +b.textContent)
+    const now = days()
+    act(() => host.querySelector('[aria-label="Next round"]').click())
+    expect(host.querySelector('.pl-rounds .nm b').textContent).toBe('Next round')
+    expect(days()).not.toEqual(now)
+    expect(host.querySelector('.pl-hand')).toBe(null)          // today is not in that round
+    act(() => host.querySelector('.pl-rounds .nm').click())
+    expect(host.querySelector('.pl-rounds .nm b').textContent).toBe('This round')
+    expect(days()).toEqual(now)
+  })
+
+  it('a new length keeps the dates on the dial', () => {
+    setS({ cycles: { p1: { length: 7, start: '2024-01-01', days: [{ id: 'up', at: 0 }, { id: 'lg', at: 2 }, { id: 'fl', at: 4 }] } } })
+    mount()
+    const beads = () => [...host.querySelectorAll('.pl-bead small')].map(b => b.textContent)
+    const before = beads()
+    act(() => host.querySelector('[aria-label="One day longer"]').click())
+    act(() => host.querySelector('[aria-label="One day longer"]').click())
+    expect(beads()).toEqual(before)
+  })
+
   it('evenly, in a row, earlier and later lay the round out', () => {
     setS()
     mount()

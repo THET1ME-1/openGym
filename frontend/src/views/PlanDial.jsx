@@ -46,6 +46,10 @@ function Dial({ S, p, today, update, running }) {
   const [D, setD] = useState(null)
   const [drag, setDrag] = useState(null)      // { index, deg, slot }
   const [sel, setSel] = useState(null)
+  // Which round the dial shows: 0 the one holding today, 1 the next, -1 the one before. Every
+  // date on the dial is read from `ref`, a day of that round; today's hand shows on this one only.
+  const [shift, setShift] = useState(0)
+  const ref = addDays(today, shift * L)
   const start = useRef(null)
   useLayoutEffect(() => {
     const el = box.current?.parentElement
@@ -56,13 +60,14 @@ function Dial({ S, p, today, update, running }) {
   }, [])
   const R = D / 2 - 32
   const at = (i, n = L) => { const a = (-90 + i * 360 / n) * Math.PI / 180; return [D / 2 + R * Math.cos(a), D / 2 + R * Math.sin(a)] }
-  const tdx = slotOf(c, today)
+  const tdx = shift === 0 ? slotOf(c, today) : -1
   const loggedOn = iso => S.workouts.some(w => workoutDay(w) === iso)
   const order = c.days.map((d, index) => ({ ...d, index })).sort((a, b) => a.at - b.at)
   // A day's date: in this round while it is still ahead or was trained, else in the next round
   const doneNow = d => { const iso = slotDate(c, d.at, today); return iso <= today && loggedOn(iso) }
   const ahead = d => { const iso = slotDate(c, d.at, today); return doneNow(d) || iso < today ? addDays(iso, L) : iso }
-  const next = running ? [...order].sort((a, b) => ahead(a).localeCompare(ahead(b)))[0] : null
+  const next = running && shift === 0 ? [...order].sort((a, b) => ahead(a).localeCompare(ahead(b)))[0] : null
+  const first = slotDate(c, 0, ref), last = slotDate(c, L - 1, ref)
   const pick = drag ? drag.index : sel != null && c.days[sel] ? sel : (next || order[0])?.index
   const shown = order.find(d => d.index === pick)
 
@@ -85,7 +90,7 @@ function Dial({ S, p, today, update, running }) {
     const s = start.current
     start.current = null
     if (!s) return
-    if (s.moved && drag) update(st => moveCycleDay(st, p.id, s.index, drag.slot, today))
+    if (s.moved && drag) update(st => moveCycleDay(st, p.id, s.index, drag.slot, ref))
     else setSel(s.index)
     setDrag(null)
   }
@@ -100,24 +105,33 @@ function Dial({ S, p, today, update, running }) {
   })
   // Dragging: the date under the finger in this round; otherwise the day's coming date
   // (a day picked by hand that was trained in this round shows that date, marked done)
-  const shownDate = !shown ? null : drag ? slotDate(c, drag.slot, today) : running && sel === shown.index && doneNow(shown) ? slotDate(c, shown.at, today) : ahead(shown)
+  const shownDate = !shown ? null : drag ? slotDate(c, drag.slot, ref) : shift !== 0 ? slotDate(c, shown.at, ref)
+    : running && sel === shown.index && doneNow(shown) ? slotDate(c, shown.at, today) : ahead(shown)
   const shownRoutine = shown && S.routines.find(r => r.id === shown.id)
+  const roundName = shift === 0 ? t('This round') : shift === 1 ? t('Next round') : shift === -1 ? t('Last round') : null
 
-  if (!D) return <div className="pl-face" ref={box} style={{ width: '100%', height: 300 }} />
-  return <div className="pl-face" ref={box} style={{ width: D, height: D }} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+  const rounds = <div className="pl-rounds">
+    <button onClick={() => setShift(v => v - 1)} aria-label={t('Last round')}><Icon name="chevronLeft" /></button>
+    <button className="nm" onClick={() => setShift(0)} disabled={shift === 0} key={shift}>
+      {roundName && <b>{roundName}</b>}<span>{fmtDate(first)} – {fmtDate(last)}</span>
+    </button>
+    <button onClick={() => setShift(v => v + 1)} aria-label={t('Next round')}><Icon name="chevronRight" /></button>
+  </div>
+  if (!D) return <>{rounds}<div className="pl-face" ref={box} style={{ width: '100%', height: 300 }} /></>
+  return <>{rounds}<div className="pl-face" ref={box} style={{ width: D, height: D }} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
     <svg><circle className="pl-track" cx={D / 2} cy={D / 2} r={R} />{gaps}</svg>
     {Array.from({ length: L }, (_, i) => {
-      const iso = slotDate(c, i, today), [x, y] = at(i)
+      const iso = slotDate(c, i, ref), [x, y] = at(i)
       return <div key={'s' + i} className={'pl-slot' + (i === tdx ? ' today' : '') + (iso < today ? ' past' : '') + (drag?.slot === i ? ' hot' : '')}
         style={{ transform: `translate(${x}px,${y}px)` }}>
         <b>{+iso.slice(8)}</b><small>{weekdayShort(iso)}</small>
       </div>
     })}
-    <div className="pl-hand" style={{ '--hr': (R - 50) + 'px', transform: `rotate(${tdx * 360 / L}deg)` }} />
+    {tdx >= 0 && <div className="pl-hand" style={{ '--hr': (R - 50) + 'px', transform: `rotate(${tdx * 360 / L}deg)` }} />}
     {c.days.map((d, index) => {
       const r = S.routines.find(x => x.id === d.id)
       if (!r) return null
-      const iso = slotDate(c, d.at, today)
+      const iso = slotDate(c, d.at, ref)
       const done = running && iso <= today && loggedOn(iso)
       const isNext = running && next && next.index === index
       const dragging = drag?.index === index
@@ -126,7 +140,7 @@ function Dial({ S, p, today, update, running }) {
       const cls = 'pl-bead ' + (done ? 'done' : isNext ? 'next' : 'later') + (shown?.index === index && !drag ? ' sel' : '') + (dragging ? ' drag' : '')
       return <button key={'b' + index} className={cls} style={{ '--dc': routineColor(S, d.id), transform: `translate(${x}px,${y}px)${dragging ? ' scale(1.08)' : ''}` }}
         onPointerDown={e => down(e, index)} aria-label={r.name + ', ' + fmtDate(iso, true) + '. ' + t('Drag it to another day')}
-        onKeyDown={e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); update(st => moveCycleDay(st, p.id, index, d.at + (e.key === 'ArrowRight' ? 1 : -1), today)) } }}>
+        onKeyDown={e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); update(st => moveCycleDay(st, p.id, index, d.at + (e.key === 'ArrowRight' ? 1 : -1), ref)) } }}>
         {done || isNext ? <Icon name={glyphOf(r.emoji)} /> : <Halo name={glyphOf(r.emoji)} />}
         <small>{+iso.slice(8)}</small>
       </button>
@@ -138,7 +152,7 @@ function Dial({ S, p, today, update, running }) {
         <div className={'s' + (drag ? ' to' : '')}>{drag ? t('to {0}', fmtDate(shownDate, true)) : fmtDate(shownDate, true)}</div>
       </div>}
     </div>
-  </div>
+  </div></>
 }
 
 /* ---------------- the length of the round ---------------- */

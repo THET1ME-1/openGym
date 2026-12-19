@@ -2817,4 +2817,7 @@ export default {
   'Exercises, muscles, body weight': 'Övningar, muskler, kroppsvikt',
   'Your first workout lands here as a bead.': 'Ditt första pass hamnar här som en pärla.',
   'Change the plan for this day': 'Ändra planen för dagen',
+  'This round': 'Det här varvet',
+  'Next round': 'Nästa varv',
+  'Last round': 'Förra varvet',
 }
