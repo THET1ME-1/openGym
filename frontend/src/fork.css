@@ -128,8 +128,11 @@ h4.sec,.sect-t,.card h2{font-size:15px;font-weight:500;letter-spacing:0;color:va
 .seg button.on{color:var(--bg)}
 .seg button:not(.on){color:var(--label-2);font-weight:500}
 .seg-inline button{min-height:34px;padding:0 8px;font-size:13.5px}
-/* four words in one control on a narrow phone ("Cards · List · Compact · Focus") */
-@media (max-width:360px){.seg-inline button{padding:0 3px;font-size:12.5px}}
+/* a long label ("Фиксированная неделя") takes a second line rather than lose its middle */
+.seg-inline button{min-height:40px;line-height:1.12}
+.seg-inline button span{white-space:normal;text-align:center;overflow-wrap:normal;hyphens:none}
+/* four words in one control on a narrow phone ("Cards · List · Compact · Focus"): a word stays whole */
+@media (max-width:360px){.seg-inline button{padding:0 2px;font-size:12px;letter-spacing:-.01em}}
 
 /* ---- stepper: a capsule with round ends ---- */
 .stp{border-radius:24px;background:var(--surface-2)}
