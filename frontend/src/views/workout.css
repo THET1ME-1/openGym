@@ -16,3 +16,6 @@
 .wk-free{width:100%;justify-content:center;min-height:56px;border-radius:28px;margin-top:4px}
 .wk-free .icn{color:var(--acc)}
 .wk-build{width:100%;margin-top:8px}
+
+/* The running workout's parts override upstream's index.css rules of the same weight, so they
+   live in fork.css, which loads after it; a view's own CSS loads before index.css. */

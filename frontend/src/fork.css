@@ -137,6 +137,50 @@ h4.sec,.sect-t,.card h2{font-size:15px;font-weight:500;letter-spacing:0;color:va
 .bw-del{width:40px;height:40px;font-size:16px;color:var(--red);background:var(--surface)}
 input[type=range]{accent-color:var(--acc)}
 
+/* ---- the running workout: what a person looks at between sets ----
+   The header keeps its parts (⌄, name and clock, ⋯, Finish) in Home's shapes; the exercise chips
+   are Home's beads, filled when done; the sets sit in one block without hairlines, each with a
+   tick as big as a thumb; under the card the step to the next exercise is the main action. */
+.hdr.whdr-bar{gap:6px;margin:4px 0 10px}
+.hdr.whdr-bar>.iconbtn{width:44px;height:44px;font-size:19px}
+.whdr-name{font-weight:500;font-size:16px;line-height:1.15;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
+.btn.pill.whdr-finish{min-height:44px;padding:0 16px;border-radius:22px;font-size:15px;font-weight:500}
+.wprog{height:6px;margin-bottom:14px}
+.wprog i{background:var(--cal)}
+.wprog-row{height:14px}
+.chips.wchips{gap:6px;padding:5px 5px 6px}
+.wchip{min-width:40px;height:40px;padding:0 10px;border-radius:20px;font-size:15px;font-weight:500;background:none;box-shadow:inset 0 0 0 1.5px var(--surface-3)}
+.wchip.done{background:var(--cal);color:var(--on-cal);box-shadow:none}
+.wchip.cur{box-shadow:inset 0 0 0 1.5px var(--surface-3),0 0 0 2px var(--bg),0 0 0 4px var(--label);color:var(--label)}
+.wchip.done.cur{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--label)}
+.exhd>div:first-of-type{font-weight:500!important;letter-spacing:-.01em!important}
+/* the sets: one block, rows apart by space, the number in a bead, the tick a thumb's width */
+.setrow{padding:6px 0}
+.setrow+.setrow::before,.setph::after{display:none}
+.setsep{background:none;margin:6px 0}
+.setph{letter-spacing:.02em;text-transform:none;font-size:13px;font-weight:500}
+.sethead{text-transform:none;letter-spacing:0}
+.setrow .n,.setrow-side>.n{width:28px;height:28px;font-size:13px}
+.setrow .stp{border-radius:22px}
+.chk,.ck{width:44px;height:44px;box-shadow:inset 0 0 0 1.8px var(--surface-3)}
+.chk .icn{font-size:19px}
+.ck svg{width:19px;height:19px}
+.chk.on,.ck.on{background:var(--cal);color:var(--on-cal)}
+.ck.on svg{stroke:var(--on-cal)}
+/* under the card: back as a round button, next as the main capsule in the theme colour */
+.wk-steps{display:flex;gap:8px;align-items:center}
+.wk-steps .btn.wk-prev{position:relative;flex:none;width:56px;min-height:56px;padding:0;border-radius:50%}
+.wk-steps .btn.wk-prev>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wk-steps .btn.wk-next{flex:1;background:var(--cal);color:var(--on-cal);box-shadow:none}
+.wk-steps .btn.wk-next .icn{color:var(--on-cal)}
+.wk-steps .btn.wk-next:disabled{background:var(--surface-2);color:var(--label-3);opacity:1}
+.wk-steps .btn.wk-next:disabled .icn{color:var(--label-3)}
+/* add an exercise across the row, the session note a round button beside it */
+.wk-extra{display:flex;gap:8px}
+.wk-extra>.btn{flex:1 1 auto;min-width:0;min-height:52px;padding:0 14px;font-size:15px}
+.wk-extra>.btn.wk-note{position:relative;flex:none;width:52px;padding:0;border-radius:50%}
+.wk-extra>.btn.wk-note>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
 /* ---- empty states ---- */
 .empty{font-size:15px}
 
