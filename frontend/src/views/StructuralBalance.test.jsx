@@ -5,7 +5,7 @@ import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
 import { DEF, useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import StructuralBalance from './StructuralBalance.jsx'
-import Stats from './Stats.jsx'
+import Stats from './StatsOverview.jsx'
 import { buildDemoState } from '../lib/demoSeed.js'
 import { TEMPLATE_LIST } from '../lib/structuralBalanceTemplates.js'
 
@@ -200,12 +200,11 @@ describe('StructuralBalance view', () => {
 })
 
 describe('the way in from Stats', () => {
-  it('is a card like the others that opens the screen, once there is a workout to read', () => {
+  // Fork: one of the links at the foot of the new Stats screen (views/StatsOverview.jsx)
+  it('is a link at the foot of Stats that opens the screen, once there is a workout to read', () => {
     const host = render(Stats)
-    const card = [...host.querySelectorAll('.card')].find(c => c.querySelector('h2')?.textContent === 'Structural balance')
-    expect(card).toBeTruthy()
-    expect(card.textContent).toContain('See which lift is holding back the rest.')
-    const open = [...card.querySelectorAll('button')].find(b => b.textContent.includes('Open'))
+    const open = [...host.querySelectorAll('.st-links button')].find(b => b.textContent === 'Balance')
+    expect(open).toBeTruthy()
     act(() => open.click())
     expect(navSpy).toHaveBeenCalledWith('/structural-balance')
   })
@@ -213,7 +212,7 @@ describe('the way in from Stats', () => {
   it('is not offered before the first workout', () => {
     useStore.setState({ S: clone(DEF), user: null })
     const host = render(Stats)
-    expect(host.textContent).not.toContain('Structural balance')
+    expect([...host.querySelectorAll('.st-links button')].map(b => b.textContent)).not.toContain('Balance')
   })
 })
 

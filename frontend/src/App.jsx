@@ -79,7 +79,9 @@ const ProgressPhotos = lazyView(() => import('./views/ProgressPhotos.jsx'))
 const CheckIn = lazyView(() => import('./views/CheckIn.jsx'))
 const RoutineEdit = lazyView(() => import('./views/RoutineEdit.jsx'))
 const ProgramEdit = lazyView(() => import('./views/ProgramEdit.jsx'))
-const Stats = lazyView(() => import('./views/Stats.jsx'))
+const Stats = lazyView(() => import('./views/StatsOverview.jsx'))
+// Fork: the old Stats screen, its exercise charts, muscle recovery and weigh-ins, one tap under it
+const StatsCharts = lazyView(() => import('./views/Stats.jsx'))
 const History = lazyView(() => import('./views/History.jsx'))
 const Library = lazyView(() => import('./views/Library.jsx'))
 const Muscles = lazyView(() => import('./views/Muscles.jsx'))
@@ -311,6 +313,7 @@ function Shell() {
       <Route path="/plan/p/:id" element={<ProgramEdit />} />
       <Route path="/workout" element={<Workout />} />
       <Route path="/stats" element={<Stats />} />
+      <Route path="/stats/more" element={<StatsCharts />} />
       <Route path="/history" element={<History />} />
       <Route path="/library" element={<Library />} />
       <Route path="/muscles" element={<Muscles />} />

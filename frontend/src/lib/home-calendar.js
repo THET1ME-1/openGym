@@ -119,8 +119,22 @@ export function latestMeasurements(S) {
 
 // The day card's line of exercises: the first few names as the catalogue writes them, the English
 // original in brackets dropped (the card has room for one language), the first letter a capital
+// The name without the English the catalogue appends in brackets (i18n-core exerciseNameFor).
+// The English can hold brackets of its own, "(cable pushdown (with rope attachment))", so the
+// last bracket is matched back to its opening one instead of the first "(" before it.
+function dropEnglish(name) {
+  const s = name.trim().replace(/\u2069$/, '')
+  if (!s.endsWith(')')) return name
+  let depth = 0
+  for (let i = s.length - 1; i >= 0; i--) {
+    if (s[i] === ')') depth++
+    else if (s[i] === '(' && --depth === 0) return s.slice(0, i).replace(/\u2068$/, '').trim() || name
+  }
+  return name
+}
+
 export function exerciseSummary(names, max = 3) {
-  const clean = names.filter(Boolean).map(n => n.replace(/\s*\([^()]*\)\s*$/, '').trim() || n)
+  const clean = names.filter(Boolean).map(dropEnglish)
   const head = clean.slice(0, max).join(', ')
   return { head: head.charAt(0).toUpperCase() + head.slice(1), more: Math.max(0, clean.length - max) }
 }

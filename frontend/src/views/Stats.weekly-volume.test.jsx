@@ -287,7 +287,7 @@ describe('Stats — weekly planned vs completed volume', () => {
     const chip = comparison().querySelector('.mchip.miss')
     expect(chip.tagName).toBe('BUTTON')
     act(() => chip.click())
-    expect(mocks.nav).toHaveBeenCalledWith('/muscles?m=' + chip.dataset.muscle, { state: { from: '/stats' } })
+    expect(mocks.nav).toHaveBeenCalledWith('/muscles?m=' + chip.dataset.muscle, { state: { from: '/stats/more' } })
     expect(MUSCLES).toContain(chip.dataset.muscle)
   })
 
@@ -306,7 +306,7 @@ describe('Stats — weekly planned vs completed volume', () => {
     // the row may wrap the chip onto a line of its own on a narrow phone (index.css .has-find)
     expect(row('chest').classList.contains('has-find')).toBe(true)
     act(() => find().click())
-    expect(mocks.nav).toHaveBeenCalledWith('/muscles?m=chest', { state: { from: '/stats' } })
+    expect(mocks.nav).toHaveBeenCalledWith('/muscles?m=chest', { state: { from: '/stats/more' } })
   })
 
   it('an untrained muscle picked on the 30-day map offers its exercises, a trained one does not', () => {
@@ -319,7 +319,7 @@ describe('Stats — weekly planned vs completed volume', () => {
     expect(host.querySelector('[data-muscle-volume="chest"] .v').textContent).toBe('not trained')
     expect(host.querySelector('[data-muscle-volume="chest"]').classList.contains('has-find')).toBe(true)
     act(() => find().click())
-    expect(mocks.nav).toHaveBeenCalledWith('/muscles?m=chest', { state: { from: '/stats' } })
+    expect(mocks.nav).toHaveBeenCalledWith('/muscles?m=chest', { state: { from: '/stats/more' } })
 
     act(() => root.unmount()); root = createRoot(host)
     mocks.S = state({ workouts: [completed('2026-09-30', 'chest', 3)] })

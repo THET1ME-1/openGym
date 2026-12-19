@@ -33,7 +33,7 @@ export default function TabBar({ onStart }) {
   const cur = loc.pathname.split('/')[1] || 'home'
   // A screen without a tab of its own lights the tab it is opened from (Muscles from both).
   const PARENT = { history: 'stats', 'structural-balance': 'stats', 'progress-photos': 'stats', measurements: 'stats', settings: 'home', checkin: 'home', muscles: 'library' }
-  const parent = cur === 'muscles' && loc.state?.from === '/stats' ? 'stats' : PARENT[cur]
+  const parent = cur === 'muscles' && String(loc.state?.from || '').startsWith('/stats') ? 'stats' : PARENT[cur]
   const on = k => cur === k || parent === k
 
   // Root tabs are peers, not another level to unwind with Android Back.

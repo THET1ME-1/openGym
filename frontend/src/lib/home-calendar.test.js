@@ -155,6 +155,11 @@ describe('exerciseSummary', () => {
     expect(s.more).toBe(2)
   })
 
+  it('drops English that holds brackets of its own, and keeps the translation’s own brackets', () => {
+    expect(exerciseSummary(['разгибание трицепса на блоке (с канатом) (cable pushdown (with rope attachment))']).head)
+      .toBe('Разгибание трицепса на блоке (с канатом)')
+  })
+
   it('keeps a name that is all in brackets and a short list whole', () => {
     expect(exerciseSummary(['(Burpee)', 'Plank'])).toEqual({ head: '(Burpee), Plank', more: 0 })
   })

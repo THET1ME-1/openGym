@@ -11,7 +11,6 @@ import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import Stats from './Stats.jsx'
-import { fmtNum } from '../lib/format.js'
 
 const mocks = vi.hoisted(() => ({ charts: [], S: null }))
 vi.mock('../store/useStore.js', () => ({ useStore: selector => selector({ S: mocks.S }) }))
@@ -28,8 +27,6 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true
 const noonOf = d => new Date(d + 'T12:00:00').getTime()
 const ago = n => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10)
 const stamp = Date.now()   // what stampChange leaves on every entry of a fresh import
-// The tile renders the delta the way Stats does, so the expectation follows the formatter.
-const deltaTile = d => (d > 0 ? '+' : '') + fmtNum(d) + ' kg'
 
 // The import shape of issue #632: dates spread over 2021-2022, every `t` the import moment.
 const imported = [
@@ -51,7 +48,6 @@ function mount(bodyweight) {
 }
 const bwChart = () => mocks.charts.filter(c => c.h === 160).at(-1)   // the only chart drawn at 160
 const bwCard = () => [...host.querySelectorAll('.card')].find(c => c.querySelector('h2')?.textContent === 'Body weight')
-const tile = () => [...host.querySelectorAll('.tile')].find(c => c.textContent.includes('Weight 30d'))
 const press = label => act(() => [...bwCard().querySelectorAll('.seg button')].find(b => b.textContent === label).click())
 
 describe('Stats: body weight reads the weigh-in\'s own date', () => {
@@ -65,14 +61,10 @@ describe('Stats: body weight reads the weigh-in\'s own date', () => {
     expect(bwChart().points.map(p => p.d)).toEqual(imported.map(b => b.d))
   })
 
-  it('counts nothing in Weight 30d when no weigh-in is dated in the last 30 days', () => {
-    mount(imported)
-    expect(tile().querySelector('.v').textContent).toBe('–')
-  })
-
+  // Fork: the "Weight 30d" tile went with the old Stats top (views/StatsOverview.jsx has the
+  // weight now); the chart's window still reads each weigh-in's own date.
   it('counts only the weigh-ins dated inside the window, however they were stamped', () => {
     mount([...imported, { d: ago(5), w: 76.7, t: stamp }, { d: ago(0), w: 76.5, t: stamp }])
-    expect(tile().querySelector('.v').textContent).toBe(deltaTile(76.5 - 76.7))
     press('1M')
     expect(bwChart().points.map(p => p.d)).toEqual([ago(5), ago(0)])
   })
@@ -83,7 +75,6 @@ describe('Stats: body weight reads the weigh-in\'s own date', () => {
     // 30-day window instead of pulling the old weight in as a fresh measurement.
     const corrected = { d: '2021-01-05', w: 90, t: Date.now() }   // edited a moment ago
     mount([corrected, { d: ago(3), w: 76.7, t: stamp }, { d: ago(0), w: 76.5, t: stamp }])
-    expect(tile().querySelector('.v').textContent).toBe(deltaTile(76.5 - 76.7))
     press('1M')
     expect(bwChart().points.map(p => p.d)).toEqual([ago(3), ago(0)])
   })
