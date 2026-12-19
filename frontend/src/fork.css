@@ -201,6 +201,11 @@ input[type=range]{accent-color:var(--acc)}
 .fin-go{position:sticky;bottom:0;margin:auto -8px 0;padding:14px 8px calc(var(--sab) + 6px);background:var(--bg);z-index:3}
 .fin-go .hm-go{width:100%;justify-content:center}
 
+/* ---- an exercise's settings in a day (sheets.jsx ExConfig, a page): save pinned at the foot ---- */
+.exc{display:flex;flex-direction:column;min-height:100%}
+.exc .exd-media .exmedia img{height:220px}
+.exc-save{position:sticky;bottom:0;margin:auto -8px 0;padding:12px 8px calc(var(--sab) + 6px);background:var(--bg);z-index:3}
+
 /* ---- empty states ---- */
 .empty{font-size:15px}
 

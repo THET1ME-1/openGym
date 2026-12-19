@@ -1580,7 +1580,7 @@ function ExercisePicker({ onPick, title, close, like, actionIcon, backups }) {
   // Fork: the picker is a screen of its own (components/Page.jsx) in the Exercises tab's parts:
   // the search capsule on top, one row of body parts, type and equipment behind the filter button.
   if (byMuscle) return <div className="pk">
-    <PageHead title={title || t('Add exercise')} close={close}>
+    <PageHead as="h3" title={title || t('Add exercise')} close={close}>
       <button className="hm-ghost pk-mus" onClick={() => setByMuscle(false)}>{t('All')}</button>
     </PageHead>
     <MuscleExplorer onPick={onPick} pickIcon={quickIcon} />
@@ -1588,7 +1588,7 @@ function ExercisePicker({ onPick, title, close, like, actionIcon, backups }) {
 
   const filterOpen = filters || !!catOn || !!eqOn
   return <div className="pk">
-    <PageHead title={title || t('Add exercise')} close={close}>
+    <PageHead as="h3" title={title || t('Add exercise')} close={close}>
       <button className="hm-ghost pk-mus" onClick={() => setByMuscle(true)}><Icon name="figureStrength" />{t('By muscle')}</button>
     </PageHead>
     {/* .picker-search keeps the search on top while the list scrolls under it. */}
@@ -2086,9 +2086,11 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, close, routine, i
       onSave(out)
     }
   }
-  return <>
-    <h3 className={exerciseNameClass(ex)}>{exerciseNameFor(ex)}</h3>
-    <Media ex={ex} />
+  // Fork: a screen of its own (components/Page.jsx): three screens of settings did not belong in a
+  // sheet. The save button stays pinned at the foot (fork.css .exc-save).
+  return <div className="exd exc">
+    <PageHead as="h3" title={exerciseNameFor(ex)} titleClass={exerciseNameClass(ex)} close={close} />
+    <div className="exd-media"><Media ex={ex} /></div>
     {/* The same tags the exercise detail sheet shows, secondaries included: choosing what goes
         into a plan is exactly when "what else does this hit" matters, and until now that was
         only visible from the Exercises tab, after the fact. Custom exercises and the newer
@@ -2412,17 +2414,17 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, close, routine, i
     {/* What saving does, when it is neither of the two usual things: the routine editor's
         Replace (#110) seeds this sheet with the slot it replaces, and saving puts the exercise
         into that slot. */}
-    <Button variant="primary" disabled={progressionStepInvalid} onClick={save}>{saveLabel || (existing ? t('Save') : t('Add to routine'))}</Button>
-    {isCustomEx(ex) && <><div style={{ height: 8 }} /><Button icon="pencil" onClick={() => { close(); customExSheet(ex) }}>{t('Edit or delete this exercise')}</Button></>}
+    {isCustomEx(ex) && <><Button icon="pencil" onClick={() => { close(); customExSheet(ex) }}>{t('Edit or delete this exercise')}</Button><div style={{ height: 8 }} /></>}
     {/* The routine editor's counterpart to a workout's Swap (#110): another exercise in this
         slot, with the slot's sets, reps, weight, rule and note kept (lib/routines.js). What was
         changed on this sheet and not saved is left behind, as closing it would. */}
-    {onReplace && <><div style={{ height: 8 }} /><Button icon="swap" onClick={() => { close(); onReplace() }}>{t('Replace exercise')}</Button></>}
-    {onDelete && <><div style={{ height: 8 }} /><Button variant="danger" onClick={() => { close(); onDelete() }}>{t('Remove from routine')}</Button></>}
-  </>
+    {onReplace && <><Button icon="swap" onClick={() => { close(); onReplace() }}>{t('Replace exercise')}</Button><div style={{ height: 8 }} /></>}
+    {onDelete && <><Button variant="danger" onClick={() => { close(); onDelete() }}>{t('Remove from routine')}</Button><div style={{ height: 8 }} /></>}
+    <div className="exc-save"><Button variant="primary" disabled={progressionStepInvalid} onClick={save}>{saveLabel || (existing ? t('Save') : t('Add to routine'))}</Button></div>
+  </div>
 }
 // `opts.backups`: the routine editor's sheet, where the slot's planned substitutes are picked.
-export const exConfigSheet = (ex, existing, onSave, onDelete, routine, initial, onReplace, saveLabel, opts = {}) => ui().openSheet(close => <ExConfig ex={ex} existing={existing} initial={initial} onSave={onSave} onDelete={onDelete} onReplace={onReplace} routine={routine} saveLabel={saveLabel} backupsEditable={!!opts.backups} close={close} />)
+export const exConfigSheet = (ex, existing, onSave, onDelete, routine, initial, onReplace, saveLabel, opts = {}) => openPage(close => <ExConfig ex={ex} existing={existing} initial={initial} onSave={onSave} onDelete={onDelete} onReplace={onReplace} routine={routine} saveLabel={saveLabel} backupsEditable={!!opts.backups} close={close} />)
 
 /* ============================ glyph picker ============================ */
 // Grouped by what the glyph means for a training day, so picking one is a scan

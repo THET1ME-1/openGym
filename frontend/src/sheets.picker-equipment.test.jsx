@@ -45,6 +45,8 @@ describe('exercise picker equipment filter', () => {
   it('keeps the dumbbell filter when switching from lower arms to upper arms', () => {
     exercisePicker(vi.fn())
     const host = renderTop()
+    // Fork: the type and equipment rows sit behind the picker's filter button
+    act(() => host.querySelector('button[aria-label="Filter"]').click())
 
     // lower arms → dumbbell
     act(() => chipByText(host, 'lower arms').click())
