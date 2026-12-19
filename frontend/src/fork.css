@@ -31,6 +31,15 @@ body{letter-spacing:0}
 .iconbtn:active{transform:scale(.94)}
 /* the text back link ("‹ Home") reads as Home's round back button */
 .back,.hdr-back{font-weight:500}
+/* A screen opened from another (History, Muscles, Measurements, the day editor...): Home's round
+   back button, the title beside it in the size of a page's head (components/Page.jsx), one line
+   of explanation under it. */
+.hdr:has(>.iconbtn[data-back]){align-items:center;justify-content:flex-start;gap:10px;margin:6px 0 14px}
+.hdr>.iconbtn[data-back]{width:52px;height:52px;font-size:21px;align-self:flex-start}
+.hdr:has(>.iconbtn[data-back]) h1{font-size:24px;line-height:1.12;letter-spacing:-.01em}
+.hdr:has(>.iconbtn[data-back])>div{flex:1}
+.hdr:has(>.iconbtn[data-back])>.iconbtn:not([data-back]){width:52px;height:52px;font-size:20px}
+.hdr:has(>.iconbtn[data-back]) .sub{font-size:13.5px;margin-top:3px}
 
 /* ---- section titles ---- */
 h4.sec,.sect-t,.card h2{font-size:15px;font-weight:500;letter-spacing:0;color:var(--label-2)}

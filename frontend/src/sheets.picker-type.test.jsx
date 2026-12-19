@@ -26,6 +26,8 @@ function renderTop() {
 const chipByText = (host, text) =>
   [...host.querySelectorAll('.chips .chip')].find(b => b.textContent.trim() === text)
 const isOn = el => el.className.split(/\s+/).includes('on')
+// Fork: the type and equipment rows sit behind the picker's filter button
+const openFilters = host => act(() => host.querySelector('button[aria-label="Filter"]').click())
 // Every row's add button carries the exercise's name, so it tells which exercises are listed.
 const listed = host => [...host.querySelectorAll('.list .item button[aria-label]')]
   .map(b => b.getAttribute('aria-label'))
@@ -45,6 +47,8 @@ describe('exercise picker type filter', () => {
   it('shows the Type row between the muscle groups and the equipment, like the Library', () => {
     exercisePicker(vi.fn())
     const host = renderTop()
+    expect(host.querySelectorAll('.chips')).toHaveLength(1)
+    openFilters(host)
     const strips = [...host.querySelectorAll('.chips')]
     expect(strips).toHaveLength(3)
     expect(strips[1].querySelector('.chip').textContent.trim()).toBe('Any type')
@@ -56,6 +60,7 @@ describe('exercise picker type filter', () => {
   it('narrows the list to the picked type', () => {
     exercisePicker(vi.fn())
     const host = renderTop()
+    openFilters(host)
     act(() => chipByText(host, 'stretching').click())
     expect(isOn(chipByText(host, 'stretching'))).toBe(true)
     const names = listed(host)
@@ -67,6 +72,7 @@ describe('exercise picker type filter', () => {
   it('keeps the type across a muscle group that has none of it, and picks it back up', () => {
     exercisePicker(vi.fn())
     const host = renderTop()
+    openFilters(host)
     act(() => chipByText(host, 'yoga').click())
     // Lower arms have no yoga: the row drops the choice for this view instead of listing nothing.
     act(() => chipByText(host, 'lower arms').click())

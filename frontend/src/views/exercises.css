@@ -109,3 +109,32 @@
 :root[data-native-kb] .ex-btns{bottom:-20px;margin-bottom:-20px;padding-bottom:20px}
 .ex-btns .hm-ghost{flex:0 1 auto;justify-content:center;min-height:56px;border-radius:28px}
 .ex-btns .hm-go{flex:1 1 auto;min-width:0;white-space:nowrap;padding-inline-end:16px}
+
+/* the exercise picker (sheets.jsx ExercisePicker, a page): the head with "By muscle", the search
+   capsule pinned on top, one row of body parts, the list in a block like the catalogue's */
+.pk .pk-mus{flex:none;min-height:44px;padding:0 14px;border-radius:22px;font-size:14.5px}
+.pk .pk-mus .icn{color:var(--acc);font-size:17px}
+.pk .picker-search{background:var(--bg);padding:2px 0 8px;margin:0 -8px;padding-inline:8px}
+:root[data-theme="light"] .pk .picker-search{background:var(--bg)}
+.pk .search-row{gap:8px;align-items:center}
+.pk .search .input{min-height:52px;border-radius:26px;background:var(--surface);padding-inline-start:44px}
+.pk .search>svg{inset-inline-start:17px;width:18px;height:18px;stroke:var(--acc)}
+.pk .search .search-count{background:none;font-size:13px;font-weight:400}
+.pk .search .clear{width:32px;height:32px;inset-inline-end:10px;background:var(--surface-2);color:var(--label-2)}
+.pk .search-row>.ex-view-btn,.pk .pk-filter{position:relative;width:52px;height:52px;border-radius:50%;background:var(--surface);font-size:20px;flex:none}
+.pk .search-row>.ex-view-btn.on,.pk .pk-filter.on{background:var(--label);color:var(--bg)}
+:root[data-theme="light"] .pk .search-row>.ex-view-btn{background:var(--surface)}
+:root[data-theme="light"] .pk .search-row>.ex-view-btn.on{background:var(--label);color:var(--bg)}
+.pk .pk-filter .ex-badge{position:absolute;top:-2px;right:-2px;min-width:20px;height:20px;border-radius:10px;padding:0 5px;background:var(--cal);color:var(--on-cal);font:600 12px/20px Jost,system-ui;text-align:center;box-shadow:0 0 0 2px var(--bg)}
+.pk .chips{margin-inline:-8px;padding-inline:8px}
+.pk-blk{background:var(--surface);border-radius:28px;padding:6px 14px 10px;margin-top:4px}
+.pk-blk .list{gap:0}
+.pk-blk .list:not(.ex-grid) .item{background:none;border-radius:0;padding:8px 0;min-height:64px}
+.pk-blk .list:not(.ex-grid) .item:active{background:none;opacity:.7}
+.pk-blk .list:not(.ex-grid) .thumb{width:48px;height:48px;border-radius:50%;object-fit:contain;padding:5px}
+.pk-blk .list:not(.ex-grid) .thumb-x{padding:0;background:var(--surface-2)}
+.pk-blk .list:not(.ex-grid) .item>.chev.iconbtn{width:40px;height:40px;margin:0!important;padding:0!important;background:var(--surface-2);border-radius:50%}
+.pk-blk .list.ex-grid{gap:8px;margin:6px 0}
+.pk-blk .ex-grid .item{background:var(--surface-2);border-radius:22px}
+.pk-blk h4.sec{margin:12px 0 4px;padding:0}
+.pk-blk>.btn{margin:6px 0 4px}

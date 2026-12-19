@@ -95,6 +95,8 @@ export default function MuscleExplorer({ onPick, onDetail, onPlan, pickIcon = 'p
         <button className={'chip nocap' + (!eqOn ? ' on' : '')} onClick={() => { setEq(''); setShown(40) }}>{t('Any equipment')}</button>
         {eqOpts.map(x => <button key={x} className={'chip' + (eqOn === x ? ' on' : '')} onClick={() => { setEq(x); setShown(40) }}>{t(x)}</button>)}
       </div>}
+      {/* Fork: the list sits in one block like the Exercises tab's catalogue (views/exercises.css) */}
+      <section className="pk-blk mx-blk">
       <div className={'list' + (S.exerciseView === 'cards' ? ' ex-grid' : '')}>
         {exercises.slice(0, shown).map(e => {
           const best = bestWeightFor(S, e.id)
@@ -104,13 +106,14 @@ export default function MuscleExplorer({ onPick, onDetail, onPlan, pickIcon = 'p
             <div className="grow"><div className={`tt ${exerciseNameClass(e)}`}>{isFav(S, e.id) && <Icon name="starFill" className="fav-star" />}{exerciseNameFor(e)}</div><div className="ss">{t(primary ? 'Primary target' : 'Also trains')} · <span className="capitalize">{t(MUSCLE_NAME[e.tg] || e.tg || e.bp)} · {t(e.eq)}</span></div></div>
             {onPick ? <Icon name={pickIcon} className="chev" /> : <>
               {best > 0 && <span className="tag acc">{fmtNum(best)}</span>}
-              <Button size="sm" variant="tinted" icon="plus" onClick={ev => { ev.stopPropagation(); onPlan(e) }}>{t('Plan')}</Button>
+              <button className="ex-add" aria-label={t('Add to my plan')} onClick={ev => { ev.stopPropagation(); onPlan(e) }}><Icon name="plus" /></button>
             </>}
           </div>
         })}
         {exercises.length === 0 && <div className="empty"><div className="ico"><Icon name="magnifier" /></div>{t('No match')}</div>}
       </div>
-      {exercises.length > shown && <><div style={{ height: 10 }} /><Button ref={moreRef} onClick={() => setShown(s => s + 40)}>{t('Show more')}</Button></>}
+      {exercises.length > shown && <><div style={{ height: 10 }} /><Button ref={moreRef} variant="ghost" onClick={() => setShown(s => s + 40)}>{t('Show more')}</Button></>}
+      </section>
     </>}
   </>
 }
