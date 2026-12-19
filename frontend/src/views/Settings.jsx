@@ -8,6 +8,8 @@ import { formulaOf, FORMULA_NAMES } from '../lib/onerm.js'
 import { copyText } from '../lib/clipboard.js'
 import { useUI } from '../store/useUI.js'
 import { todayISO, localTZ, weekStartOf, MONDAY, SUNDAY, fmtPlate } from '../lib/format.js'
+import { programsOf } from '../lib/programs.js'
+import { activateCycle } from '../lib/cycle.js'
 import { inventoryFor, ownsPlates } from '../lib/plates.js'
 import { BAR_TYPES, ownBarDefault } from '../lib/bar.js'
 import { dumbbellsOf, ownsNoDumbbells } from '../lib/dumbbells.js'
@@ -157,6 +159,14 @@ export default function Settings({ page = null, find = null, via = null, entryKe
   // running there is nothing to lose and it switches at once; a running loop asks first.
   const setScheduleMode = v => {
     if (v === scheduleModeOf(S)) return
+    // Fork: the running program (or the first one) on its circle of dates (lib/cycle.js)
+    if (v === 'cycle') {
+      const programs = programsOf(S, t('My program'))
+      const target = programs.find(p => p.active) || programs[0]
+      if (target) update(s => activateCycle(s, target.id, todayISO()))
+      else nav('/plan')
+      return
+    }
     if (v === 'week') {
       // A planner's own queue is never this app's to drop — this control is text-only while one
       // is live (below), but the guard stays here too rather than trust the render alone.
@@ -446,7 +456,7 @@ export default function Settings({ page = null, find = null, via = null, entryKe
     workout: () => (S.restSec > 0 ? t('{0} rest', fmtRest(S.restSec)) : t('No rest timer')) + ' · ' + layoutLabel,
     alerts: () => [S.sound ? t('Sound') : null, canVibrate && S.vibrate !== false ? t('Vibrate') : null, S.timerFlash ? t('Flash') : null].filter(Boolean).join(' · ') || t('Silent'),
     reminders: () => (S.reminder?.on ? (S.reminder.time || DEF.reminder?.time || '') : t('Off')),
-    plan: () => (mode === 'rotation' ? t('Rotation') : t('Fixed Week')) + ' · ' + shortWeekday(weekStartOf(S) === SUNDAY ? 0 : 1),
+    plan: () => (mode === 'rotation' ? t('Rotation') : mode === 'cycle' ? tn('{0} day round', '{0} days round', S.cycles?.[S.activeProgramId]?.length || 7) : t('Fixed Week')) + ' · ' + shortWeekday(weekStartOf(S) === SUNDAY ? 0 : 1),
     units: () => (S.unit || 'kg') + ' · ' + (LANGS[lang] || lang),
     equipment: () => (S.equipFilterOn && activeProfile ? activeProfile.name : ownsNoDumbbells(S) ? t('Everything but dumbbells') : t('Everything')),
     look: () => themeLabel + ' · ' + accentLabel(S),
@@ -717,7 +727,7 @@ export default function Settings({ page = null, find = null, via = null, entryKe
           {externalQ
             ? <span className="small dim">{t('Rotation')} · {t('Externally managed')}</span>
             : <Segmented className="seg-inline"
-                options={[{ value: 'week', label: t('Fixed Week') }, { value: 'rotation', label: t('Rotation') }]}
+                options={[{ value: 'week', label: t('Fixed Week') }, { value: 'rotation', label: t('Rotation') }, { value: 'cycle', label: t('Put on dates') }]}
                 value={mode} onChange={setScheduleMode} />}
         </Row>
         {/* Rotation chosen with no loop running yet: the loop is built on Plan. */}

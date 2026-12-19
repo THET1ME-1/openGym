@@ -1,0 +1,387 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { useStore } from '../store/useStore.js'
+import { useUI } from '../store/useUI.js'
+import Icon from '../components/Icon.jsx'
+import { t, tn, dateLocale } from '../lib/i18n.js'
+import { exCount, fmtDate, todayISO, uid } from '../lib/format.js'
+import { exerciseNameFor } from '../lib/i18n-core.js'
+import { exOr } from '../lib/exercises.js'
+import { glyphOf, DEFAULT_GLYPH } from '../lib/glyphs.js'
+import { programsOf, looseDays, addProgram, addDayToProgram, moveDayToProgram, setProgramDays, duplicateProgram, placeCopyNextTo } from '../lib/programs.js'
+import { REST, scheduleModeOf } from '../lib/rotation.js'
+import { queueOf } from '../lib/queue.js'
+import { effectiveRoutineIds, workoutDay } from '../lib/history.js'
+import { cycleOf, slotOf, slotDate, moveCycleDay, arrangeCycle, setCycleLength, activateCycle, restartCycle, daysBetween, MIN_LENGTH, MAX_LENGTH } from '../lib/cycle.js'
+import { addDays } from '../lib/cycle-core.js'
+import { DAY_PALETTE, routineColor, setRoutineColor } from '../lib/day-colors.js'
+import { exerciseSummary } from '../lib/home-calendar.js'
+import { copyRoutine } from '../lib/routines.js'
+import { dayOverrideSheet, menuSheet, confirmSheet, starterPlanSheet, exportPlanFile, printWholePlan, importPlanFile, planHasRoutines } from '../sheets.jsx'
+import './home.css'
+import './plan.css'
+
+// Plan (fork redesign, mockup https://claude.ai/artifact/FCaFEtFUnkTXi7k421BS9i): every program as
+// a chip; the one shown as a dial of its round of days (lib/cycle.js), dated, with today under the
+// hand. A day is dragged round the dial to another date (onto a taken one, the two swap); the
+// round can be spread evenly, put day after day, or shifted a day; its length is any number from
+// 3 to 28. Under it the next two weeks by date and the program's days with their exercises.
+
+const weekdayShort = iso => new Intl.DateTimeFormat(dateLocale(), { weekday: 'short' }).format(new Date(iso + 'T12:00:00')).replace('.', '')
+const relDay = (iso, today) => {
+  const n = daysBetween(today, iso)
+  try { return new Intl.RelativeTimeFormat(dateLocale(), { numeric: 'auto' }).format(n, 'day') } catch { return fmtDate(iso, true) }
+}
+const repsOf = e => (e.reps ? (e.repsMin && e.repsMin !== e.reps ? `${e.repsMin}–${e.reps}` : String(e.reps)) : e.sec ? `${e.sec} s` : '')
+
+// A glyph with a dark rim under it, readable on the pastel: two copies of the icon stacked
+const Halo = ({ name }) => <span className="i2 halo"><Icon name={name} className="h" /><Icon name={name} className="f" /></span>
+
+/* ---------------- the dial ---------------- */
+function Dial({ S, p, today, update, running }) {
+  const c = cycleOf(S, p.id, today)
+  const L = c.length
+  const box = useRef(null)
+  const [D, setD] = useState(300)
+  const [drag, setDrag] = useState(null)      // { index, deg, slot }
+  const [sel, setSel] = useState(null)
+  const start = useRef(null)
+  useLayoutEffect(() => {
+    const el = box.current?.parentElement
+    if (!el) return
+    const fit = () => setD(Math.max(250, Math.min(320, el.clientWidth - 24)))
+    const ro = new ResizeObserver(fit); ro.observe(el); fit()
+    return () => ro.disconnect()
+  }, [])
+  const R = D / 2 - 32
+  const at = (i, n = L) => { const a = (-90 + i * 360 / n) * Math.PI / 180; return [D / 2 + R * Math.cos(a), D / 2 + R * Math.sin(a)] }
+  const tdx = slotOf(c, today)
+  const loggedOn = iso => S.workouts.some(w => workoutDay(w) === iso)
+  const order = c.days.map((d, index) => ({ ...d, index })).sort((a, b) => a.at - b.at)
+  // A day's date: in this round while it is still ahead or was trained, else in the next round
+  const doneNow = d => { const iso = slotDate(c, d.at, today); return iso <= today && loggedOn(iso) }
+  const ahead = d => { const iso = slotDate(c, d.at, today); return doneNow(d) || iso < today ? addDays(iso, L) : iso }
+  const next = running ? [...order].sort((a, b) => ahead(a).localeCompare(ahead(b)))[0] : null
+  const pick = drag ? drag.index : sel != null && c.days[sel] ? sel : (next || order[0])?.index
+  const shown = order.find(d => d.index === pick)
+
+  // Finger on a day: it follows the angle, the nearest day of the round lights, release drops it there
+  const angleOf = e => {
+    const r = box.current.getBoundingClientRect()
+    const deg = (Math.atan2(e.clientY - r.top - D / 2, e.clientX - r.left - D / 2) * 180 / Math.PI + 90 + 360) % 360
+    return { deg, slot: Math.round(deg / (360 / L)) % L }
+  }
+  const down = (e, index) => { start.current = { x: e.clientX, y: e.clientY, index, moved: false }; e.currentTarget.setPointerCapture?.(e.pointerId) }
+  const move = e => {
+    const s = start.current
+    if (!s) return
+    if (!s.moved && Math.hypot(e.clientX - s.x, e.clientY - s.y) < 6) return
+    s.moved = true
+    const a = angleOf(e)
+    setDrag(d => { if (d?.slot !== a.slot && navigator.vibrate) navigator.vibrate(4); return { index: s.index, ...a } })
+  }
+  const up = () => {
+    const s = start.current
+    start.current = null
+    if (!s) return
+    if (s.moved && drag) update(st => moveCycleDay(st, p.id, s.index, drag.slot, today))
+    else setSel(s.index)
+    setDrag(null)
+  }
+
+  // Days of rest between neighbours, written inside the ring between them
+  const gaps = order.map((d, j) => {
+    const nx = order[(j + 1) % order.length]
+    const g = ((nx.at - d.at + L) % L || L) - 1
+    if (g <= 0 || order.length < 2) return null
+    const a = (-90 + (d.at + (g + 1) / 2) * 360 / L) * Math.PI / 180, r = R - 46
+    return <text key={j} className="pl-gap" x={D / 2 + r * Math.cos(a)} y={D / 2 + r * Math.sin(a)}>{t('{0} off', g)}</text>
+  })
+  // Dragging: the date under the finger in this round; otherwise the day's coming date
+  // (a day picked by hand that was trained in this round shows that date, marked done)
+  const shownDate = !shown ? null : drag ? slotDate(c, drag.slot, today) : running && sel === shown.index && doneNow(shown) ? slotDate(c, shown.at, today) : ahead(shown)
+  const shownRoutine = shown && S.routines.find(r => r.id === shown.id)
+
+  return <div className="pl-face" ref={box} style={{ width: D, height: D }} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+    <svg><circle className="pl-track" cx={D / 2} cy={D / 2} r={R} />{gaps}</svg>
+    {Array.from({ length: L }, (_, i) => {
+      const iso = slotDate(c, i, today), [x, y] = at(i)
+      return <div key={'s' + i} className={'pl-slot' + (i === tdx ? ' today' : '') + (iso < today ? ' past' : '') + (drag?.slot === i ? ' hot' : '')}
+        style={{ transform: `translate(${x}px,${y}px)` }}>
+        <b>{+iso.slice(8)}</b><small>{weekdayShort(iso)}</small>
+      </div>
+    })}
+    <div className="pl-hand" style={{ '--hr': (R - 50) + 'px', transform: `rotate(${tdx * 360 / L}deg)` }} />
+    {c.days.map((d, index) => {
+      const r = S.routines.find(x => x.id === d.id)
+      if (!r) return null
+      const iso = slotDate(c, d.at, today)
+      const done = running && iso <= today && loggedOn(iso)
+      const isNext = running && next && next.index === index
+      const dragging = drag?.index === index
+      let x, y
+      if (dragging) { const a = (drag.deg - 90) * Math.PI / 180; x = D / 2 + R * Math.cos(a); y = D / 2 + R * Math.sin(a) } else [x, y] = at(d.at)
+      const cls = 'pl-bead ' + (done ? 'done' : isNext ? 'next' : 'later') + (shown?.index === index && !drag ? ' sel' : '') + (dragging ? ' drag' : '')
+      return <button key={'b' + index} className={cls} style={{ '--dc': routineColor(S, d.id), transform: `translate(${x}px,${y}px)${dragging ? ' scale(1.08)' : ''}` }}
+        onPointerDown={e => down(e, index)} aria-label={r.name + ', ' + fmtDate(iso, true) + '. ' + t('Drag it to another day')}
+        onKeyDown={e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); update(st => moveCycleDay(st, p.id, index, d.at + (e.key === 'ArrowRight' ? 1 : -1), today)) } }}>
+        {done || isNext ? <Icon name={glyphOf(r.emoji)} /> : <Halo name={glyphOf(r.emoji)} />}
+        <small>{+iso.slice(8)}</small>
+      </button>
+    })}
+    <div className="pl-center" style={{ width: D - 170, height: D - 170 }}>
+      {shownRoutine && <div key={(drag ? 'd' : 's') + shown.id + shownDate}>
+        <div className="k">{drag ? t('Move') : running && shownDate <= today && loggedOn(shownDate) ? t('Done') : relDay(shownDate, today)}</div>
+        <div className="tt">{shownRoutine.name}</div>
+        <div className={'s' + (drag ? ' to' : '')}>{drag ? t('to {0}', fmtDate(shownDate, true)) : fmtDate(shownDate, true)}</div>
+      </div>}
+    </div>
+  </div>
+}
+
+/* ---------------- the length of the round ---------------- */
+function Length({ L, n, onSet }) {
+  const tape = useRef(null)
+  const busy = useRef(false)
+  const timer = useRef(0)
+  useEffect(() => {
+    const el = tape.current, on = el?.querySelector(`[data-len="${L}"]`)
+    if (!el || !on) return
+    busy.current = true
+    el.scrollTo({ left: on.offsetLeft + on.offsetWidth / 2 - el.clientWidth / 2, behavior: 'smooth' })
+    const id = setTimeout(() => { busy.current = false }, 450)
+    return () => clearTimeout(id)
+  }, [L])
+  const onScroll = () => {
+    if (busy.current) return
+    clearTimeout(timer.current)
+    timer.current = setTimeout(() => {
+      const el = tape.current, mid = el.scrollLeft + el.clientWidth / 2
+      let best = null, bd = 1e9
+      for (const b of el.querySelectorAll('button')) { const d = Math.abs(b.offsetLeft + b.offsetWidth / 2 - mid); if (d < bd) { bd = d; best = b } }
+      if (best && +best.dataset.len !== L) onSet(+best.dataset.len)
+    }, 140)
+  }
+  const min = Math.max(MIN_LENGTH, n)
+  const name = L === 7 ? t('Week') : L === 14 ? t('Two weeks') : tn('{0} day round', '{0} days round', L)
+  return <>
+    <div className="pl-len">
+      <button className="step" onClick={() => onSet(L - 1)} disabled={L <= min} aria-label={t('One day shorter')}><Icon name="minus" /></button>
+      <div className="wrap"><div className="tape" ref={tape} onScroll={onScroll}>
+        <span className="pad" />
+        {Array.from({ length: MAX_LENGTH - MIN_LENGTH + 1 }, (_, i) => i + MIN_LENGTH).map(k =>
+          <button key={k} data-len={k} className={k === L ? 'on' : ''} disabled={k < min} onClick={() => onSet(k)} aria-label={tn('{0} day round', '{0} days round', k)} aria-pressed={k === L}>{k}</button>)}
+        <span className="pad" />
+      </div></div>
+      <button className="step" onClick={() => onSet(L + 1)} disabled={L >= MAX_LENGTH} aria-label={t('One day longer')}><Icon name="plus" /></button>
+    </div>
+    <div className="pl-lenhint">{name} · {tn('{0} workout', '{0} workouts', n)} · {tn('{0} day of rest', '{0} days of rest', L - n)}</div>
+  </>
+}
+
+/* ---------------- the page ---------------- */
+export default function PlanDial() {
+  const nav = useNavigate()
+  const S = useStore(s => s.S)
+  const update = useStore(s => s.update)
+  const today = todayISO()
+  const fallback = t('My program')
+  const programs = programsOf(S, fallback)
+  const activeId = programs.find(p => p.active)?.id || null
+  const [shownId, setShownId] = useState(null)
+  const p = programs.find(x => x.id === shownId) || programs.find(x => x.active) || programs[0]
+  const fileRef = useRef(null)
+  const mode = scheduleModeOf(S)
+  const running = !!p && p.id === activeId && mode === 'cycle'
+  const coachWeek = !!queueOf(S) && !queueOf(S).rotationId
+  const routineOf = id => S.routines.find(r => r.id === id)
+
+  const pickFile = ev => { const f = ev.target.files[0]; ev.target.value = ''; if (f) importPlanFile(f) }
+  const newProgram = () => menuSheet({
+    title: t('New program'),
+    items: [
+      { icon: 'plus', label: t('Blank'), sub: t('Name and days you add yourself'), onClick: () => { let id = null; update(s => { id = addProgram(s, { name: t('New program') }, fallback) }); nav('/plan/p/' + id) } },
+      p && { icon: 'copy', label: t('Copy of this one'), sub: p.name, onClick: () => { let id = null; update(s => { id = duplicateProgram(s, p.id, t('Copy'), fallback) }); if (id) setShownId(id) } },
+      { icon: 'clipboard', label: t('Load starter plan'), onClick: starterPlanSheet },
+      { icon: 'download', label: t('Import a plan file'), onClick: () => fileRef.current?.click() },
+    ].filter(Boolean),
+  })
+  const programMenu = () => {
+    const has = planHasRoutines(S)
+    menuSheet({
+      title: p.name,
+      items: [
+        { icon: 'pencil', label: t('Open program'), sub: t('Name, order of days, delete'), onClick: () => nav('/plan/p/' + p.id) },
+        running && { icon: 'repeat', label: t('Start the round over today'), onClick: () => update(s => restartCycle(s, p.id, today)) },
+        { icon: 'share', label: t('Export plan file'), disabled: !has, onClick: exportPlanFile },
+        { icon: 'note', label: t('Print / Save as PDF'), disabled: !has, onClick: printWholePlan },
+      ].filter(Boolean),
+    })
+  }
+  const start = () => {
+    const go = () => update(s => activateCycle(s, p.id, today))
+    if (coachWeek) confirmSheet({ title: t('Start this program'), message: t('A coach runs this week. Starting the program replaces it.'), confirmText: t('Start'), onConfirm: go })
+    else go()
+  }
+  const newDay = () => {
+    const n = p.days.filter(d => d !== REST).length
+    const routine = { id: uid(), name: t('Day {0}', n + 1), emoji: p.emoji || DEFAULT_GLYPH, ex: [] }
+    update(s => { s.routines.push(routine); addDayToProgram(s, p.id, routine.id, today, Date.now(), fallback) })
+    nav('/plan/r/' + routine.id)
+  }
+  const addMenu = () => {
+    const elsewhere = [
+      ...programs.filter(x => x.id !== p.id).flatMap(x => x.days.filter(d => d !== REST).map(d => ({ dayId: d, from: x.name }))),
+      ...looseDays(S, fallback).map(d => ({ dayId: d, from: null })),
+    ]
+    menuSheet({
+      title: t('Add to “{0}”', p.name),
+      sections: [
+        { items: [{ icon: 'plus', label: t('New day'), sub: t('Empty, ready for its exercises'), onClick: newDay }] },
+        elsewhere.length > 0 && { title: t('Move a day here'), items: elsewhere.map(({ dayId, from }) => ({
+          icon: glyphOf(routineOf(dayId)?.emoji), label: routineOf(dayId)?.name ?? dayId,
+          sub: from ? t('From “{0}”', from) : t('Outside programs'),
+          onClick: () => update(s => moveDayToProgram(s, dayId, p.id, today, Date.now(), fallback)),
+        })) },
+      ].filter(Boolean),
+    })
+  }
+  const dayMenu = id => {
+    const r = routineOf(id)
+    menuSheet({
+      title: r.name,
+      items: [
+        { icon: 'pencil', label: t('Edit'), onClick: () => nav('/plan/r/' + id) },
+        { icon: 'palette', label: t('Day colour'), onClick: () => colorSheet(id) },
+        { icon: 'copy', label: t('Copy'), onClick: () => { const copy = copyRoutine(r, t('Copy')); update(s => { s.routines.push(copy); placeCopyNextTo(s, id, copy.id, today, Date.now(), fallback) }) } },
+        programs.length > 1 && { icon: 'folder', label: t('Move “{0}” to', r.name), onClick: () => menuSheet({
+          title: t('Move “{0}” to', r.name),
+          items: programs.filter(x => x.id !== p.id).map(x => ({ icon: glyphOf(x.emoji), label: x.name, onClick: () => update(s => moveDayToProgram(s, id, x.id, today, Date.now(), fallback)) })),
+        }) },
+        { icon: 'trash', label: t('Remove from program'), sub: t('The day stays, outside programs. Logged workouts stay in your history.'), danger: true,
+          onClick: () => update(s => setProgramDays(s, p.id, p.days.filter(d => d !== id), today, Date.now(), fallback)) },
+      ].filter(Boolean),
+    })
+  }
+  const colorSheet = id => useUI.getState().openSheet(close => <ColorPick id={id} close={close} />)
+
+  if (!p) return <div className="home narrow pl">
+    <div className="pl-empty">
+      <span className="gl"><Icon name="clipboard" /></span>
+      <b>{t('No programs yet.')}</b>
+      <span>{t('Make a program of your own, or grab the starter plan to get going.')}</span>
+      <div className="row2">
+        <button className="hm-go light" onClick={() => { let id = null; update(s => { id = addProgram(s, { name: t('New program') }, fallback) }); nav('/plan/p/' + id) }}><span className="pc"><Icon name="plus" /></span>{t('New program')}</button>
+        <button className="hm-ghost" onClick={starterPlanSheet}>{t('Load starter plan')}</button>
+      </div>
+    </div>
+  </div>
+
+  const c = cycleOf(S, p.id, today)
+  const sessions = p.days.filter(d => d !== REST && routineOf(d))
+  const cards = [...new Set(sessions)]
+  // The next two weeks: the plan as the app reads it for the running program, the circle's
+  // preview for any other one
+  const strip = Array.from({ length: 14 }, (_, i) => addDays(today, i)).map(iso => {
+    const ids = running ? effectiveRoutineIds(S, iso, today) : c.days.filter(d => d.at === slotOf(c, iso)).map(d => d.id)
+    return { iso, id: ids.find(x => routineOf(x)) || null }
+  })
+  const done = running ? c.days.filter(d => { const iso = slotDate(c, d.at, today); return iso <= today && S.workouts.some(w => workoutDay(w) === iso) }).length : 0
+
+  return <div className="home narrow pl">
+    <input ref={fileRef} type="file" accept=".json,application/json" hidden onChange={pickFile} />
+    <div className="pl-chips" role="tablist" aria-label={t('Programs')}>
+      {programs.map(x => <button key={x.id} role="tab" aria-selected={x.id === p.id} className={'pl-chip' + (x.id === p.id ? ' on' : '')} onClick={() => setShownId(x.id)}>
+        <span className="st">{[...new Set(x.days.filter(d => d !== REST && routineOf(d)))].slice(0, 3).map(d => <i key={d} style={{ '--dc': routineColor(S, d) }} />)}</span>
+        {x.name}{x.active && <span className="run" aria-label={t('Running now')} />}
+      </button>)}
+      <button className="pl-chip add" onClick={newProgram} aria-label={t('New program')}><Icon name="plus" /></button>
+    </div>
+
+    <section className={'pl-dial' + (p.id === activeId ? '' : ' idle')}>
+      <div className="pl-dh">
+        <div><b>{p.name}</b><span>{p.id === activeId ? t('Running now') : t('Not running')}</span></div>
+        <button className="more" onClick={programMenu} aria-label={t('Program')}><Icon name="more" /></button>
+      </div>
+      {sessions.length > 0 ? <>
+        <Length L={c.length} n={c.days.length} onSet={k => update(s => setCycleLength(s, p.id, k, today))} />
+        <Dial S={S} p={p} today={today} update={update} running={running} />
+        <div className="pl-tools">
+          {[['even', 'target', t('Evenly')], ['row', 'list', t('In a row')], ['earlier', 'chevronLeft', t('Earlier')], ['later', 'chevronRight', t('Later')]].map(([k, icon, label]) =>
+            <button key={k} onClick={() => update(s => arrangeCycle(s, p.id, k, today))}><Icon name={icon} />{label}</button>)}
+        </div>
+      </> : <div className="pl-none">{t('No days yet. Add the first one and give it its exercises.')}</div>}
+      <div className="pl-foot">
+        {running
+          ? <><span className="note">{done ? t('{0} of {1} done this round.', done, c.days.length) : t('The round just started.')}</span>
+              <button className="pl-btn" onClick={addMenu}><Icon name="plus" />{t('Day')}</button></>
+          : p.id === activeId && mode === 'rotation'
+            ? <><span className="note">{t('Days run in order now, without dates.')}</span><button className="pl-btn" onClick={start}><Icon name="calendar" />{t('Put on dates')}</button></>
+            : <><span className="note">{coachWeek ? t('A coach runs this week. Starting the program replaces it.') : t('Start it and the round runs from this week.')}</span>
+                <button className="pl-btn" onClick={start} disabled={!sessions.length}><Icon name="play" />{t('Start')}</button></>}
+      </div>
+    </section>
+
+    <section className="pl-blk">
+      <div className="pl-bh"><span>{t('Next two weeks')}</span><span>{fmtDate(strip[0].iso)} – {fmtDate(strip[13].iso)}</span></div>
+      <div className="pl-strip">
+        {strip.map(({ iso, id }) => <button key={iso} className={'pl-dt' + (iso === today ? ' today' : '')} onClick={() => running && dayOverrideSheet(iso)} aria-label={fmtDate(iso, true) + (id ? ', ' + routineOf(id).name : ', ' + t('Rest'))}>
+          <small>{weekdayShort(iso)}</small><b>{+iso.slice(8)}</b>
+          {id ? <span className="g" style={{ '--dc': routineColor(S, id) }}><Icon name={glyphOf(routineOf(id).emoji)} /></span> : <span className="g rest"><Icon name="moon" /></span>}
+        </button>)}
+      </div>
+    </section>
+
+    <div className="pl-cards">
+      {cards.map((id, i) => <DayCardPlan key={id} S={S} r={routineOf(id)} index={i} total={cards.length} onMenu={() => dayMenu(id)}
+        onEdit={() => nav('/plan/r/' + id)} onAdd={() => nav('/plan/r/' + id, { state: { addExercise: true } })} />)}
+    </div>
+
+    {looseDays(S, fallback).length > 0 && <section className="pl-blk loose">
+      <div className="pl-bh"><span>{t('Outside programs')}</span></div>
+      {looseDays(S, fallback).map(id => <div key={id} className="pl-loose">
+        <button className="gx" style={{ '--dc': routineColor(S, id) }} onClick={() => nav('/plan/r/' + id)} aria-label={routineOf(id)?.name}><Icon name={glyphOf(routineOf(id)?.emoji)} /></button>
+        <button className="tx" onClick={() => nav('/plan/r/' + id)}><b>{routineOf(id)?.name}</b><span>{exCount((routineOf(id)?.ex || []).length)}</span></button>
+        <button className="pl-btn ghost" onClick={() => menuSheet({ title: t('Move {0} to a program', routineOf(id)?.name ?? ''), items: programs.map(x => ({ icon: glyphOf(x.emoji), label: x.name, onClick: () => update(s => moveDayToProgram(s, id, x.id, today, Date.now(), fallback)) })) })}>{t('To a program')}</button>
+      </div>)}
+    </section>}
+  </div>
+}
+
+function DayCardPlan({ S, r, index, total, onMenu, onEdit, onAdd }) {
+  const [open, setOpen] = useState(false)
+  const ex = r.ex || []
+  const sets = ex.reduce((n, e) => n + (Number(e.sets) || 0), 0)
+  return <article className={'pl-card' + (open ? ' open' : '')} style={{ '--dc': routineColor(S, r.id) }}>
+    <div className="hd">
+      <span className="gl"><Icon name={glyphOf(r.emoji)} /></span>
+      <div><div className="k">{t('Day {0} of {1}', index + 1, total)}</div><div className="ttl">{r.name}</div></div>
+      <button className="more" onClick={onMenu} aria-label={t('Edit')}><Icon name="more" /></button>
+    </div>
+    <div className="meta">{exCount(ex.length)}{sets ? ' · ' + tn('{0} set', '{0} sets', sets) : ''}</div>
+    <div className="exs">
+      {ex.map((e, j) => <button key={j} className={'ex' + (j >= 5 && !open ? ' hide' : '')} onClick={onEdit}>
+        <span className="no">{j + 1}</span>
+        <span className="nm">{exerciseSummary([exerciseNameFor(exOr(e.id))], 1).head}</span>
+        <span className="sr">{e.sets ? `${e.sets} × ${repsOf(e)}` : ''}</span>
+      </button>)}
+    </div>
+    {ex.length > 5 && <button className="show" onClick={() => setOpen(!open)}>{open ? t('Show less') : t('{0} more', ex.length - 5)}</button>}
+    <div className="row2">
+      <button className="btn" onClick={onEdit}><Icon name="pencil" />{t('Edit')}</button>
+      <button className="btn acc" onClick={onAdd}><Icon name="plus" />{t('Exercise')}</button>
+    </div>
+  </article>
+}
+
+// The day's colour, picked from the palette (lib/day-colors.js)
+function ColorPick({ id, close }) {
+  const S = useStore(s => s.S)
+  const update = useStore(s => s.update)
+  const cur = routineColor(S, id)
+  return <div className="dps">
+    <h3>{t('Day colour')}</h3>
+    <div className="pal">{DAY_PALETTE.map(c => <button key={c} style={{ '--sw': c }} className={c === cur ? 'on' : ''} aria-label={c} aria-pressed={c === cur}
+      onClick={() => { update(s => setRoutineColor(s, id, c)); close() }} />)}</div>
+  </div>
+}

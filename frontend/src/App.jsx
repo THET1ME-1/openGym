@@ -47,7 +47,9 @@ import Login from './views/Login.jsx'
 import MobileOnboarding from './views/MobileOnboarding.jsx'
 import PermissionSteps from './views/PermissionSteps.jsx'
 import Home from './views/Home.jsx'
-import Plan from './views/Plan.jsx'
+// Fork: Plan is the dial of the program's round (views/PlanDial.jsx). views/Plan.jsx stays for
+// its helpers (deleteRoutineWithUndo and the rest) and for merges with upstream.
+import Plan from './views/PlanDial.jsx'
 import Workout from './views/Workout.jsx'
 
 // Screens most sessions never open (the Coach, the admin dashboard, photos, measurements, the

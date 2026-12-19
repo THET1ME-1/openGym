@@ -126,6 +126,9 @@ export function effectiveRoutineId(S, iso) {
   if (!pin && ov && S.routines?.some(r => r?.id === ov)) return ov;
   const q = queueNext(S, iso);
   if (q) return q;
+  // Fork: the active program on its circle of dates — hand-copied from frontend lib/cycle-core.js
+  const circle = queueOf(S) ? undefined : cycleIdOn(S, iso);
+  if (circle !== undefined) return circle;
   const wd = new Date(iso + 'T12:00:00').getDay();
   // The planner's weekday pointers stay hidden on a live queue day even when it has no session for
   // it (every remaining one pinned to another day): those sessions have their days.
@@ -135,6 +138,40 @@ export function effectiveRoutineId(S, iso) {
   const known = new Set((S.routines || []).map(r => r?.id));
   const queued = live ? new Set(S.queue.ids) : null;
   return list.find(id => known.has(id) && !(live && queued.has(id))) || null;
+}
+
+// The circle's day on `iso` (first routine on it, or null for a day off the circle); undefined
+// when no circle runs, so the weekday plan answers instead. A running program with nothing saved
+// gets the same default circle as the app (frontend lib/cycle-core.js defaultCycle).
+function cycleIdOn(S, iso) {
+  if (S?.scheduleMode !== 'cycle' || !S.activeProgramId) return undefined;
+  const known = new Set((S.routines || []).map(r => r?.id));
+  const saved = S.cycles?.[S.activeProgramId];
+  const length = Number(saved?.length);
+  const usable = saved && Number.isInteger(length) && length >= 3 && length <= 28 && /^\d{4}-\d{2}-\d{2}$/.test(saved.start || '') && Array.isArray(saved.days);
+  const c = usable ? saved : defaultCycle(S, known);
+  const days = Math.round((new Date(iso + 'T12:00:00') - new Date(c.start + 'T12:00:00')) / 864e5);
+  const at = ((days % c.length) + c.length) % c.length;
+  return c.days.find(d => d && Number.isInteger(d.at) && d.at === at && known.has(d.id))?.id || null;
+}
+
+function defaultCycle(S, known) {
+  const p = (Array.isArray(S.programs) ? S.programs : []).find(x => x?.id === S.activeProgramId);
+  const raw = Array.isArray(S.rotation?.sequence) ? S.rotation.sequence : p?.days;
+  const order = (Array.isArray(raw) ? raw : []).filter(d => d === 'rest' || known.has(d));
+  const start = S.weekStart === 0 ? '2023-12-31' : '2024-01-01';
+  if (order.includes('rest') && order.length >= 3 && order.length <= 28) {
+    return { length: order.length, start, days: order.map((id, at) => ({ id, at })).filter(d => d.id !== 'rest') };
+  }
+  const ids = order.filter(d => d !== 'rest');
+  const length = Math.max(7, Math.min(28, ids.length));
+  const ws = S.weekStart === 0 ? 0 : 1;
+  const onWeek = id => Object.entries(S.week || {}).find(([, v]) => [].concat(v || []).includes(id))?.[0];
+  const fromWeek = ids.map(onWeek);
+  if (length === 7 && ids.length && fromWeek.every(w => w != null) && new Set(fromWeek).size === ids.length) {
+    return { length, start, days: ids.map((id, i) => ({ id, at: (+fromWeek[i] - ws + 7) % 7 })) };
+  }
+  return { length, start, days: ids.map((id, i) => ({ id, at: Math.floor(i * length / Math.max(1, ids.length)) % length })) };
 }
 
 // Is `iso` a day the queue speaks for, with sessions still to do? (`today === iso` here, so

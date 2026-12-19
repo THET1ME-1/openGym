@@ -1,4 +1,4 @@
-import { useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useEffect, useRef, useState } from 'react'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
@@ -380,6 +380,14 @@ export default function RoutineEdit() {
   const reorder = useRoutineReorder(r, r?.ex || [], (sourceIndex, targetSlot) => {
     edit(exercises => { reorderRoutineUnit(exercises, sourceIndex, targetSlot) })
   })
+  // Fork: Plan's "Exercise" button on a day card opens the day with the picker already up
+  const loc = useLocation()
+  const addRef = useRef(null)
+  useEffect(() => {
+    if (!loc.state?.addExercise || !addRef.current) return
+    nav(loc.pathname, { replace: true, state: null })
+    addRef.current()
+  }, [loc.state?.addExercise]) // eslint-disable-line react-hooks/exhaustive-deps
   if (!r) return null
   // The arrows move one exercise (#377): inside its superset, out of it at the edge, and past a
   // whole neighbouring unit otherwise (lib/history.js moveRoutineEntry). Drag moves supersets whole.
@@ -446,6 +454,7 @@ export default function RoutineEdit() {
       exConfigSheet(ex, null, cfg => edit(x => { x.push({ id: ex.id, ...cfg }) }), null, r, null, null, undefined, { backups: true })
     }
   })
+  addRef.current = addExercise
 
   const units = supersetUnits(r.ex)
   const unitFirst = new Set(units.filter(u => u.length > 1).map(u => u[0]))

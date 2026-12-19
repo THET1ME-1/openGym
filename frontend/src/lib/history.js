@@ -23,6 +23,7 @@ const workRowsForMode = (entry = {}, mode = 'reps') => {
 // gets dragged along behind it.
 import { t } from './i18n-core.js'
 import { queueNext, pinState, queueLiveOn } from './queue.js'
+import { cycleIdsOn } from './cycle-core.js'
 import { isPyramid, pyramidLabel, pyramidTargetAt, pyramidWeightAt, PYRAMID_MAX } from './pyramid.js'
 
 // When a workout happened, as epoch ms: its own recorded start, else noon on its calendar day.
@@ -500,6 +501,10 @@ export function effectiveRoutineIds(S, iso, today = todayISO()) {
   if (ov === 'rest') return []
   const pin = pinState(S, ov)
   if (!pin && ov && S.routines.some(r => r.id === ov)) return [ov]
+  // Fork: a program run on its circle (lib/cycle-core.js) puts its days on dates; the weekday
+  // plan stays aside while it runs. A coach queue arriving takes over (scheduleModeOf).
+  const circle = !S.queue && cycleIdsOn(S, iso)
+  if (circle) return circle
   const wd = new Date(iso + 'T12:00:00').getDay()
   const weekday = [].concat(S.week[wd] || []).filter(id => S.routines.some(r => r.id === id))
   const q = pin === 'open' ? ov : queueNext(S, iso, today)

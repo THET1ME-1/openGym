@@ -1,0 +1,131 @@
+// @vitest-environment happy-dom
+// Plan as the dial of the program's round (fork redesign): every program a chip, the shown one's
+// round of days on the dial, its length, the even / in a row / earlier / later layouts, starting
+// it on dates, the next two weeks and the day cards. The circle itself is lib/cycle.test.js.
+import React, { act } from 'react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { createRoot } from 'react-dom/client'
+import { useStore } from '../store/useStore.js'
+import { todayISO } from '../lib/format.js'
+import PlanDial from './PlanDial.jsx'
+
+const nav = vi.fn()
+vi.mock('react-router-dom', () => ({ useNavigate: () => nav }))
+vi.mock('../sheets.jsx', () => ({
+  dayOverrideSheet: vi.fn(), menuSheet: vi.fn(), confirmSheet: vi.fn(o => o.onConfirm()), starterPlanSheet: vi.fn(),
+  exportPlanFile: vi.fn(), printWholePlan: vi.fn(), importPlanFile: vi.fn(), planHasRoutines: () => true,
+}))
+
+const routines = [
+  { id: 'up', name: 'Upper', emoji: 'barbell', ex: [{ id: '0025', sets: 4, reps: 8, repsMin: 6 }, { id: '0025', sets: 3, reps: 10 }] },
+  { id: 'lg', name: 'Legs', emoji: 'legs', ex: [{ id: '0025', sets: 3, reps: 12 }] },
+  { id: 'fl', name: 'Full', emoji: 'dumbbell', ex: [] },
+  { id: 'kb', name: 'Bells', emoji: 'kettlebell', ex: [] },
+]
+const programs = [
+  { id: 'p1', name: 'Three days', emoji: 'barbell', days: ['up', 'lg', 'fl'] },
+  { id: 'p2', name: 'Home', emoji: 'kettlebell', days: ['kb'] },
+]
+
+let host, root
+beforeEach(() => {
+  globalThis.IS_REACT_ACT_ENVIRONMENT = true
+  nav.mockClear()
+  host = document.createElement('div')
+  document.body.appendChild(host)
+  root = createRoot(host)
+})
+afterEach(() => { act(() => root.unmount()); host.remove() })
+
+const setS = (over = {}) => useStore.setState(s => ({
+  S: { ...s.S, routines, programs, activeProgramId: 'p1', scheduleMode: 'cycle', cycles: {}, week: {}, dayPlan: {}, workouts: [], queue: null, rotation: null, ...over },
+}))
+const mount = () => act(() => root.render(<PlanDial />))
+const S = () => useStore.getState().S
+const button = text => [...host.querySelectorAll('button')].find(b => b.textContent.trim() === text)
+
+describe('Plan — the dial', () => {
+  it('shows every program as a chip and the running one on the dial', () => {
+    setS()
+    mount()
+    expect([...host.querySelectorAll('.pl-chip')].map(c => c.textContent)).toEqual(['Three days', 'Home', ''])
+    expect(host.querySelector('.pl-dh b').textContent).toBe('Three days')
+    expect(host.querySelectorAll('.pl-slot')).toHaveLength(7)
+    expect(host.querySelectorAll('.pl-bead')).toHaveLength(3)
+    expect(host.querySelector('.pl-lenhint').textContent).toBe('Week · 3 workouts · 4 days of rest')
+  })
+
+  it('a day moves a day on with the arrow keys, and the round is saved', () => {
+    setS()
+    mount()
+    act(() => host.querySelectorAll('.pl-bead')[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })))
+    expect(S().cycles.p1.days.find(d => d.id === 'lg').at).toBe(3)
+  })
+
+  it('evenly, in a row, earlier and later lay the round out', () => {
+    setS()
+    mount()
+    act(() => button('In a row').click())
+    expect(S().cycles.p1.days.map(d => d.at)).toEqual([0, 1, 2])
+    act(() => button('Later').click())
+    expect(S().cycles.p1.days.map(d => d.at)).toEqual([1, 2, 3])
+    act(() => button('Evenly').click())
+    expect(S().cycles.p1.days.map(d => d.at)).toEqual([1, 3, 5])
+  })
+
+  it('the length steps by a day, and never below the days in the round', () => {
+    setS()
+    mount()
+    act(() => host.querySelector('[aria-label="One day longer"]').click())
+    expect(S().cycles.p1.length).toBe(8)
+    act(() => host.querySelector('[data-len="3"]').click())
+    expect(S().cycles.p1.length).toBe(3)
+    expect(host.querySelector('[aria-label="One day shorter"]').disabled).toBe(true)
+  })
+
+  it('another program is shown from its chip and started on its dates', () => {
+    setS()
+    mount()
+    act(() => host.querySelectorAll('.pl-chip')[1].click())
+    expect(host.querySelector('.pl-dh b').textContent).toBe('Home')
+    act(() => button('Start').click())
+    expect(S().activeProgramId).toBe('p2')
+    expect(S().scheduleMode).toBe('cycle')
+  })
+
+  it('a program running in order offers to put it on dates', () => {
+    setS({ scheduleMode: 'rotation', rotation: { id: 'r', sequence: ['up', 'lg', 'fl'] }, queue: { ids: ['up', 'lg', 'fl'], since: 0, startsOn: todayISO(), rotationId: 'r' } })
+    mount()
+    expect(host.querySelector('.pl-foot .note').textContent).toBe('Days run in order now, without dates.')
+    act(() => button('Put on dates').click())
+    expect(S().scheduleMode).toBe('cycle')
+    expect(S().queue).toBe(null)
+  })
+})
+
+describe('Plan — under the dial', () => {
+  it('the next two weeks: fourteen dates, the running plan on them', () => {
+    setS()
+    mount()
+    expect(host.querySelectorAll('.pl-dt')).toHaveLength(14)
+    expect(host.querySelectorAll('.pl-dt .g:not(.rest)').length).toBeGreaterThanOrEqual(5)
+  })
+
+  it('a day card lists its exercises with sets and reps, and its buttons open the day', () => {
+    setS()
+    mount()
+    const card = host.querySelector('.pl-card')
+    expect(card.querySelector('.ttl').textContent).toBe('Upper')
+    expect([...card.querySelectorAll('.ex .sr')].map(e => e.textContent)).toEqual(['4 × 6–8', '3 × 10'])
+    act(() => button('Edit').click())
+    expect(nav).toHaveBeenCalledWith('/plan/r/up')
+    act(() => button('Exercise').click())
+    expect(nav).toHaveBeenCalledWith('/plan/r/up', { state: { addExercise: true } })
+  })
+
+  it('no programs at all offers to make one or load the starter plan', () => {
+    setS({ routines: [], programs: [], activeProgramId: null, scheduleMode: null })
+    mount()
+    expect(host.textContent).toContain('No programs yet.')
+  })
+})

@@ -39,7 +39,9 @@ const routineIdsOf = w => (Array.isArray(w?.routineIds) ? w.routineIds : (w?.rou
 const dayAfter = iso => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + 1); return isoOf(d) }
 
 /** 'rotation' while a usable live queue exists, or once chosen with nothing built yet (S.scheduleMode). */
-export const scheduleModeOf = S => (queueOf(S) || S?.scheduleMode === 'rotation') ? 'rotation' : 'week'
+export const scheduleModeOf = S => (queueOf(S) || S?.scheduleMode === 'rotation') ? 'rotation'
+  // Fork: the active program on its circle of dates (lib/cycle-core.js)
+  : S?.scheduleMode === 'cycle' ? 'cycle' : 'week'
 
 /** A queue payload arrived but is unusable (malformed, duplicate-only, all-deleted): Week + a fix-up in Plan. */
 export const queueRecovery = S => S?.queue != null && !queueOf(S)

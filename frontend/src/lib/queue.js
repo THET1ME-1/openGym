@@ -40,7 +40,8 @@
 // planner may reuse its routine ids and names every week (W1 again after a restart), so a
 // workout from a past week that happens to carry this week's name must never count.
 
-import { isoOf, weekKey, weekStartOf } from './format.js'
+import { isoOf, weekKey, weekStartOf, startOfWeek } from './format.js'
+import { cycleIdsOn } from './cycle-core.js'
 
 const routineIdsOf = w => (Array.isArray(w.routineIds) ? w.routineIds : (w.routineId ? [w.routineId] : []))
 const nameParts = w => String(w.name || '').split(' + ')
@@ -191,6 +192,16 @@ export function weekTally(S, today) {
   const unqueued = id => !(q && S.queue.ids.includes(id))
   const ownIds = ids => [].concat(ids || []).filter(id => S.routines.some(r => r.id === id) && unqueued(id))
   const ownDays = Object.values(S.week || {}).filter(ids => ownIds(ids).length).length
+  // Fork: a program on its circle plans the circle days whose dates fall in this week
+  if (!q && S.scheduleMode === 'cycle') {
+    const first = startOfWeek(today, ws)
+    let planned = 0
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(first); d.setDate(first.getDate() + i)
+      planned += (cycleIdsOn(S, isoOf(d)) || []).length
+    }
+    return { done: thisWeek.length, planned }
+  }
   if (!q) return { done: thisWeek.length, planned: ownDays }
   // The workout that earns each session its credit is the earliest one the DONE RULE accepts
   // (by date, not array position — a backfilled log is not always in order); every other

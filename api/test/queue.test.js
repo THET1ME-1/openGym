@@ -19,6 +19,28 @@ test('no queue: unchanged weekday/override behaviour', () => {
   assert.equal(effectiveRoutineId(S, '2026-09-08'), null); // Tuesday, nothing planned
 });
 
+// Fork: a program run on its circle of dates (frontend lib/cycle-core.js), hand-copied here
+test('circle: the day of the round the date falls on, overrides first, weekday plan aside', () => {
+  const S = {
+    ...base, week: { 2: 'r3' }, scheduleMode: 'cycle', activeProgramId: 'p',
+    cycles: { p: { length: 10, start: '2026-09-07', days: [{ id: 'r1', at: 0 }, { id: 'r2', at: 4 }] } },
+    dayPlan: { '2026-09-21': 'rest' },
+  };
+  assert.equal(effectiveRoutineId(S, '2026-09-07'), 'r1');
+  assert.equal(effectiveRoutineId(S, '2026-09-11'), 'r2');
+  assert.equal(effectiveRoutineId(S, '2026-09-17'), 'r1'); // the next round
+  assert.equal(effectiveRoutineId(S, '2026-09-08'), null); // a Tuesday off the circle: week[2] stays aside
+  assert.equal(effectiveRoutineId(S, '2026-09-21'), null); // rest override
+});
+
+test('circle: a running program with nothing saved uses the default circle the app shows', () => {
+  const S = { ...base, scheduleMode: 'cycle', activeProgramId: 'p', programs: [{ id: 'p', days: ['r1', 'r2', 'r3'] }], cycles: { p: { length: 99 } } };
+  assert.equal(effectiveRoutineId(S, '2026-09-07'), 'r1'); // Monday
+  assert.equal(effectiveRoutineId(S, '2026-09-09'), 'r2'); // Wednesday
+  assert.equal(effectiveRoutineId(S, '2026-09-11'), 'r3'); // Friday
+  assert.equal(effectiveRoutineId(S, '2026-09-08'), null);
+});
+
 test('queue: returns the first not-done session once startsOn is reached', () => {
   const S = { ...base, queue: { ids: ['r1', 'r2', 'r3'], since: 1000, startsOn: '2026-09-07', label: 'W1' } };
   assert.equal(effectiveRoutineId(S, '2026-09-07'), 'r1');
