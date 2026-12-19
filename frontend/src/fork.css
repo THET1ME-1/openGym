@@ -17,6 +17,13 @@
 body,button,input,select,textarea{font-family:var(--font)}
 body{letter-spacing:0}
 
+/* ---- casing: the catalogue's lower-case names and labels read as a sentence, "Жим лёжа на
+   скамье", not "Жим Лёжа На Скамье". Only the first letter goes up, where the element is a block
+   or a flex item (::first-letter does nothing on a plain inline span, nor in a flex container,
+   which is why chips and tags, one or two words each, keep upstream's casing). ---- */
+.capitalize{text-transform:none}
+.capitalize::first-letter{text-transform:uppercase}
+
 /* ---- header of a screen: the title in Jost, round back and action buttons ---- */
 .hdr h1{font-weight:500;letter-spacing:-.02em}
 .hdr .sub{letter-spacing:0}
