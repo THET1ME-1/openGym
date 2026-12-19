@@ -2765,4 +2765,12 @@ export default {
   'Your first workout lands here as a bead.': '你的第一次訓練會以一顆珠子出現在這裡。',
   'Change the plan for this day': '更改這一天的計畫',
   'Missed': '錯過',
+  'Filter': '篩選',
+  'Type': '類型',
+  'Show {0}': '顯示 {0} 個',
+  'All exercises': '全部動作',
+  'Your exercises': '你的動作',
+  'All {0}': '全部 {0} 個',
+  'best': '最佳',
+  'Create “{0}”': '建立「{0}」',
 }

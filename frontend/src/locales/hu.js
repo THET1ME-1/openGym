@@ -2775,4 +2775,12 @@ export default {
   'Your first workout lands here as a bead.': 'Az első edzésed itt jelenik meg gyöngyként.',
   'Change the plan for this day': 'A nap tervének módosítása',
   'Missed': 'Kimaradt',
+  'Filter': 'Szűrő',
+  'Type': 'Típus',
+  'Show {0}': '{0} mutatása',
+  'All exercises': 'Összes gyakorlat',
+  'Your exercises': 'Gyakorlataid',
+  'All {0}': 'Mind ({0})',
+  'best': 'legjobb',
+  'Create “{0}”': '„{0}” létrehozása',
 }

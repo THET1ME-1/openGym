@@ -2819,4 +2819,12 @@ export default {
   'Your first workout lands here as a bead.': 'Ditt första pass hamnar här som en pärla.',
   'Change the plan for this day': 'Ändra planen för dagen',
   'Missed': 'Missat',
+  'Filter': 'Filter',
+  'Type': 'Typ',
+  'Show {0}': 'Visa {0}',
+  'All exercises': 'Alla övningar',
+  'Your exercises': 'Dina övningar',
+  'All {0}': 'Alla {0}',
+  'best': 'bästa',
+  'Create “{0}”': 'Skapa ”{0}”',
 }

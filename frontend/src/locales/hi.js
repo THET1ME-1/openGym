@@ -2772,4 +2772,12 @@ export default {
   'Your first workout lands here as a bead.': 'आपका पहला वर्कआउट यहाँ एक मनके की तरह दिखेगा।',
   'Change the plan for this day': 'इस दिन का प्लान बदलें',
   'Missed': 'छूट गया',
+  'Filter': 'फ़िल्टर',
+  'Type': 'प्रकार',
+  'Show {0}': '{0} दिखाएँ',
+  'All exercises': 'सभी एक्सरसाइज़',
+  'Your exercises': 'आपकी एक्सरसाइज़',
+  'All {0}': 'सभी ({0})',
+  'best': 'सर्वश्रेष्ठ',
+  'Create “{0}”': '“{0}” बनाएँ',
 }

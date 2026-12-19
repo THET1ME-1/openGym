@@ -1,0 +1,84 @@
+/* Exercises tab (fork redesign): Home's parts (home.css) put together for the catalogue. The
+   search is Home's streak capsule, the buttons beside it Home's round buttons, the blocks are
+   Home's "Recent" (.hm-rec, .hm-ri). Exercise pictures sit in a white circle, inset so the
+   square still and its corners stay inside it. Tokens only (lib/theme.js). */
+
+.ex .num{font-variant-numeric:tabular-nums}
+
+/* the top: search capsule, filter, create */
+.ex-top{display:flex;align-items:center;gap:10px;padding:6px 0 10px}
+.ex-pill{position:relative;display:flex;align-items:center;gap:10px;flex:1;min-width:0;height:56px;padding:4px 6px 4px 4px;border-radius:28px;background:var(--surface);color:var(--label)}
+.ex-pill .fl{width:48px;height:48px;border-radius:50%;background:var(--surface-2);color:var(--cal);display:grid;place-items:center;font-size:21px;flex:none}
+.ex-pill .input{flex:1;min-width:0;height:48px;padding:0;border:0;border-radius:24px;background:none;font:inherit;font-size:16px;color:var(--label);outline:0}
+.ex-pill .input::placeholder{color:var(--label-2)}
+.ex-pill .input::-webkit-search-cancel-button{display:none}
+.ex-pill .ex-count{font-size:13px;color:var(--label-2);white-space:nowrap;flex:none}
+.ex-pill .ex-clear{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:16px;color:var(--label-2);flex:none}
+.ex-pill:focus-within{box-shadow:inset 0 0 0 1.5px var(--label-3)}
+.ex .hm-rb .ex-badge{position:absolute;top:-2px;right:-2px;min-width:20px;height:20px;border-radius:10px;padding:0 5px;background:var(--cal);color:var(--on-cal);font:600 12px/20px Jost,system-ui;text-align:center;box-shadow:0 0 0 2px var(--bg)}
+
+/* body parts in one row: outlined capsules, the chosen one in the theme colour */
+.ex-parts{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -8px 8px;padding:0 8px;touch-action:pan-x}
+.ex-parts::-webkit-scrollbar{display:none}
+.ex-parts .chip{flex:none;min-height:44px;padding:0 16px;border-radius:22px;background:none;box-shadow:inset 0 0 0 1.5px var(--surface-3);font:500 15px Jost,system-ui;text-transform:none;white-space:nowrap;color:var(--label);display:inline-flex;align-items:center;gap:6px;transition:background-color .25s var(--ease-h),color .25s var(--ease-h)}
+.ex-parts .chip.on{background:var(--cal);color:var(--on-cal);box-shadow:none}
+.ex-parts .chip.mus{background:var(--surface);box-shadow:none;padding-inline-start:12px}
+.ex-parts .chip.mus .icn{font-size:18px;color:var(--cal)}
+
+/* the picture in a white circle */
+.ex-th{width:48px;height:48px;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden;flex:none}
+.ex-th .thumb{width:38px;height:38px;border-radius:0;object-fit:contain;background:none}
+.ex-th .thumb-x{width:48px;height:48px;border-radius:50%;background:var(--surface-2);font-size:20px}
+
+/* your exercises */
+.ex-mine .hm-ri .l b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ex-mine .hm-ri .l small{white-space:normal}
+.ex-mine .hm-ri .r b{white-space:nowrap}
+
+/* the catalogue: rows sit flat in the block, like Recent */
+.ex-all .rh .ex-n{font-size:14px;color:var(--label-2);font-weight:400}
+.ex-sub{font-size:13px;color:var(--label-2);margin:-4px 0 4px;overflow-wrap:break-word}
+.ex-all .list{gap:0}
+.ex-all .list:not(.ex-grid) .item{background:none;border-radius:0;padding:8px 0;min-height:64px}
+.ex-all .list:not(.ex-grid) .item:active{background:none;opacity:.7}
+.ex-all .item .tt{font-size:16px;font-weight:500;line-height:1.2}
+.ex-all .item .tag{flex:none}
+.ex-add{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:18px;background:var(--surface-2);color:var(--label);flex:none}
+.ex-all .list.ex-grid{gap:8px;margin:4px 0 8px}
+.ex-all .ex-grid .item{background:var(--surface-2);border-radius:22px}
+.ex-all .ex-grid .item .thumb{border-radius:16px}
+.ex-all .ex-grid .item>.ex-add{position:absolute;top:14px;inset-inline-end:14px;background:var(--surface)}
+.ex-empty{padding:14px 0 10px;font-size:15px;color:var(--label-2)}
+.ex-sim{margin:14px 0 4px;font-size:14px;color:var(--label-2)}
+.ex-more{margin:6px 0 8px}
+
+/* the exercise card (sheets.jsx ExerciseDetail): Home's figures and buttons */
+.exd-stats{display:flex;flex-wrap:wrap;gap:6px 22px;margin:14px 0 4px;font-family:Jost,system-ui,sans-serif}
+.exd-stats b{display:block;font-size:24px;font-weight:500;line-height:1.05;letter-spacing:-.01em;white-space:nowrap}
+.exd-stats span{font-size:12.5px;color:var(--label-2)}
+.exd-btns{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 6px;font-family:Jost,system-ui,sans-serif}
+.exd-btns .hm-go{flex:1 1 auto;justify-content:flex-start}
+.exd-btns .hm-ghost{flex:1 1 auto;justify-content:center;min-height:56px;border-radius:28px}
+
+/* the Filter sheet */
+.ex-sheet{font-family:Jost,system-ui,sans-serif}
+.ex-sheet h3{margin:0 0 4px;font-size:24px;font-weight:500;letter-spacing:-.01em}
+.ex-sheet h4{margin:18px 0 8px;font-size:15px;font-weight:500;color:var(--label-2)}
+.ex-fchips{display:flex;flex-wrap:wrap;gap:6px}
+.ex-fchips button{flex:1 1 auto;min-height:44px;padding:0 16px;border-radius:22px;box-shadow:inset 0 0 0 1.5px var(--surface-3);font:500 15px Jost,system-ui;color:var(--label)}
+.ex-fchips button.on{background:var(--cal);color:var(--on-cal);box-shadow:none}
+.ex-morebtn{min-height:44px;margin-top:4px;font:400 14.5px Jost,system-ui;color:var(--label-2)}
+.ex-switch{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;margin-top:14px;text-align:start;font:400 15px Jost,system-ui;color:var(--label)}
+.ex-switch>.icn{font-size:20px;color:var(--label-2)}
+.ex-switch .gr{flex:1;min-width:0}
+.ex-switch .tg{position:relative;width:52px;height:32px;border-radius:16px;background:var(--surface-3);flex:none;transition:background-color .25s ease}
+.ex-switch .tg::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:var(--label-2);transition:transform .3s cubic-bezier(.05,.7,.1,1),background-color .25s ease}
+.ex-switch.on .tg{background:var(--cal)}
+.ex-switch.on .tg::after{transform:translateX(20px);background:var(--on-cal)}
+[dir="rtl"] .ex-switch.on .tg::after{transform:translateX(-20px)}
+.ex-seg{display:flex;gap:6px;margin-top:16px}
+.ex-seg button{flex:1;min-height:48px;border-radius:24px;box-shadow:inset 0 0 0 1.5px var(--surface-3);display:inline-flex;align-items:center;justify-content:center;gap:8px;font:500 15px Jost,system-ui;color:var(--label)}
+.ex-seg button.on{background:var(--label);color:var(--bg);box-shadow:none}
+.ex-btns{display:flex;gap:8px;margin-top:20px}
+.ex-btns .hm-ghost{flex:0 1 auto;justify-content:center;min-height:56px;border-radius:28px}
+.ex-btns .hm-go{flex:1 1 auto;min-width:0;white-space:nowrap;padding-inline-end:16px}

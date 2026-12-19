@@ -2851,4 +2851,12 @@ export default {
   'Your first workout lands here as a bead.': 'আপনার প্রথম ওয়ার্কআউট এখানে একটি পুঁতি হয়ে দেখা যাবে।',
   'Change the plan for this day': 'এই দিনের পরিকল্পনা বদলান',
   'Missed': 'বাদ পড়েছে',
+  'Filter': 'ফিল্টার',
+  'Type': 'ধরন',
+  'Show {0}': '{0}টি দেখান',
+  'All exercises': 'সব ব্যায়াম',
+  'Your exercises': 'আপনার ব্যায়াম',
+  'All {0}': 'সব ({0})',
+  'best': 'সেরা',
+  'Create “{0}”': '“{0}” তৈরি করুন',
 }

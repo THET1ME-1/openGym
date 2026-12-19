@@ -2772,4 +2772,12 @@ export default {
   'Your first workout lands here as a bead.': 'Pierwszy trening pojawi się tu jako koralik.',
   'Change the plan for this day': 'Zmień plan na ten dzień',
   'Missed': 'Opuszczony',
+  'Filter': 'Filtr',
+  'Type': 'Typ',
+  'Show {0}': 'Pokaż {0}',
+  'All exercises': 'Wszystkie ćwiczenia',
+  'Your exercises': 'Twoje ćwiczenia',
+  'All {0}': 'Wszystkie ({0})',
+  'best': 'rekord',
+  'Create “{0}”': 'Utwórz „{0}”',
 }

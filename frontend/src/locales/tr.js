@@ -2772,4 +2772,12 @@ export default {
   'Your first workout lands here as a bead.': 'İlk antrenmanın burada bir boncuk olarak görünür.',
   'Change the plan for this day': 'Bu günün planını değiştir',
   'Missed': 'Kaçırıldı',
+  'Filter': 'Filtre',
+  'Type': 'Tür',
+  'Show {0}': '{0} göster',
+  'All exercises': 'Tüm egzersizler',
+  'Your exercises': 'Egzersizlerin',
+  'All {0}': 'Tümü ({0})',
+  'best': 'en iyi',
+  'Create “{0}”': '“{0}” oluştur',
 }

@@ -2827,4 +2827,12 @@ export default {
   'Your first workout lands here as a bead.': 'سيظهر تمرينك الأول هنا كخرزة.',
   'Change the plan for this day': 'تغيير خطة هذا اليوم',
   'Missed': 'فائت',
+  'Filter': 'تصفية',
+  'Type': 'النوع',
+  'Show {0}': 'عرض {0}',
+  'All exercises': 'كل التمارين',
+  'Your exercises': 'تمارينك',
+  'All {0}': 'الكل ({0})',
+  'best': 'الأفضل',
+  'Create “{0}”': 'إنشاء «{0}»',
 }

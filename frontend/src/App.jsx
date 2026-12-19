@@ -83,7 +83,9 @@ const Stats = lazyView(() => import('./views/StatsOverview.jsx'))
 // Fork: the old Stats screen, its exercise charts, muscle recovery and weigh-ins, one tap under it
 const StatsCharts = lazyView(() => import('./views/Stats.jsx'))
 const History = lazyView(() => import('./views/History.jsx'))
-const Library = lazyView(() => import('./views/Library.jsx'))
+// Fork: the Exercises tab is views/Exercises.jsx, in Home's parts; views/Library.jsx stays off
+// the route for the merges with upstream and the shared list tests.
+const Library = lazyView(() => import('./views/Exercises.jsx'))
 const Muscles = lazyView(() => import('./views/Muscles.jsx'))
 const SettingsRoute = lazyView(() => import('./views/Settings.jsx').then(m => ({ default: m.SettingsRoute })))
 let viewsPrefetched = false

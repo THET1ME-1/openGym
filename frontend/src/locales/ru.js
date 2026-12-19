@@ -2776,4 +2776,12 @@ export default {
   'Your first workout lands here as a bead.': 'Первая тренировка появится здесь бусиной.',
   'Change the plan for this day': 'Изменить план на этот день',
   'Missed': 'Пропущено',
+  'Filter': 'Фильтр',
+  'Type': 'Тип',
+  'Show {0}': 'Показать {0}',
+  'All exercises': 'Все упражнения',
+  'Your exercises': 'Ваши упражнения',
+  'All {0}': 'Все {0}',
+  'best': 'лучший',
+  'Create “{0}”': 'Создать «{0}»',
 }

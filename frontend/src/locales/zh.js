@@ -2772,4 +2772,12 @@ export default {
   'Your first workout lands here as a bead.': '你的第一次训练会以一颗珠子出现在这里。',
   'Change the plan for this day': '更改这一天的计划',
   'Missed': '错过',
+  'Filter': '筛选',
+  'Type': '类型',
+  'Show {0}': '显示 {0} 个',
+  'All exercises': '全部动作',
+  'Your exercises': '你的动作',
+  'All {0}': '全部 {0} 个',
+  'best': '最佳',
+  'Create “{0}”': '创建“{0}”',
 }

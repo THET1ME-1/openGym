@@ -2772,4 +2772,12 @@ export default {
   'Your first workout lands here as a bead.': 'O primeiro treino aparece aqui como uma conta.',
   'Change the plan for this day': 'Mudar o plano deste dia',
   'Missed': 'Falhado',
+  'Filter': 'Filtro',
+  'Type': 'Tipo',
+  'Show {0}': 'Mostrar {0}',
+  'All exercises': 'Todos os exercícios',
+  'Your exercises': 'Os seus exercícios',
+  'All {0}': 'Todos ({0})',
+  'best': 'melhor',
+  'Create “{0}”': 'Criar “{0}”',
 }

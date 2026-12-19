@@ -2769,4 +2769,12 @@ export default {
   'Your first workout lands here as a bead.': 'Перше тренування з’явиться тут намистиною.',
   'Change the plan for this day': 'Змінити план на цей день',
   'Missed': 'Пропущено',
+  'Filter': 'Фільтр',
+  'Type': 'Тип',
+  'Show {0}': 'Показати {0}',
+  'All exercises': 'Усі вправи',
+  'Your exercises': 'Ваші вправи',
+  'All {0}': 'Усі {0}',
+  'best': 'найкращий',
+  'Create “{0}”': 'Створити «{0}»',
 }

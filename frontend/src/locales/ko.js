@@ -2772,4 +2772,12 @@ export default {
   'Your first workout lands here as a bead.': '첫 운동이 여기 구슬로 나타나요.',
   'Change the plan for this day': '이날 계획 바꾸기',
   'Missed': '놓침',
+  'Filter': '필터',
+  'Type': '유형',
+  'Show {0}': '{0}개 보기',
+  'All exercises': '모든 운동',
+  'Your exercises': '내 운동',
+  'All {0}': '전체 {0}개',
+  'best': '최고',
+  'Create “{0}”': '‘{0}’ 만들기',
 }

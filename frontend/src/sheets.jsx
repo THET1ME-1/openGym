@@ -3,6 +3,11 @@ import { useStore } from './store/useStore.js'
 import { useUI } from './store/useUI.js'
 import { EXDB, EXIDX, BODYPARTS, isCardio, isBodyweightEq, allExercises, equipmentOf, byCategory, smOf, searchExercises, similarExercises, exOr, isAssisted, betterWeight, beatsWeight, isCustomEx } from './lib/exercises.js'
 import { activeProfile, exAvailable, ALL_EQUIPMENT, newProfile, profileEquipment, ACC_V } from './lib/equipment.js'
+import { fmtDaysAgo } from './lib/format.js'
+import { yourExercises } from './lib/library-mine.js'
+// Fork: the exercise card's figures and buttons are Home's (home.css) and the Exercises tab's
+import './views/home.css'
+import './views/exercises.css'
 import { fmtDate, fmtDateRange, fmtNum, fmtPlate, exerciseNameText, fmtVol, fmtDur, durPart, todayISO, isoOf, uid, exCount, routineCount, setsWorkCount, DAYN, DAYS, weekOrder, weekStartOf, weekDayOffset, MONTHS_LONG, ACCENTS } from './lib/format.js'
 import { lastEntryFor, bestWeightFor, bestWeightForEntry, buildSets, effectiveRoutineIds, workoutDay, workoutVolume, sessionVolume, countsWarmups, setsDone, setsDoneActive, setUnitsTotal, lastBW, sessionSections, setLabel, defaultConfig, pickedExerciseConfig, cleanupSg, modeOf, effortOf, EFFORT, capEffort, stepEffort, isBw, isPerSide, sideReps, workSetsDone, applyIntensifierPlan, MAX_PLANNED_WARMUPS, NOTE_MAX } from './lib/history.js'
 import { usesBar, hasBarOverride, isNoBar, barTypeWeight, ownBarDefault, barPicks, withBarDefault, withStandardBars, defaultBarWeight, BAR_TYPES } from './lib/bar.js'
@@ -1132,6 +1137,7 @@ function ExerciseDetail({ ex, close }) {
   const st = useStore(s => s.S)
   const last = lastEntryFor(st, ex.id)
   const best = bestWeightFor(st, ex.id, currentDbLoad(st, ex.id))
+  const done = useMemo(() => yourExercises(st).find(x => x.id === ex.id), [st.workouts, ex.id])
   const fav = isFav(st, ex.id)
   const flipFav = () => {
     let on = false
@@ -1152,9 +1158,17 @@ function ExerciseDetail({ ex, close }) {
     </div>
     <ExerciseAliasesEditor key={ex.id} ex={ex} />
     {descFor(ex) && <div className="exnote">{descFor(ex)}</div>}
-    {best > 0 && <div className="small row" style={{ marginBottom: 6, gap: 5 }}><Icon name="trophy" style={{ fontSize: 14, color: 'var(--yellow)' }} />{t('Best:')} <b className="accent" style={{ whiteSpace: 'nowrap' }}>{fmtNum(best)} {st.unit}</b>{last ? ` · ${t('last')} ${fmtDate(last.d)}: ${last.sets.map(s => setLabel(ex.id, s, last.target, speedUnitOf(st))).join(', ')}` : ''}</div>}
-    <Button variant="primary" icon="plus" style={{ margin: '10px 0 4px' }} onClick={() => addToRoutineSheet(ex)}>{t('Add to my plan')}</Button>
-    {last && <Button icon="history" style={{ marginTop: 4 }} onClick={() => exerciseHistorySheet(ex.id)}>{t('History')}</Button>}
+    {/* Fork: the Exercises tab's card (views/exercises.css): your best, how many workouts and
+        the last time as Home's figures, then the two buttons in Home's shapes. */}
+    {last && <div className="exd-stats">
+      {best > 0 && <div><b className="num">{fmtNum(best)} {st.unit}</b><span>{t('best')}</span></div>}
+      {done && <div><b className="num">{fmtNum(done.n)}</b><span>{tn('workout', 'workouts', done.n)}</span></div>}
+      <div><b className="num">{last.sets.slice(0, 1).map(s => setLabel(ex.id, s, last.target, speedUnitOf(st)))}</b><span>{fmtDaysAgo(last.d)}</span></div>
+    </div>}
+    <div className="exd-btns">
+      <button className="hm-go" onClick={() => addToRoutineSheet(ex)}><span className="pc"><Icon name="plus" /></span>{t('Add to my plan')}</button>
+      {last && <button className="hm-ghost" onClick={() => exerciseHistorySheet(ex.id)}><Icon name="history" />{t('History')}</button>}
+    </div>
     {isCustomEx(ex) && <div className="row" style={{ gap: 8, marginTop: 8 }}>
       <Button icon="pencil" style={{ flex: 1 }} onClick={() => { close(); customExSheet(ex) }}>{t('Edit')}</Button>
       <Button variant="danger" icon="trash" style={{ flex: 1 }} onClick={() => deleteCustomEx(ex, close)}>{t('Delete')}</Button>

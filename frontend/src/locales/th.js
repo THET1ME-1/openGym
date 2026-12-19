@@ -2783,4 +2783,12 @@ export default {
   'Your first workout lands here as a bead.': 'การออกกำลังครั้งแรกจะขึ้นที่นี่เป็นลูกปัด',
   'Change the plan for this day': 'เปลี่ยนแผนของวันนี้',
   'Missed': 'พลาด',
+  'Filter': 'ตัวกรอง',
+  'Type': 'ประเภท',
+  'Show {0}': 'แสดง {0}',
+  'All exercises': 'ท่าทั้งหมด',
+  'Your exercises': 'ท่าของคุณ',
+  'All {0}': 'ทั้งหมด {0}',
+  'best': 'ดีที่สุด',
+  'Create “{0}”': 'สร้าง “{0}”',
 }
