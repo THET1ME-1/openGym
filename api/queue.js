@@ -166,42 +166,65 @@ export function runningCycle(S) {
   const usable = saved && Number.isInteger(length) && length >= 3 && length <= 28 && /^\d{4}-\d{2}-\d{2}$/.test(saved.start || '') && Array.isArray(saved.days);
   if (!usable) return defaultCycle(S, order);
   const days = saved.days.filter(d => d && typeof d.id === 'string' && Number.isInteger(d.at) && d.at >= 0 && d.at < length && known.has(d.id));
-  // A program this copy holds no days for at all (gone, or not synced yet): the circle as saved
-  return Array.isArray(raw) ? followProgram({ length, start: saved.start, days }, order) : { length, start: saved.start, days };
+  const week = asWeek(S, { length, start: saved.start, days }, iso(new Date()));
+  // A program this copy holds no days for at all (gone, or not synced yet): the week as saved
+  return Array.isArray(raw) ? followProgram(week, order) : week;
 }
 
-// The saved circle kept in step with the program's days (frontend lib/cycle-core.js
-// followProgram): a day taken out leaves, a day added takes the first free day, a full round
-// grows by a day for it, up to 28.
+// The circle is always a week since 19.12.2026, from a fixed first day of a week (frontend
+// lib/cycle-core.js, the same rules): Monday 1 January 2024, or Sunday 31 December 2023.
+const WEEK = 7;
+const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const noonOf = s => new Date(s + 'T12:00:00');
+const epochOf = S => (S.weekStart === 0 ? '2023-12-31' : '2024-01-01');
+const between = (a, b) => Math.round((noonOf(b) - noonOf(a)) / 864e5);
+
+// A circle saved before the week: each workout on the weekday of its date in the round holding `ref`
+function asWeek(S, c, ref) {
+  const start = epochOf(S);
+  if (c.length === WEEK && ((between(start, c.start) % WEEK) + WEEK) % WEEK === 0) return { length: WEEK, start, days: c.days };
+  const ws = S.weekStart === 0 ? 0 : 1;
+  const round = Math.floor(between(c.start, ref) / c.length);
+  const used = new Set(), days = [];
+  for (const d of [...c.days].sort((a, b) => a.at - b.at)) {
+    const date = noonOf(c.start); date.setDate(date.getDate() + round * c.length + d.at);
+    let at = (date.getDay() - ws + WEEK) % WEEK;
+    for (let k = 0; k < WEEK && used.has(at); k++) at = (at + 1) % WEEK;
+    used.add(at);
+    days.push({ id: d.id, at });
+  }
+  return { length: WEEK, start, days };
+}
+
+// The saved week kept in step with the program's days: a day taken out leaves, a day added
+// takes the first free day, with every day taken it shares the one with the fewest.
 function followProgram(c, order) {
   const left = order.filter(d => d !== 'rest');
   const kept = c.days.filter(d => { const i = left.indexOf(d.id); if (i < 0) return false; left.splice(i, 1); return true; });
-  let length = c.length;
-  const taken = new Set(kept.map(d => d.at));
+  const count = Array(WEEK).fill(0);
+  kept.forEach(d => { count[d.at]++; });
   for (const id of left) {
-    let at = 0;
-    while (taken.has(at) && at < length) at++;
-    if (at >= length) at = length < 28 ? length++ : 0;
-    taken.add(at);
+    let at = count.indexOf(0);
+    if (at < 0) at = count.indexOf(Math.min(...count));
+    count[at]++;
     kept.push({ id, at });
   }
-  return { length, start: c.start, days: kept.map(d => ({ id: d.id, at: d.at })) };
+  return { length: WEEK, start: c.start, days: kept.map(d => ({ id: d.id, at: d.at })) };
 }
 
 function defaultCycle(S, order) {
-  const start = S.weekStart === 0 ? '2023-12-31' : '2024-01-01';
-  if (order.includes('rest') && order.length >= 3 && order.length <= 28) {
-    return { length: order.length, start, days: order.map((id, at) => ({ id, at })).filter(d => d.id !== 'rest') };
+  const start = epochOf(S);
+  if (order.includes('rest') && order.length <= WEEK) {
+    return { length: WEEK, start, days: order.map((id, at) => ({ id, at })).filter(d => d.id !== 'rest') };
   }
   const ids = order.filter(d => d !== 'rest');
-  const length = Math.max(7, Math.min(28, ids.length));
   const ws = S.weekStart === 0 ? 0 : 1;
   const onWeek = id => Object.entries(S.week || {}).find(([, v]) => [].concat(v || []).includes(id))?.[0];
   const fromWeek = ids.map(onWeek);
-  if (length === 7 && ids.length && fromWeek.every(w => w != null) && new Set(fromWeek).size === ids.length) {
-    return { length, start, days: ids.map((id, i) => ({ id, at: (+fromWeek[i] - ws + 7) % 7 })) };
+  if (ids.length && fromWeek.every(w => w != null) && new Set(fromWeek).size === ids.length) {
+    return { length: WEEK, start, days: ids.map((id, i) => ({ id, at: (+fromWeek[i] - ws + WEEK) % WEEK })) };
   }
-  return { length, start, days: ids.map((id, i) => ({ id, at: Math.floor(i * length / Math.max(1, ids.length)) % length })) };
+  return { length: WEEK, start, days: ids.map((id, i) => ({ id, at: Math.floor(i * WEEK / Math.max(1, ids.length)) % WEEK })) };
 }
 
 // Is `iso` a day the queue speaks for, with sessions still to do? (`today === iso` here, so

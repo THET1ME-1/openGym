@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cycleOf, cycleIdsOn, slotOf, slotDate, moveCycleDay, arrangeCycle, setCycleLength, activateCycle, restartCycle, MIN_LENGTH, MAX_LENGTH } from './cycle.js'
+import { cycleOf, cycleIdsOn, slotOf, slotDate, moveCycleDay, arrangeCycle, activateCycle, settleCycle } from './cycle.js'
 import { effectiveRoutineIds } from './history.js'
 import { scheduleModeOf } from './rotation.js'
 import { weekTally } from './queue.js'
@@ -25,17 +25,36 @@ describe('cycleOf', () => {
     expect(c.days.map(d => d.at)).toEqual([1, 3, 5])
   })
 
-  it('a program with rest days in its order lays them out one day each', () => {
+  it('a program with rest days in its order lays them out day after day from the first day of the week', () => {
     const c = cycleOf(S({ programs: [{ id: 'p', name: 'P', days: ['up', 'rest', 'lg', 'fl', 'rest'] }] }), 'p', TODAY)
-    expect(c.length).toBe(5)
+    expect(c.length).toBe(7)
     expect(c.days.map(d => d.at)).toEqual([0, 2, 3])
   })
 
-  it('keeps a saved circle and follows the program: a removed day leaves, a new one takes a free day', () => {
-    const s = S({ cycles: { p: { length: 8, start: '2026-12-15', days: [{ id: 'up', at: 0 }, { id: 'old', at: 3 }, { id: 'lg', at: 5 }] } } })
+  it('keeps a saved week and follows the program: a removed day leaves, a new one takes a free day', () => {
+    const s = S({ cycles: { p: { length: 7, start: '2024-01-01', days: [{ id: 'up', at: 0 }, { id: 'old', at: 3 }, { id: 'lg', at: 5 }] } } })
+    expect(cycleOf(s, 'p', TODAY).days.map(d => [d.id, d.at])).toEqual([['up', 0], ['lg', 5], ['fl', 1]])
+  })
+
+  it('a circle saved with a length of its own is read as a week: each workout on the weekday of its date', () => {
+    // 9 days from Wednesday 16 December: Thu 17, Sat 19, Wed 23 (phone, 19.12.2026)
+    const s = S({ cycles: { p: { length: 9, start: '2026-12-16', days: [{ id: 'up', at: 1 }, { id: 'lg', at: 3 }, { id: 'fl', at: 7 }] } } })
     const c = cycleOf(s, 'p', TODAY)
-    expect(c.length).toBe(8)
-    expect(c.days.map(d => [d.id, d.at])).toEqual([['up', 0], ['lg', 5], ['fl', 1]])
+    expect(c).toMatchObject({ length: 7, start: '2024-01-01' })
+    // Thursday, Saturday and Wednesday of the week
+    expect(c.days.map(d => [d.id, d.at])).toEqual([['up', 3], ['lg', 5], ['fl', 2]])
+  })
+
+  it('a week that started mid-week keeps its weekdays and starts on the first day of the week', () => {
+    const s = S({ cycles: { p: { length: 7, start: '2026-12-16', days: [{ id: 'up', at: 0 }, { id: 'lg', at: 2 }] } } })
+    // Wednesday, Friday; the program's third day, never placed, takes the first free one
+    expect(cycleOf(s, 'p', TODAY).days.map(d => d.at)).toEqual([2, 4, 0])
+  })
+
+  it('a week that starts on Sunday counts its days from Sunday', () => {
+    const c = cycleOf(S({ weekStart: 0, week: { 2: ['up'], 4: ['lg'], 6: ['fl'] } }), 'p', TODAY)
+    expect(c.start).toBe('2023-12-31')
+    expect(c.days.map(d => d.at)).toEqual([2, 4, 6])
   })
 
   it('a broken saved circle falls back to the default', () => {
@@ -76,12 +95,14 @@ describe('the circle as the plan', () => {
     expect(cycleIdsOn(s, '2026-12-16')).toEqual(['fl'])
   })
 
-  it('a full round grows by a day for a day added to the program', () => {
-    const full = [0, 1, 2].map(at => ({ id: ['up', 'lg', 'xx'][at], at }))
-    const s = S({ scheduleMode: 'cycle', routines: [...S().routines, { id: 'xx', name: 'X', ex: [] }],
-      programs: [{ id: 'p', name: 'P', days: ['up', 'lg', 'xx', 'fl'] }], cycles: { p: { length: 3, start: '2026-12-14', days: full } } })
-    expect(cycleOf(s, 'p', TODAY)).toMatchObject({ length: 4, days: [...full, { id: 'fl', at: 3 }] })
-    expect(cycleIdsOn(s, '2026-12-17')).toEqual(['fl'])
+  it('with every day of the week taken, a day added shares a day', () => {
+    const ids = ['a', 'b', 'c', 'd', 'e', 'f', 'g']
+    const s = S({ scheduleMode: 'cycle', routines: [...ids, 'h'].map(id => ({ id, name: id, ex: [] })),
+      programs: [{ id: 'p', name: 'P', days: [...ids, 'h'] }], cycles: { p: { length: 7, start: '2024-01-01', days: ids.map((id, at) => ({ id, at })) } } })
+    const c = cycleOf(s, 'p', TODAY)
+    expect(c.length).toBe(7)
+    expect(c.days.find(d => d.id === 'h').at).toBe(0)
+    expect(cycleIdsOn(s, '2026-12-14')).toEqual(['a', 'h'])
   })
 
   it('names the days that fall on a date, weeks ahead too', () => {
@@ -103,10 +124,6 @@ describe('the circle as the plan', () => {
   it('the week count plans the circle days that fall in this calendar week', () => {
     // week of Mon 14 – Sun 20: up on the 14th, lg on the 16th, fl on the 19th
     expect(weekTally(running(), TODAY).planned).toBe(3)
-    // a 10-day round puts only some of its days in this week
-    // (from Dec 8: up on the 8th and 18th, lg on the 12th and 22nd, fl on the 15th)
-    const ten = running({ cycles: { p: { length: 10, start: '2026-12-08', days: [{ id: 'up', at: 0 }, { id: 'lg', at: 4 }, { id: 'fl', at: 7 }] } } })
-    expect(weekTally(ten, TODAY).planned).toBe(2)
   })
 
   it('is the schedule mode, unless a coach queue arrived', () => {
@@ -140,33 +157,18 @@ describe('changing the circle', () => {
     expect(s.cycles.p.days.map(d => d.at)).toEqual([6, 0, 1])
   })
 
-  it('a new length keeps every date of this round: only the next round starts sooner or later', () => {
-    // a week from Monday 14 December: Tue 15, Thu 17, Sat 19 (phone, 19.12.2026)
-    const s = S({ cycles: { p: { length: 7, start: '2026-12-14', days: [{ id: 'up', at: 1 }, { id: 'lg', at: 3 }, { id: 'fl', at: 5 }] } } })
-    const dates = () => s.cycles.p.days.map(d => slotDate(s.cycles.p, d.at, TODAY))
-    expect(dates()).toEqual(['2026-12-15', '2026-12-17', '2026-12-19'])
-    setCycleLength(s, 'p', 9, TODAY)
-    expect(dates()).toEqual(['2026-12-15', '2026-12-17', '2026-12-19'])
-    expect(slotDate(s.cycles.p, 0, '2026-12-23')).toBe('2026-12-23')   // the next round: from Wednesday 23
-    setCycleLength(s, 'p', 7, TODAY)
-    expect(dates()).toEqual(['2026-12-15', '2026-12-17', '2026-12-19'])
+  it('a circle saved another way is written back as its week, once', () => {
+    const s = S({ cycles: { p: { length: 9, start: '2026-12-16', days: [{ id: 'up', at: 1 }, { id: 'lg', at: 3 }, { id: 'fl', at: 7 }] } } })
+    expect(settleCycle(s, 'p', TODAY)).toBe(true)
+    expect(s.cycles.p).toEqual({ length: 7, start: '2024-01-01', days: [{ id: 'up', at: 3 }, { id: 'lg', at: 5 }, { id: 'fl', at: 2 }] })
+    expect(settleCycle(s, 'p', TODAY)).toBe(false)
   })
 
-  it('a shorter round moves a day that no longer fits onto the last free day of it', () => {
-    const s = S({ cycles: { p: { length: 9, start: '2026-12-14', days: [{ id: 'up', at: 0 }, { id: 'lg', at: 4 }, { id: 'fl', at: 8 }] } } })
-    setCycleLength(s, 'p', 6, '2026-12-15')
-    expect(s.cycles.p.days.map(d => d.at)).toEqual([0, 4, 5])
-  })
-
-  it('a new length keeps the days apart, within 3 to 28 and never under the count', () => {
-    const s = draft()
-    setCycleLength(s, 'p', 14, TODAY)
-    expect(s.cycles.p.length).toBe(14)
-    expect(new Set(s.cycles.p.days.map(d => d.at)).size).toBe(3)
-    setCycleLength(s, 'p', 2, TODAY)
-    expect(s.cycles.p.length).toBe(MIN_LENGTH)
-    setCycleLength(s, 'p', 99, TODAY)
-    expect(s.cycles.p.length).toBe(MAX_LENGTH)
+  it('the week of the next weeks repeats the same weekdays', () => {
+    const s = S({ cycles: { p: { length: 7, start: '2024-01-01', days: [{ id: 'up', at: 1 }, { id: 'lg', at: 3 }, { id: 'fl', at: 5 }] } } })
+    const c = cycleOf(s, 'p', TODAY)
+    expect(c.days.map(d => slotDate(c, d.at, TODAY))).toEqual(['2026-12-15', '2026-12-17', '2026-12-19'])
+    expect(c.days.map(d => slotDate(c, d.at, '2026-12-21'))).toEqual(['2026-12-22', '2026-12-24', '2026-12-26'])
   })
 
   it('starting a program on the circle stops a running loop and keeps the circle', () => {
@@ -176,11 +178,5 @@ describe('changing the circle', () => {
     expect(s.queue).toBe(null)
     expect(s.activeProgramId).toBe('p')
     expect(s.cycles.p.days).toHaveLength(3)
-  })
-
-  it('starting the round over puts its first day on today', () => {
-    const s = draft()
-    restartCycle(s, 'p', TODAY)
-    expect(slotOf(s.cycles.p, TODAY)).toBe(s.cycles.p.days[0].at)
   })
 })

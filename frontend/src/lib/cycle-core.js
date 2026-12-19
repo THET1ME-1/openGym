@@ -1,7 +1,8 @@
 // The circle (fork change): a program run by dates instead of by order. Its days sit on the days
 // of a round of `length` days that started on `start`, and the round repeats:
 //
-//   S.cycles = { [programId]: { length: 3..28, start: 'YYYY-MM-DD', days: [{ id: routineId, at: 0..length-1 }] } }
+//   S.cycles = { [programId]: { length: 7, start: 'YYYY-MM-DD', days: [{ id: routineId, at: 0..6 }] } }
+//   (written as a week since 19.12.2026; a circle of 3..28 days saved before is read as a week, asWeek)
 //   S.scheduleMode = 'cycle'   the active program's circle is the plan (lib/rotation.js scheduleModeOf)
 //
 // This file is the reading half and imports nothing that could lead back to history.js, which
@@ -46,58 +47,80 @@ export function programDays(S, id) {
   return (Array.isArray(days) ? days : []).filter(d => d === 'rest' || known.has(d))
 }
 
-// The default circle starts on a fixed first day of a week, so it never moves under the user:
-// Monday 1 January 2024, or Sunday 31 December 2023 for a week that starts on Sunday
-const epochOf = S => (S?.weekStart === 0 ? '2023-12-31' : '2024-01-01')
+// The circle is always a week (owner, 19.12.2026: a length of its own mixed up "how often it
+// repeats" with "how many dates the dial shows"). It starts on a fixed first day of a week, so it
+// never moves under the user: Monday 1 January 2024, or Sunday 31 December 2023 for a week that
+// starts on Sunday. Day `at` of it is the weekday `at` days after the first day of the week.
+export const WEEK = 7
+export const epochOf = S => (S?.weekStart === 0 ? '2023-12-31' : '2024-01-01')
+const weekStartDay = S => (S?.weekStart === 0 ? 0 : 1)
+const offsetOf = (iso, S) => (noon(iso).getDay() - weekStartDay(S) + WEEK) % WEEK
 
 /**
- * The circle a program has before anything is saved: an order with rest days in it is a round
- * already, one day per entry; otherwise a week, each day on the weekday the fixed week gives it,
- * or spread from the first day of the week.
+ * A saved circle as the week it is now. A circle of another length, or one that started mid-week
+ * (saved before 19.12.2026), keeps each workout on the weekday of its date in the round that
+ * holds `ref`; two that land on one weekday go to the next free one.
  */
-export function defaultCycle(S, days) {
+export function asWeek(c, S, ref = isoOf(new Date())) {
   const start = epochOf(S)
-  if (days.includes('rest') && days.length >= MIN_LENGTH && days.length <= MAX_LENGTH) {
-    return { length: days.length, start, days: days.map((id, at) => ({ id, at })).filter(d => d.id !== 'rest') }
+  if (c.length === WEEK && ((daysBetween(start, c.start) % WEEK) + WEEK) % WEEK === 0) return { length: WEEK, start, days: c.days }
+  const used = new Set(), days = []
+  for (const d of [...c.days].sort((a, b) => a.at - b.at)) {
+    let at = offsetOf(slotDate(c, d.at, ref), S)
+    for (let k = 0; k < WEEK && used.has(at); k++) at = (at + 1) % WEEK
+    used.add(at)
+    days.push({ id: d.id, at })
   }
-  const ids = days.filter(d => d !== 'rest')
-  const length = Math.max(7, Math.min(MAX_LENGTH, ids.length))
-  const ws = S?.weekStart === 0 ? 0 : 1
-  const onWeek = id => Object.entries(S?.week || {}).find(([, v]) => [].concat(v || []).includes(id))?.[0]
-  const fromWeek = ids.map(onWeek)
-  if (length === 7 && ids.length && fromWeek.every(w => w != null) && new Set(fromWeek).size === ids.length) {
-    return { length, start, days: ids.map((id, i) => ({ id, at: (+fromWeek[i] - ws + 7) % 7 })) }
-  }
-  return { length, start, days: ids.map((id, i) => ({ id, at: Math.floor(i * length / Math.max(1, ids.length)) % length })) }
+  return { length: WEEK, start, days }
 }
 
 /**
- * A saved circle kept in step with the program's days: a day taken out of the program leaves
- * the circle, a day added to it (made without any weekday) takes the first free day of the
- * round, and a full round grows by a day for it, up to MAX_LENGTH.
+ * The week a program has before anything is saved: an order with rest days in it that fits a week
+ * is the week already, day after day from its first day; otherwise each day on the weekday the
+ * fixed week gives it, or spread over the week from its first day.
+ */
+export function defaultCycle(S, days) {
+  const start = epochOf(S)
+  if (days.includes('rest') && days.length <= WEEK) {
+    return { length: WEEK, start, days: days.map((id, at) => ({ id, at })).filter(d => d.id !== 'rest') }
+  }
+  const ids = days.filter(d => d !== 'rest')
+  const ws = weekStartDay(S)
+  const onWeek = id => Object.entries(S?.week || {}).find(([, v]) => [].concat(v || []).includes(id))?.[0]
+  const fromWeek = ids.map(onWeek)
+  if (ids.length && fromWeek.every(w => w != null) && new Set(fromWeek).size === ids.length) {
+    return { length: WEEK, start, days: ids.map((id, i) => ({ id, at: (+fromWeek[i] - ws + WEEK) % WEEK })) }
+  }
+  return { length: WEEK, start, days: ids.map((id, i) => ({ id, at: Math.floor(i * WEEK / Math.max(1, ids.length)) % WEEK })) }
+}
+
+/**
+ * A saved week kept in step with the program's days: a day taken out of the program leaves it, a
+ * day added (made without any weekday) takes the first free day of the week, and with every day
+ * taken it shares the one with the fewest.
  */
 export function followProgram(c, days) {
   const left = days.filter(d => d !== 'rest')
   const kept = c.days.filter(d => { const i = left.indexOf(d.id); if (i < 0) return false; left.splice(i, 1); return true })
-  let length = c.length
-  const taken = new Set(kept.map(d => d.at))
+  const count = Array(WEEK).fill(0)
+  kept.forEach(d => { count[d.at]++ })
   for (const id of left) {
-    let at = 0
-    while (taken.has(at) && at < length) at++
-    if (at >= length) at = length < MAX_LENGTH ? length++ : 0
-    taken.add(at)
+    let at = count.indexOf(0)
+    if (at < 0) at = count.indexOf(Math.min(...count))
+    count[at]++
     kept.push({ id, at })
   }
-  return { length, start: c.start, days: kept.map(d => ({ id: d.id, at: d.at })) }
+  return { length: WEEK, start: c.start, days: kept.map(d => ({ id: d.id, at: d.at })) }
 }
 
-/** Program `id`'s circle: the saved one following its days, or the default. */
-export function circleOf(S, id) {
+/** Program `id`'s week: the saved one as a week, following its days, or the default. */
+export function circleOf(S, id, ref) {
   const ids = (Array.isArray(S?.routines) ? S.routines : []).map(r => r.id)
   const days = programDays(S, id)
-  const saved = cleanCycle(S?.cycles?.[id], ids)
-  if (!saved) return defaultCycle(S, days)
-  // A program this copy holds no days for at all (gone, or not synced yet): the circle as saved
+  const raw = cleanCycle(S?.cycles?.[id], ids)
+  if (!raw) return defaultCycle(S, days)
+  const saved = asWeek(raw, S, ref)
+  // A program this copy holds no days for at all (gone, or not synced yet): the week as saved
   const known = (id === S?.activeProgramId && Array.isArray(S?.rotation?.sequence))
     || (Array.isArray(S?.programs) ? S.programs : []).some(p => p?.id === id && Array.isArray(p.days))
   return known ? followProgram(saved, days) : saved

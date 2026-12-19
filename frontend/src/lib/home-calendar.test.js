@@ -29,11 +29,11 @@ describe('dayState', () => {
     expect(dayState(S(), '2026-12-16', TODAY).kind).toBe('missed')
   })
 
-  it('on a circle of dates the plan comes from the circle: a day it fills, a day taken off it is moved', () => {
+  it('on the program’s week of dates the plan comes from it: a day it fills, a day taken off it is moved', () => {
     const circle = S({ scheduleMode: 'cycle', activeProgramId: 'p', programs: [{ id: 'p', days: ['up', 'lg'] }],
-      cycles: { p: { length: 3, start: '2026-12-15', days: [{ id: 'up', at: 0 }, { id: 'lg', at: 1 }] } } })
-    expect(dayState(circle, '2026-12-19', TODAY)).toMatchObject({ kind: 'plan', routineIds: ['lg'] })   // Saturday, no weekday plan
-    expect(dayState(circle, '2026-12-20', TODAY).kind).toBe('free')                                       // the round's day off
+      cycles: { p: { length: 7, start: '2024-01-01', days: [{ id: 'up', at: 5 }, { id: 'lg', at: 0 }] } } })
+    expect(dayState(circle, '2026-12-19', TODAY)).toMatchObject({ kind: 'plan', routineIds: ['up'] })   // Saturday, no weekday plan
+    expect(dayState(circle, '2026-12-20', TODAY).kind).toBe('free')                                       // Sunday, a day off
     expect(dayState({ ...circle, dayPlan: { '2026-12-21': 'rest' } }, '2026-12-21', TODAY).kind).toBe('moved')
   })
 

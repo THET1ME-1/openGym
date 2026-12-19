@@ -317,11 +317,11 @@ function aggregates(S, workouts) {
   // Adherence: what the week asked for against what actually happened.
   const trained = new Set(workouts.map(w => w.d));
   // A combined day already counts as 1 — this counts days scheduled, not routines.
-  // On a circle of dates (fork, ../../queue.js runningCycle) the week is not what runs: its
-  // training days, spread over seven days, are
+  // On the program's week of dates (fork, ../../queue.js runningCycle) plan.week is not what
+  // runs: the days of that week with a workout on them are
   const circle = runningCycle(S);
   const plannedDays = circle
-    ? Math.round(new Set(circle.days.map(d => d.at)).size * 7 / circle.length * 10) / 10
+    ? new Set(circle.days.map(d => d.at)).size
     : Object.keys(S.week || {}).filter(k => S.week[k]?.length).length;
   const reschedules = Object.entries(S.dayPlan || {}).filter(([d]) => workouts.some(w => w.d === d) || d >= (workouts[0]?.d || '')).length;
 
@@ -521,10 +521,12 @@ export function build(S, opts = {}) {
     coachProfile: profile && typeof profile === 'object' ? cleanProfile(profile) : null,
     plan: cleanPlan(S)
   };
-  // Fork: the days run on a circle of dates instead of the week (common.md "Reading their data")
+  // Fork: the days run on the program's own week of dates, not on plan.week (common.md "Reading
+  // their data"); weekdays in the plan's own numbering, Sunday 0 to Saturday 6
   const circle = runningCycle(S);
   if (circle) {
-    p.schedule = { kind: 'cycle', length: circle.length, days: circle.days.slice().sort((a, b) => a.at - b.at).map(d => ({ day: d.at + 1, routine: ident(d.id) })) };
+    const first = S.weekStart === 0 ? 0 : 1;
+    p.schedule = { kind: 'dates', days: circle.days.slice().sort((a, b) => a.at - b.at).map(d => ({ weekday: (first + d.at) % 7, routine: ident(d.id) })) };
   }
   // Someone who set up a home gym under Settings → Equipment and left the Coach's own equipment
   // question empty was handed the whole catalogue, leverage machines and all. The profile they

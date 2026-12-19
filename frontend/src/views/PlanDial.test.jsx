@@ -52,7 +52,9 @@ describe('Plan — the dial', () => {
     expect(host.querySelector('.pl-dh b').textContent).toBe('Three days')
     expect(host.querySelectorAll('.pl-slot')).toHaveLength(7)
     expect(host.querySelectorAll('.pl-bead')).toHaveLength(3)
-    expect(host.querySelector('.pl-lenhint').textContent).toBe('Week · 3 workouts · 4 days of rest')
+    expect(host.querySelector('.pl-lenhint').textContent).toBe('3 workouts · 4 days of rest')
+    // a week, no length of its own to set (owner, 19.12.2026)
+    expect(host.querySelector('[aria-label="One day longer"]')).toBe(null)
   })
 
   it('a day moves a day on with the arrow keys, and the round is saved', () => {
@@ -62,28 +64,29 @@ describe('Plan — the dial', () => {
     expect(S().cycles.p1.days.find(d => d.id === 'lg').at).toBe(3)
   })
 
-  it('the next round and the one before are a tap away, the name brings back today’s', () => {
-    setS()
+  it('the next week and the one before are a tap away, the same weekdays on them; the name brings back this one', () => {
+    setS({ cycles: { p1: { length: 7, start: '2024-01-01', days: [{ id: 'up', at: 1 }, { id: 'lg', at: 3 }, { id: 'fl', at: 5 }] } } })
     mount()
     const days = () => [...host.querySelectorAll('.pl-slot b')].map(b => +b.textContent)
-    const now = days()
-    act(() => host.querySelector('[aria-label="Next round"]').click())
-    expect(host.querySelector('.pl-rounds .nm b').textContent).toBe('Next round')
+    const beads = () => [...host.querySelectorAll('.pl-bead small')].map(b => +b.textContent)
+    const now = days(), on = beads()
+    act(() => host.querySelector('[aria-label="Next week"]').click())
+    expect(host.querySelector('.pl-rounds .nm b').textContent).toBe('Next week')
     expect(days()).not.toEqual(now)
-    expect(host.querySelector('.pl-hand')).toBe(null)          // today is not in that round
+    // every workout a week later: the same weekday (a date past the end of a month wraps round)
+    expect(beads().map((d, i) => (d - on[i] + 31) % 31 === 7 || (d - on[i] + 30) % 30 === 7)).toEqual([true, true, true])
+    expect(host.querySelector('.pl-hand')).toBe(null)          // today is not in that week
     act(() => host.querySelector('.pl-rounds .nm').click())
-    expect(host.querySelector('.pl-rounds .nm b').textContent).toBe('This round')
+    expect(host.querySelector('.pl-rounds .nm b').textContent).toBe('This week')
     expect(days()).toEqual(now)
   })
 
-  it('a new length keeps the dates on the dial', () => {
-    setS({ cycles: { p1: { length: 7, start: '2024-01-01', days: [{ id: 'up', at: 0 }, { id: 'lg', at: 2 }, { id: 'fl', at: 4 }] } } })
+  it('a circle saved with a length of its own is written back as its week', () => {
+    setS({ cycles: { p1: { length: 9, start: '2026-01-07', days: [{ id: 'up', at: 0 }, { id: 'lg', at: 2 }, { id: 'fl', at: 4 }] } } })
     mount()
-    const beads = () => [...host.querySelectorAll('.pl-bead small')].map(b => b.textContent)
-    const before = beads()
-    act(() => host.querySelector('[aria-label="One day longer"]').click())
-    act(() => host.querySelector('[aria-label="One day longer"]').click())
-    expect(beads()).toEqual(before)
+    expect(S().cycles.p1.length).toBe(7)
+    expect(S().cycles.p1.start).toBe('2024-01-01')
+    expect(host.querySelectorAll('.pl-slot')).toHaveLength(7)
   })
 
   it('evenly, in a row, earlier and later lay the round out', () => {
@@ -95,16 +98,6 @@ describe('Plan — the dial', () => {
     expect(S().cycles.p1.days.map(d => d.at)).toEqual([1, 2, 3])
     act(() => button('Evenly').click())
     expect(S().cycles.p1.days.map(d => d.at)).toEqual([1, 3, 5])
-  })
-
-  it('the length steps by a day, and never below the days in the round', () => {
-    setS()
-    mount()
-    act(() => host.querySelector('[aria-label="One day longer"]').click())
-    expect(S().cycles.p1.length).toBe(8)
-    act(() => host.querySelector('[data-len="3"]').click())
-    expect(S().cycles.p1.length).toBe(3)
-    expect(host.querySelector('[aria-label="One day shorter"]').disabled).toBe(true)
   })
 
   it('another program is shown from its chip and started on its dates', () => {

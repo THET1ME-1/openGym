@@ -231,10 +231,11 @@ test('fork: a program on a circle of dates reaches the Coach as the schedule, ad
   S.scheduleMode = 'cycle';
   S.activeProgramId = 'p';
   S.programs = [{ id: 'p', days: ids.slice(0, 2) }];
-  S.cycles = { p: { length: 14, start: '2026-01-05', days: [{ id: ids[0], at: 0 }, { id: ids[1], at: 7 }] } };
+  S.cycles = { p: { length: 7, start: '2024-01-01', days: [{ id: ids[0], at: 1 }, { id: ids[1], at: 3 }] } };
   const p = payload.build(S, { handle: 'h', kind: 'review' });
-  assert.deepEqual(p.schedule, { kind: 'cycle', length: 14, days: [{ day: 1, routine: ids[0] }, { day: 8, routine: ids[1] }] });
-  assert.equal(p.aggregates.adherence.plannedPerWeek, 1);
+  // Tuesday and Thursday, in plan.week's numbering
+  assert.deepEqual(p.schedule, { kind: 'dates', days: [{ weekday: 2, routine: ids[0] }, { weekday: 4, routine: ids[1] }] });
+  assert.equal(p.aggregates.adherence.plannedPerWeek, 2);
   delete S.scheduleMode;
   assert.equal(payload.build(S, { handle: 'h', kind: 'review' }).schedule, undefined);
 });

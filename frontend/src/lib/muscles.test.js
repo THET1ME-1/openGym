@@ -219,11 +219,10 @@ describe('planned weekly muscle volume', () => {
     expect(load.biceps).toBe(3)
   })
 
-  it('on a circle of dates counts each day as often as it comes round in a week, not the weekday plan', () => {
+  it('on the program’s week of dates counts each of its days once, not the weekday plan', () => {
     const circle = { ...state, scheduleMode: 'cycle', activeProgramId: 'p', programs: [{ id: 'p', days: ['push', 'arms'] }],
-      cycles: { p: { length: 14, start: '2026-08-17', days: [{ id: 'push', at: 0 }, { id: 'arms', at: 7 }] } } }
-    // a two-week round: each day half a time a week
-    expect(loadOfWeeklyPlan(circle)).toEqual({ chest: 1, triceps: 0.4, biceps: 1.5 })
+      cycles: { p: { length: 7, start: '2024-01-01', days: [{ id: 'push', at: 0 }, { id: 'arms', at: 3 }] } } }
+    expect(loadOfWeeklyPlan(circle)).toEqual({ chest: 2, triceps: 0.8, biceps: 3 })
   })
 
   it('counts a floating week once per session, beside the weekday routines it does not cover', () => {

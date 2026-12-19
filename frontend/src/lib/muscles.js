@@ -351,20 +351,19 @@ export function loadOfWeeklyPlan(S) {
   const exercises = Object.fromEntries((S?.customEx || []).map(exercise => [exercise.id, exercise]))
   const q = queueOf(S)
   const queued = new Set(q ? (S.queue.ids || []) : [])
-  // A circle of dates (fork, lib/cycle-core.js) runs instead of the week: each of its days counts
-  // as often as it comes round in seven days (a 10-day round: 0.7 a week)
+  // The program's own week of dates (fork, lib/cycle-core.js) runs instead of the weekday plan:
+  // each of its days once
   const circle = q ? null : runningCycle(S)
   const ids = circle ? circle.days.map(d => d.id) : [
     ...Object.values(S?.week || {}).flatMap(value => [].concat(value || [])).filter(id => !queued.has(id)),
     ...(q ? q.ids : []),
   ]
-  const share = circle ? 7 / circle.length : 1
   const load = {}
   for (const id of ids) {
     const routine = routines.get(id)
     if (!routine) continue
     for (const [slug, sets] of Object.entries(loadOfRoutine(routine, exercises))) {
-      load[slug] = (load[slug] || 0) + sets * share
+      load[slug] = (load[slug] || 0) + sets
     }
   }
   return load

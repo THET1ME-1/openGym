@@ -12,7 +12,7 @@ import { programsOf, looseDays, addProgram, addDayToProgram, moveDayToProgram, s
 import { REST, scheduleModeOf } from '../lib/rotation.js'
 import { queueOf } from '../lib/queue.js'
 import { effectiveRoutineIds, workoutDay } from '../lib/history.js'
-import { cycleOf, slotOf, slotDate, moveCycleDay, arrangeCycle, setCycleLength, activateCycle, restartCycle, daysBetween, MIN_LENGTH, MAX_LENGTH } from '../lib/cycle.js'
+import { cycleOf, slotOf, slotDate, moveCycleDay, arrangeCycle, activateCycle, settleCycle, daysBetween, WEEK } from '../lib/cycle.js'
 import { addDays } from '../lib/cycle-core.js'
 import { DAY_PALETTE, routineColor, setRoutineColor } from '../lib/day-colors.js'
 import { exerciseSummary } from '../lib/home-calendar.js'
@@ -46,8 +46,8 @@ function Dial({ S, p, today, update, running }) {
   const [D, setD] = useState(null)
   const [drag, setDrag] = useState(null)      // { index, deg, slot }
   const [sel, setSel] = useState(null)
-  // Which round the dial shows: 0 the one holding today, 1 the next, -1 the one before. Every
-  // date on the dial is read from `ref`, a day of that round; today's hand shows on this one only.
+  // Which week the dial shows: 0 the one holding today, 1 the next, -1 the one before. Every
+  // date on the dial is read from `ref`, a day of that week; today's hand shows on this one only.
   const [shift, setShift] = useState(0)
   const ref = addDays(today, shift * L)
   const start = useRef(null)
@@ -108,14 +108,14 @@ function Dial({ S, p, today, update, running }) {
   const shownDate = !shown ? null : drag ? slotDate(c, drag.slot, ref) : shift !== 0 ? slotDate(c, shown.at, ref)
     : running && sel === shown.index && doneNow(shown) ? slotDate(c, shown.at, today) : ahead(shown)
   const shownRoutine = shown && S.routines.find(r => r.id === shown.id)
-  const roundName = shift === 0 ? t('This round') : shift === 1 ? t('Next round') : shift === -1 ? t('Last round') : null
+  const roundName = shift === 0 ? t('This week') : shift === 1 ? t('Next week') : shift === -1 ? t('Previous week') : null
 
   const rounds = <div className="pl-rounds">
-    <button onClick={() => setShift(v => v - 1)} aria-label={t('Last round')}><Icon name="chevronLeft" /></button>
+    <button onClick={() => setShift(v => v - 1)} aria-label={t('Previous week')}><Icon name="chevronLeft" /></button>
     <button className="nm" onClick={() => setShift(0)} disabled={shift === 0} key={shift}>
       {roundName && <b>{roundName}</b>}<span>{fmtDate(first)} – {fmtDate(last)}</span>
     </button>
-    <button onClick={() => setShift(v => v + 1)} aria-label={t('Next round')}><Icon name="chevronRight" /></button>
+    <button onClick={() => setShift(v => v + 1)} aria-label={t('Next week')}><Icon name="chevronRight" /></button>
   </div>
   if (!D) return <>{rounds}<div className="pl-face" ref={box} style={{ width: '100%', height: 300 }} /></>
   return <>{rounds}<div className="pl-face" ref={box} style={{ width: D, height: D }} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
@@ -155,46 +155,6 @@ function Dial({ S, p, today, update, running }) {
   </div></>
 }
 
-/* ---------------- the length of the round ---------------- */
-function Length({ L, n, onSet }) {
-  const tape = useRef(null)
-  const busy = useRef(false)
-  const timer = useRef(0)
-  useEffect(() => {
-    const el = tape.current, on = el?.querySelector(`[data-len="${L}"]`)
-    if (!el || !on) return
-    busy.current = true
-    el.scrollTo({ left: on.offsetLeft + on.offsetWidth / 2 - el.clientWidth / 2, behavior: 'smooth' })
-    const id = setTimeout(() => { busy.current = false }, 450)
-    return () => clearTimeout(id)
-  }, [L])
-  const onScroll = () => {
-    if (busy.current) return
-    clearTimeout(timer.current)
-    timer.current = setTimeout(() => {
-      const el = tape.current, mid = el.scrollLeft + el.clientWidth / 2
-      let best = null, bd = 1e9
-      for (const b of el.querySelectorAll('button')) { const d = Math.abs(b.offsetLeft + b.offsetWidth / 2 - mid); if (d < bd) { bd = d; best = b } }
-      if (best && +best.dataset.len !== L) onSet(+best.dataset.len)
-    }, 140)
-  }
-  const min = Math.max(MIN_LENGTH, n)
-  const name = L === 7 ? t('Week') : L === 14 ? t('Two weeks') : tn('{0} day round', '{0} days round', L)
-  return <>
-    <div className="pl-len">
-      <button className="step" onClick={() => onSet(L - 1)} disabled={L <= min} aria-label={t('One day shorter')}><Icon name="minus" /></button>
-      <div className="wrap"><div className="tape" ref={tape} onScroll={onScroll}>
-        <span className="pad" />
-        {Array.from({ length: MAX_LENGTH - MIN_LENGTH + 1 }, (_, i) => i + MIN_LENGTH).map(k =>
-          <button key={k} data-len={k} className={k === L ? 'on' : ''} disabled={k < min} onClick={() => onSet(k)} aria-label={tn('{0} day round', '{0} days round', k)} aria-pressed={k === L}>{k}</button>)}
-        <span className="pad" />
-      </div></div>
-      <button className="step" onClick={() => onSet(L + 1)} disabled={L >= MAX_LENGTH} aria-label={t('One day longer')}><Icon name="plus" /></button>
-    </div>
-    <div className="pl-lenhint">{name} · {tn('{0} workout', '{0} workouts', n)} · {tn('{0} day of rest', '{0} days of rest', L - n)}</div>
-  </>
-}
-
 /* ---------------- the page ---------------- */
 export default function PlanDial() {
   const nav = useNavigate()
@@ -210,6 +170,14 @@ export default function PlanDial() {
   const mode = scheduleModeOf(S)
   const running = !!p && p.id === activeId && mode === 'cycle'
   const coachWeek = !!queueOf(S) && !queueOf(S).rotationId
+  // A circle saved before the week (a length of its own, a start mid-week) is written back as the
+  // week it is read as, so the server and the other devices read the same days
+  const saved = S.cycles
+  useEffect(() => {
+    if (!saved) return
+    const stale = Object.keys(saved).filter(id => { const was = saved[id]; return was && (was.length !== WEEK || JSON.stringify(was) !== JSON.stringify(cycleOf(S, id, today))) })
+    if (stale.length) update(s => { stale.forEach(id => settleCycle(s, id, today)) })
+  }, [saved])
   const routineOf = id => S.routines.find(r => r.id === id)
 
   const pickFile = ev => { const f = ev.target.files[0]; ev.target.value = ''; if (f) importPlanFile(f) }
@@ -228,7 +196,6 @@ export default function PlanDial() {
       title: p.name,
       items: [
         { icon: 'pencil', label: t('Open program'), sub: t('Name, order of days, delete'), onClick: () => nav('/plan/p/' + p.id) },
-        running && { icon: 'repeat', label: t('Start the round over today'), onClick: () => update(s => restartCycle(s, p.id, today)) },
         { icon: 'share', label: t('Export plan file'), disabled: !has, onClick: exportPlanFile },
         { icon: 'note', label: t('Print / Save as PDF'), disabled: !has, onClick: printWholePlan },
       ].filter(Boolean),
@@ -320,7 +287,7 @@ export default function PlanDial() {
         <button className="more" onClick={programMenu} aria-label={t('Program')}><Icon name="more" /></button>
       </div>
       {sessions.length > 0 ? <>
-        <Length L={c.length} n={c.days.length} onSet={k => update(s => setCycleLength(s, p.id, k, today))} />
+        <div className="pl-lenhint">{tn('{0} workout', '{0} workouts', c.days.length)} · {tn('{0} day of rest', '{0} days of rest', Math.max(0, WEEK - new Set(c.days.map(d => d.at)).size))}</div>
         <Dial key={p.id} S={S} p={p} today={today} update={update} running={running} />
         <div className="pl-tools">
           {[['even', 'target', t('Evenly')], ['row', 'list', t('In a row')], ['earlier', 'chevronLeft', t('Earlier')], ['later', 'chevronRight', t('Later')]].map(([k, icon, label]) =>

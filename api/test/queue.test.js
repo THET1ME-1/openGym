@@ -20,17 +20,25 @@ test('no queue: unchanged weekday/override behaviour', () => {
 });
 
 // Fork: a program run on its circle of dates (frontend lib/cycle-core.js), hand-copied here
-test('circle: the day of the round the date falls on, overrides first, weekday plan aside', () => {
+test('circle: the weekday of the week the date falls on, overrides first, weekday plan aside', () => {
   const S = {
     ...base, week: { 2: 'r3' }, scheduleMode: 'cycle', activeProgramId: 'p',
-    cycles: { p: { length: 10, start: '2026-09-07', days: [{ id: 'r1', at: 0 }, { id: 'r2', at: 4 }] } },
+    cycles: { p: { length: 7, start: '2024-01-01', days: [{ id: 'r1', at: 0 }, { id: 'r2', at: 4 }] } },
     dayPlan: { '2026-09-21': 'rest' },
   };
-  assert.equal(effectiveRoutineId(S, '2026-09-07'), 'r1');
-  assert.equal(effectiveRoutineId(S, '2026-09-11'), 'r2');
-  assert.equal(effectiveRoutineId(S, '2026-09-17'), 'r1'); // the next round
-  assert.equal(effectiveRoutineId(S, '2026-09-08'), null); // a Tuesday off the circle: week[2] stays aside
+  assert.equal(effectiveRoutineId(S, '2026-09-07'), 'r1'); // Monday
+  assert.equal(effectiveRoutineId(S, '2026-09-11'), 'r2'); // Friday
+  assert.equal(effectiveRoutineId(S, '2026-09-14'), 'r1'); // the next week
+  assert.equal(effectiveRoutineId(S, '2026-09-08'), null); // a Tuesday off the week: week[2] stays aside
   assert.equal(effectiveRoutineId(S, '2026-09-21'), null); // rest override
+});
+
+test('circle: a week started mid-week is read on its weekdays, as in the app', () => {
+  const S = { ...base, scheduleMode: 'cycle', activeProgramId: 'p',
+    cycles: { p: { length: 7, start: '2026-09-09', days: [{ id: 'r1', at: 0 }, { id: 'r2', at: 2 }] } } };
+  assert.equal(effectiveRoutineId(S, '2026-09-09'), 'r1'); // Wednesday
+  assert.equal(effectiveRoutineId(S, '2026-09-11'), 'r2'); // Friday
+  assert.equal(effectiveRoutineId(S, '2026-09-16'), 'r1');
 });
 
 test('circle: a day added to the program after the circle was saved takes its first free day, as in the app', () => {
