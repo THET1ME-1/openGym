@@ -4,6 +4,7 @@ import { useUI } from './store/useUI.js'
 import { EXDB, EXIDX, BODYPARTS, isCardio, isBodyweightEq, allExercises, equipmentOf, byCategory, smOf, searchExercises, similarExercises, exOr, isAssisted, betterWeight, beatsWeight, isCustomEx } from './lib/exercises.js'
 import { activeProfile, exAvailable, ALL_EQUIPMENT, newProfile, profileEquipment, ACC_V } from './lib/equipment.js'
 import { fmtDaysAgo } from './lib/format.js'
+import { openPage, PageHead } from './components/Page.jsx'
 import { yourExercises } from './lib/library-mine.js'
 // Fork: the exercise card's figures and buttons are Home's (home.css) and the Exercises tab's
 import './views/home.css'
@@ -1144,60 +1145,78 @@ function ExerciseDetail({ ex, close }) {
     update(s => { on = toggleFav(s, ex.id) })
     toast(on ? t('Added to favourites') : t('Removed from favourites'))
   }
-  return <>
-    <div className="row between" style={{ gap: 8, alignItems: 'flex-start' }}>
-      <h3 className={'exdetail-name ' + exerciseNameClass(ex)}>{exerciseNameFor(ex)}</h3>
-      <button className={'iconbtn fav-btn' + (fav ? ' on' : '')} aria-pressed={fav}
+  const progress = useMemo(() => (last ? exerciseHistory(st, ex.id) : null), [st.workouts, ex.id, !!last])
+  const equipment = modeOf({ id: ex.id }) === 'reps' || isBellEx(ex)
+  // Fork: the exercise is a screen of its own (components/Page.jsx), in the order a person in the
+  // gym needs it: how it looks, what it trains, the one action; then what you did on it, how to
+  // do it, and the settings of the bar and the machine, which are set once and rarely again.
+  return <div className="exd">
+    <PageHead as="h3" title={exerciseNameFor(ex)} titleClass={'exdetail-name ' + exerciseNameClass(ex)} close={close}>
+      <button className={'hm-rb fav-btn' + (fav ? ' on' : '')} aria-pressed={fav}
         aria-label={fav ? t('Remove from favourites') : t('Add to favourites')} onClick={flipFav}>
         <Icon name={fav ? 'starFill' : 'star'} />
       </button>
-    </div>
-    <Media ex={ex} />
-    <div className="row" style={{ gap: 6, flexWrap: 'wrap', margin: '10px 0' }}>
+    </PageHead>
+    <div className="exd-media"><Media ex={ex} /></div>
+    <div className="exd-tags">
       {detailTags(ex).map(tg => <span key={tg.key} className={'tag' + (tg.acc ? ' acc' : '')}>{tg.icon && <Icon name={tg.icon} />}{tg.label}</span>)}
     </div>
-    <ExerciseAliasesEditor key={ex.id} ex={ex} />
-    {descFor(ex) && <div className="exnote">{descFor(ex)}</div>}
-    {/* Fork: the Exercises tab's card (views/exercises.css): your best, how many workouts and
-        the last time as Home's figures, then the two buttons in Home's shapes. */}
-    {last && <div className="exd-stats">
-      {best > 0 && <div><b className="num">{fmtNum(best)} {st.unit}</b><span>{t('best')}</span></div>}
-      {done && <div><b className="num">{fmtNum(done.n)}</b><span>{tn('workout', 'workouts', done.n)}</span></div>}
-      <div><b className="num">{last.sets.slice(0, 1).map(s => setLabel(ex.id, s, last.target, speedUnitOf(st)))}</b><span>{fmtDaysAgo(last.d)}</span></div>
-    </div>}
     <div className="exd-btns">
       <button className="hm-go" onClick={() => addToRoutineSheet(ex)}><span className="pc"><Icon name="plus" /></span>{t('Add to my plan')}</button>
-      {last && <button className="hm-ghost" onClick={() => exerciseHistorySheet(ex.id)}><Icon name="history" />{t('History')}</button>}
     </div>
-    {isCustomEx(ex) && <div className="row" style={{ gap: 8, marginTop: 8 }}>
-      <Button icon="pencil" style={{ flex: 1 }} onClick={() => { close(); customExSheet(ex) }}>{t('Edit')}</Button>
-      <Button variant="danger" icon="trash" style={{ flex: 1 }} onClick={() => deleteCustomEx(ex, close)}>{t('Delete')}</Button>
+    {isCustomEx(ex) && <div className="exd-pair">
+      <button className="hm-ghost" onClick={() => { close(); customExSheet(ex) }}><Icon name="pencil" />{t('Edit')}</button>
+      <button className="hm-ghost exd-danger" onClick={() => deleteCustomEx(ex, close)}><Icon name="trash" />{t('Delete')}</button>
     </div>}
-    {modeOf({ id: ex.id }) === 'reps' && <>
-      <h4 className="sec">{t('Plate loading')}</h4>
-      <BarWeightEditor ex={ex} extra={t('You still log the total weight. This only feeds the plate line under each set.')} />
-      {canHaveStack(ex) && <><h4 className="sec">{t('Weight stack')}</h4><StackEditor ex={ex} /></>}
-    </>}
-    {/* The exercise's own default meaning of its weight (S.dbLoad), stamped like the loading
-        above. A routine can still pick its own on the exercise's settings. */}
-    {isBellEx(ex) && <>
-      <h4 className="sec">{t('Weight means')}</h4>
-      <DbLoadPicker ex={ex} value={dbLoadFor(st, ex.id)}
-        onChange={v => update(s => { s.dbLoad = withDbLoad(s.dbLoad, ex.id, v) })} />
-    </>}
+
+    {/* what you did on it: the figures, the curve, and the sessions one tap away */}
+    {last && <section className="exd-blk">
+      <div className="exd-rh"><span>{t('Exercise history')}</span>
+        <button onClick={() => exerciseHistorySheet(ex.id)}>{t('History')}<Icon name="chevronRight" /></button></div>
+      <div className="exd-stats">
+        {best > 0 && <div><b className="num">{fmtNum(best)} {st.unit}</b><span>{t('best')}</span></div>}
+        {done && <div><b className="num">{fmtNum(done.n)}</b><span>{tn('workout', 'workouts', done.n)}</span></div>}
+        <div><b className="num">{last.sets.slice(0, 1).map(s => setLabel(ex.id, s, last.target, speedUnitOf(st)))}</b><span>{fmtDaysAgo(last.d)}</span></div>
+      </div>
+      {progress?.points?.length > 1 && <div className="exd-chart"><LineChart points={progress.points} h={110} unit={st.unit} color="var(--acc)" /></div>}
+    </section>}
+
+    {(descFor(ex) || instrFor(ex).length > 0) && <section className="exd-blk">
+      <div className="exd-rh"><span>{t('How to')}</span>
+        {instrFor(ex).length > 0 && getLang() !== 'en' && !instrTranslated(ex) && <small>{t('instructions in English')}</small>}</div>
+      {descFor(ex) && <p className="exd-desc">{descFor(ex)}</p>}
+      {instrFor(ex).length > 0 && <ol className="steps-list">{instrFor(ex).map((s, i) => <li key={i}>{s}</li>)}</ol>}
+    </section>}
+
+    <div className="exd-names"><ExerciseAliasesEditor key={ex.id} ex={ex} /></div>
+
+    {equipment && <section className="exd-blk">
+      <div className="exd-rh"><span>{t('Equipment')}</span></div>
+      {modeOf({ id: ex.id }) === 'reps' && <>
+        <h4 className="sec">{t('Plate loading')}</h4>
+        <BarWeightEditor ex={ex} extra={t('You still log the total weight. This only feeds the plate line under each set.')} />
+        {canHaveStack(ex) && <><h4 className="sec">{t('Weight stack')}</h4><StackEditor ex={ex} /></>}
+      </>}
+      {/* The exercise's own default meaning of its weight (S.dbLoad), stamped like the loading
+          above. A routine can still pick its own on the exercise's settings. */}
+      {isBellEx(ex) && <>
+        <h4 className="sec">{t('Weight means')}</h4>
+        <DbLoadPicker ex={ex} value={dbLoadFor(st, ex.id)}
+          onChange={v => update(s => { s.dbLoad = withDbLoad(s.dbLoad, ex.id, v) })} />
+      </>}
+    </section>}
     {/* No one-rep max on an assistance machine: the load is the help you were given, so the
         calculator would answer "your 1RM is 23 kg" about a number that gets smaller as you get
         stronger (issue #232). Cardio has none for the same kind of reason. */}
-    {!isCardio(ex) && !isAssisted(ex) && <OneRM ex={ex} />}
-    {instrFor(ex).length > 0 &&<><h4 className="sec">{t('How to')}{getLang() !== 'en' && !instrTranslated(ex) && <span className="dim" style={{ textTransform: 'none', letterSpacing: 0 }}> · {t('instructions in English')}</span>}</h4><ol className="steps-list">{instrFor(ex).map((s, i) => <li key={i}>{s}</li>)}</ol></>}
+    {!isCardio(ex) && !isAssisted(ex) && <section className="exd-blk"><OneRM ex={ex} /></section>}
     {/* The catalogue is community-edited (catalogue/README.md): a wrong muscle, a clumsy step or a
         missing translation is one tap from an issue that already names the exercise. */}
     {!isCustomEx(ex) && !ex.missing && <a className="small dim exfix-link" target="_blank" rel="noopener"
       href={'https://github.com/DuarteSantos8/openGym/issues/new?template=exercise.yml&exercise=' + encodeURIComponent(ex.id + ', ' + ex.n)}>
       <Icon name="pencil" /> {t('Suggest a fix for this exercise')}</a>}
-  </>
+  </div>
 }
-export const exerciseDetailSheet = ex => ui().openSheet(close => <ExerciseDetail ex={ex} close={close} />)
+export const exerciseDetailSheet = ex => openPage(close => <ExerciseDetail ex={ex} close={close} />)
 
 /* ============================ exercise history ============================ */
 // What you did on this exercise before, reachable mid-workout (issue #43): the curve first,
@@ -1205,7 +1224,7 @@ export const exerciseDetailSheet = ex => ui().openSheet(close => <ExerciseDetail
 // without leaving the workout for Stats. Derived once per log change — the sheet re-renders on
 // every store tick while a session runs, and LineChart drops its hover whenever `points`
 // changes identity, so a series rebuilt per render would lose the tooltip under your finger.
-function ExerciseHistory({ exId }) {
+function ExerciseHistory({ exId, close }) {
   const st = useStore(s => s.S)
   const ex = exOr(exId)
   const h = useMemo(() => exerciseHistory(st, exId), [st.workouts, exId, st.volumeWarmups])
@@ -1238,27 +1257,27 @@ function ExerciseHistory({ exId }) {
     if (!curveOpts.length) curveOpts.push({ value: 'top', label: h.metric === 'reps' ? t('Max reps') : t('Top set') })
     curveOpts.push({ value: 'bodyweight', label: t('Bodyweight') })
   }
-  if (!h.total) return <>
-    <h3 className={exerciseNameClass(ex)}>{exerciseNameFor(ex)}</h3>
+  if (!h.total) return <div className="exd">
+    <PageHead as="h3" title={exerciseNameFor(ex)} titleClass={exerciseNameClass(ex)} close={close} />
     <div className="empty"><div className="ico"><Icon name="history" /></div>{t('No sessions logged yet')}</div>
-  </>
+  </div>
   const tail = s => [
     s.volume > 0 && t('Volume') + ' ' + fmtVol(s.volume, st.unit),
     s.e1rm != null && t('Est. 1RM') + ' ' + fmtNum(s.e1rm) + ' ' + st.unit,
   ].filter(Boolean).join(' · ')
-  return <>
-    <h3 className={exerciseNameClass(ex)} style={{ marginBottom: 2 }}>{exerciseNameFor(ex)}</h3>
-    <div className="muted small" style={{ marginBottom: 10 }}>{t('Exercise history')} · {tn('{0} session', '{0} sessions', h.total)}</div>
-    {/* Only reps work with a load produces an estimate, so the toggle is absent for the rest. */}
-    {curveOpts.length > 1 && <Segmented className="seg-range" value={onRel ? 'bodyweight' : onE1 ? 'e1rm' : 'top'} onChange={setCurve} options={curveOpts} />}
-    <div className="chart" style={{ marginTop: 8 }}>
-      <LineChart points={onRel ? rel : onE1 ? h.e1rmPoints : h.points} h={140} unit={onRel ? '% BW' : onE1 ? st.unit : unit} color="var(--blue)" />
-    </div>
-    <div className="small row" style={{ margin: '6px 0 4px', gap: 5 }}>
-      <Icon name="trophy" style={{ fontSize: 14, color: 'var(--yellow)' }} />
-      {t('Best:')} <b className="accent">{onRel ? fmtNum(relBest) + ' % BW' : fmtNum(onE1 ? e1Best : h.best) + ' ' + (onE1 ? st.unit : unit)}</b>
-    </div>
-    {onRel && <div className="small dim">{relTop ? t('Heaviest set as a share of body weight, per workout') : t('Estimated 1RM as a share of body weight, per workout')}</div>}
+  // Fork: a screen of its own (components/Page.jsx), the curve in a block like Home's weight card
+  return <div className="exd exh">
+    <PageHead as="h3" title={exerciseNameFor(ex)} titleClass={exerciseNameClass(ex)} close={close}
+      sub={t('Exercise history') + ' · ' + tn('{0} session', '{0} sessions', h.total)} />
+    <section className="exd-blk">
+      {/* Only reps work with a load produces an estimate, so the toggle is absent for the rest. */}
+      {curveOpts.length > 1 && <Segmented className="seg-range" value={onRel ? 'bodyweight' : onE1 ? 'e1rm' : 'top'} onChange={setCurve} options={curveOpts} />}
+      <div className="exd-best"><span>{t('Best:')}</span> <b className="num">{onRel ? fmtNum(relBest) + ' % BW' : fmtNum(onE1 ? e1Best : h.best) + ' ' + (onE1 ? st.unit : unit)}</b></div>
+      <div className="chart">
+        <LineChart points={onRel ? rel : onE1 ? h.e1rmPoints : h.points} h={150} unit={onRel ? '% BW' : onE1 ? st.unit : unit} color="var(--acc)" />
+      </div>
+      {onRel && <div className="small dim">{relTop ? t('Heaviest set as a share of body weight, per workout') : t('Estimated 1RM as a share of body weight, per workout')}</div>}
+    </section>
     <h4 className="sec">{h.sessions.length < h.total ? t('Last {0} sessions', h.sessions.length) : t('Sessions')}</h4>
     <div className="list">
       {h.sessions.map(s => <div key={s.id} className="item" style={{ alignItems: 'flex-start' }}>
@@ -1270,9 +1289,9 @@ function ExerciseHistory({ exId }) {
         {s.value != null && s.value > 0 && <b className="accent nocap" style={{ whiteSpace: 'nowrap' }}>{fmtNum(s.value)} {unit}</b>}
       </div>)}
     </div>
-  </>
+  </div>
 }
-export const exerciseHistorySheet = exId => ui().openSheet(close => <ExerciseHistory exId={exId} close={close} />)
+export const exerciseHistorySheet = exId => openPage(close => <ExerciseHistory exId={exId} close={close} />)
 
 /* ============================ add to routine ============================ */
 function AddToRoutine({ ex, close }) {

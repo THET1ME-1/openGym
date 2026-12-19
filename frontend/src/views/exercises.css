@@ -52,11 +52,34 @@
 .ex-sim{margin:14px 0 4px;font-size:14px;color:var(--label-2)}
 .ex-more{margin:6px 0 8px}
 
-/* the exercise card (sheets.jsx ExerciseDetail): Home's figures and buttons */
-.exd-stats{display:flex;flex-wrap:wrap;gap:6px 22px;margin:14px 0 4px;font-family:Jost,system-ui,sans-serif}
+/* the exercise screen (sheets.jsx ExerciseDetail, a page): the picture, its muscles, the one
+   action, then blocks like Home's for your history, how to do it, other names and the bar */
+.exd .exd-media{margin:0 0 10px}
+.exd .exd-media .exmedia,.exd .exd-media .exmedia img,.exd .exd-media .exmedia video{border-radius:28px}
+.exd-tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 2px 4px}
+.exd-pair{display:flex;gap:8px;margin:0 0 8px}
+.exd-pair .hm-ghost{flex:1 1 0;justify-content:center;min-height:52px;border-radius:26px}
+.exd-pair .exd-danger{color:var(--red)}
+.exd-blk{margin-top:8px;background:var(--surface);border-radius:28px;padding:8px 16px 14px}
+.exd-rh{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;font-size:17px;font-weight:500}
+.exd-rh button{display:inline-flex;align-items:center;gap:4px;min-height:44px;font-size:14px;font-weight:400;color:var(--label-2)}
+.exd-rh small{font-size:12.5px;font-weight:400;color:var(--label-2)}
+.exd-desc{margin:2px 0 10px;font-size:15px;line-height:1.45;color:var(--label-2);white-space:pre-wrap}
+.exd .steps-list{margin:0;padding-inline-start:20px;font-size:15px;line-height:1.45}
+.exd .steps-list li{margin:0 0 8px}
+.exd-chart{margin-top:10px}
+.exd-blk h4.sec{margin:12px 0 8px;padding:0}
+.exd-blk h4.sec:first-of-type{margin-top:4px}
+.exd-names{padding:4px 8px}
+.exd-best{display:flex;align-items:baseline;gap:8px;margin:10px 0 6px}
+.exd-best b{font-size:28px;font-weight:500;letter-spacing:-.01em}
+.exd-best span{font-size:13px;color:var(--label-2)}
+.exh .list{gap:8px}
+.exd .exfix-link{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:12px 4px 0}
+.exd-stats{display:flex;flex-wrap:wrap;gap:6px 22px;margin:4px 0 4px;font-family:Jost,system-ui,sans-serif}
 .exd-stats b{display:block;font-size:24px;font-weight:500;line-height:1.05;letter-spacing:-.01em;white-space:nowrap}
 .exd-stats span{font-size:12.5px;color:var(--label-2)}
-.exd-btns{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 6px;font-family:Jost,system-ui,sans-serif}
+.exd-btns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 6px;font-family:Jost,system-ui,sans-serif}
 .exd-btns .hm-go{flex:1 1 auto;justify-content:flex-start}
 .exd-btns .hm-ghost{flex:1 1 auto;justify-content:center;min-height:56px;border-radius:28px}
 

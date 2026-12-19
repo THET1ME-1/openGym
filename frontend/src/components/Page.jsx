@@ -9,10 +9,10 @@ import Icon from './Icon.jsx'
 export const openPage = render => useUI.getState().openSheet(render, { kind: 'page' })
 
 // The head of such a screen, in Home's parts: a round back button, the title, round actions.
-export function PageHead({ title, sub, close, children, titleClass = '' }) {
+export function PageHead({ title, sub, close, children, titleClass = '', as: H = 'h2' }) {
   return <div className="pg-head">
     <button className="hm-rb pg-back" aria-label={t('Back')} onClick={close}><Icon name="chevronLeft" /></button>
-    <div className="pg-title"><h2 className={titleClass}>{title}</h2>{sub && <div className="pg-sub">{sub}</div>}</div>
+    <div className="pg-title"><H className={'pg-h ' + titleClass}>{title}</H>{sub && <div className="pg-sub">{sub}</div>}</div>
     {children}
   </div>
 }
