@@ -40,6 +40,15 @@ body{letter-spacing:0}
 .hdr:has(>.iconbtn[data-back])>div{flex:1}
 .hdr:has(>.iconbtn[data-back])>.iconbtn:not([data-back]){width:52px;height:52px;font-size:20px}
 .hdr:has(>.iconbtn[data-back]) .sub{font-size:13.5px;margin-top:3px}
+/* the day's and the program's name in the head of their pages reads as the title it is, with a
+   line under it to say it can be typed into */
+.hdr:has(>.iconbtn[data-back])>div>.input{background:none;border-radius:0;padding:6px 0;font-size:21px!important;text-overflow:ellipsis;font-weight:500!important;letter-spacing:-.01em!important;box-shadow:inset 0 -1.5px 0 var(--surface-3)}
+.hdr:has(>.iconbtn[data-back])>div>.input:focus{box-shadow:inset 0 -2px 0 var(--cal)}
+/* a program's day in its own colour; routine rows with a round picture */
+.program-day .lrow-i{background:var(--dc,var(--surface-2));color:var(--on-cal)}
+.program-day.is-rest .lrow-i{background:var(--surface-2);color:var(--label-2)}
+.routine-list .thumb{border-radius:50%;object-fit:contain;padding:4px}
+.routine-list .thumb.thumb-x{padding:0}
 
 /* ---- section titles ---- */
 h4.sec,.sect-t,.card h2{font-size:15px;font-weight:500;letter-spacing:0;color:var(--label-2)}

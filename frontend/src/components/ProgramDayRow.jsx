@@ -5,6 +5,8 @@ import { exCount } from '../lib/format.js'
 import { t } from '../lib/i18n.js'
 import { tappable } from '../lib/use-sheet-keyboard.js'
 import { REST } from '../lib/rotation.js'
+import { useStore } from '../store/useStore.js'
+import { routineColor } from '../lib/day-colors.js'
 
 // Fork change: one day of a program, on Plan's program cards and on the program's own page.
 // Its place in the program (the running program marks the next day and the ones done this
@@ -14,7 +16,10 @@ export default function ProgramDayRow({ id, index, routine, body, state, onOpen,
   const rest = id === REST
   const name = rest ? t('Rest day') : routine?.name ?? ''
   const open = !editing && !rest && onOpen ? tappable(onOpen) : {}
-  return <div {...rowProps} {...open}
+  // Fork: the day's bead in its own colour, as on Home and the start screen (lib/day-colors.js)
+  const S = useStore(s => s.S)
+  const dc = !rest && routine ? { '--dc': routineColor(S, routine.id) } : undefined
+  return <div {...rowProps} {...open} style={{ ...(rowProps?.style || {}), ...(dc || {}) }}
     className={'item program-day' + (rest ? ' is-rest' : '') + (state === 'done' ? ' is-done' : '')}>
     {/* A training day is deleted (with an Undo), a rest day is only taken out of the order */}
     {editing && onRemove && <button className="plan-minus" aria-label={rest ? t('Remove {0}', name) : t('Delete {0}', name)}
