@@ -116,6 +116,22 @@ describe('Modals sheet history accounting', () => {
     expect(historyMock.go).not.toHaveBeenCalled()
   })
 
+  // Fork: a sheet with too much on it opens as a full screen (kind 'page'): no backdrop and no
+  // grab handle to pull, and back closes it like any sheet, a sheet on top of it first.
+  it('draws a page as a full screen that back closes, stacked with sheets', async () => {
+    const page = { ...sheet('page', { render: () => React.createElement('p', { className: 'inside' }, 'card') }), kind: 'page' }
+    await setSheets([page])
+    expect(container.querySelector('.pageview .inside')).not.toBeNull()
+    expect(container.querySelector('.mback')).toBeNull()
+    expect(container.querySelector('.grab')).toBeNull()
+    await setSheets([page, sheet('over')])
+    expect(container.querySelector('.sheet')).not.toBeNull()
+    await popstate()
+    expect(mocks.state.sheets.map(item => item.id)).toEqual(['page'])
+    await popstate()
+    expect(mocks.state.sheets).toEqual([])
+  })
+
   it('pushes and rewinds the exact number of entries for batched sheets', async () => {
     await setSheets([sheet('one'), sheet('two')])
     expect(historyMock.pushState).toHaveBeenCalledTimes(2)

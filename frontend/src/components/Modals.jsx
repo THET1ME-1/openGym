@@ -126,6 +126,9 @@ function Sheet({ sheet }) {
   // backdrop to tap, no drag to dismiss — the viewer has its own close button, and back closes
   // it like any sheet.
   if (sheet.kind === 'viewer') return <div>{sheet.render(close)}</div>
+  // Fork: a sheet with too much on it for a sheet is a full screen over the app (components/
+  // Page.jsx): no backdrop, nothing to pull down, back closes it the way it closes a sheet.
+  if (sheet.kind === 'page') return <div className="pageview" role="dialog" aria-modal="true">{sheet.render(close)}</div>
   if (sheet.kind === 'center') {
     return (
       <div>
