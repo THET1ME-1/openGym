@@ -81,6 +81,19 @@ describe('Plan — the dial', () => {
     expect(days()).toEqual(now)
   })
 
+  it('the dial shows the week as it went: a workout on a day off, and the rest in the order left', () => {
+    // Tue up, Thu lg, Sat fl; the week of today: fl done on its Monday
+    const monday = (() => { const d = new Date(todayISO() + 'T12:00:00'); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d })()
+    const iso = n => { const d = new Date(monday); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10) }
+    setS({ cycles: { p1: { length: 7, start: '2024-01-01', days: [{ id: 'up', at: 1 }, { id: 'lg', at: 3 }, { id: 'fl', at: 5 }] } },
+      workouts: [{ id: 'w1', d: iso(0), start: new Date(iso(0) + 'T18:00:00').getTime(), routineIds: ['fl'], entries: [] }] })
+    mount()
+    const beads = [...host.querySelectorAll('.pl-bead')]
+    expect(beads.filter(b => b.classList.contains('done')).map(b => +b.querySelector('small').textContent)).toEqual([+iso(0).slice(8)])
+    // what is left goes on the open days in the program's order: Tuesday up, Thursday lg, Saturday free
+    expect(beads.filter(b => !b.classList.contains('done')).map(b => b.getAttribute('aria-label').split(',')[0])).toEqual(['Upper', 'Legs'])
+  })
+
   it('a circle saved with a length of its own is written back as its week', () => {
     setS({ cycles: { p1: { length: 9, start: '2026-01-07', days: [{ id: 'up', at: 0 }, { id: 'lg', at: 2 }, { id: 'fl', at: 4 }] } } })
     mount()

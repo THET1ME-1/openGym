@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cycleOf, cycleIdsOn, slotOf, slotDate, moveCycleDay, arrangeCycle, activateCycle, settleCycle } from './cycle.js'
+import { cycleOf, cycleIdsOn, slotOf, slotDate, moveCycleDay, arrangeCycle, activateCycle, settleCycle, weekOf } from './cycle.js'
 import { effectiveRoutineIds } from './history.js'
 import { scheduleModeOf } from './rotation.js'
 import { weekTally } from './queue.js'
@@ -129,6 +129,64 @@ describe('the circle as the plan', () => {
   it('is the schedule mode, unless a coach queue arrived', () => {
     expect(scheduleModeOf(running())).toBe('cycle')
     expect(scheduleModeOf(running({ queue: { ids: ['up'], since: 0, startsOn: TODAY } }))).toBe('rotation')
+  })
+})
+
+describe('the week as it went', () => {
+  // Tue up, Thu lg, Sat fl, every week from Monday 14 December
+  const week = (workouts = []) => S({ scheduleMode: 'cycle', workouts,
+    cycles: { p: { length: 7, start: '2024-01-01', days: [{ id: 'up', at: 1 }, { id: 'lg', at: 3 }, { id: 'fl', at: 5 }] } } })
+  const did = (d, id) => ({ id: 'w' + d + id, d, start: new Date(d + 'T18:00:00').getTime(), routineIds: id ? [id] : [], entries: [] })
+  const on = (s, iso, today) => cycleIdsOn(s, iso, today)
+
+  it('a workout on a day off shows on that date, once; the week goes on as planned', () => {
+    const s = week([did('2026-12-15', 'up'), did('2026-12-17', 'lg'), did('2026-12-19', 'fl'), did('2026-12-20', 'up')])
+    const w = weekOf(s, cycleOf(s, 'p'), '2026-12-20', '2026-12-20')
+    expect(w[6].items).toEqual([{ id: 'up', entry: null, state: 'done' }])
+    expect(on(s, '2026-12-22', '2026-12-20')).toEqual(['up'])   // the next week: the plan again
+  })
+
+  it('another order once: the rest of the week takes what is left, in its order', () => {
+    // Day 3 first, on Tuesday: Thursday is day 1, Saturday day 2
+    const s = week([did('2026-12-15', 'fl')])
+    expect(on(s, '2026-12-17', '2026-12-15')).toEqual(['up'])
+    expect(on(s, '2026-12-19', '2026-12-15')).toEqual(['lg'])
+    expect(on(s, '2026-12-24', '2026-12-15')).toEqual(['lg'])   // the next Thursday: the plan again
+  })
+
+  it('a workout done early, on a day off, leaves the last day of the week free', () => {
+    const s = week([did('2026-12-14', 'up')])
+    expect(on(s, '2026-12-15', '2026-12-14')).toEqual(['lg'])
+    expect(on(s, '2026-12-17', '2026-12-14')).toEqual(['fl'])
+    expect(on(s, '2026-12-19', '2026-12-14')).toEqual([])
+  })
+
+  it('a day missed stays marked missed on its date; the rest of the week keeps its plan', () => {
+    const s = week()
+    const w = weekOf(s, cycleOf(s, 'p'), '2026-12-18', '2026-12-18')
+    expect(w[1].items).toEqual([{ id: 'up', entry: 0, state: 'missed' }])
+    expect(w[3].items).toEqual([{ id: 'lg', entry: 1, state: 'missed' }])
+    expect(w[5].items).toEqual([{ id: 'fl', entry: 2, state: 'plan' }])
+  })
+
+  it('another order and then a day missed: the missed day shows what the new order gave it', () => {
+    const s = week([did('2026-12-15', 'fl')])
+    const w = weekOf(s, cycleOf(s, 'p'), '2026-12-18', '2026-12-18')
+    expect(w[3].items).toEqual([{ id: 'up', entry: 1, state: 'missed' }])
+    expect(w[5].items).toEqual([{ id: 'lg', entry: 2, state: 'plan' }])
+  })
+
+  it('a workout without a day of the plan still fills its date', () => {
+    const s = week([did('2026-12-15', null)])
+    const w = weekOf(s, cycleOf(s, 'p'), '2026-12-15', '2026-12-15')
+    expect(w[1].items).toEqual([{ id: null, entry: null, state: 'done' }])
+    expect(on(s, '2026-12-17', '2026-12-15')).toEqual(['up'])
+  })
+
+  it('a week not run (a program shown, not started) is the plan as it stands', () => {
+    const s = week([did('2026-12-15', 'fl')])
+    const w = weekOf(s, cycleOf(s, 'p'), '2026-12-15', '2026-12-15', false)
+    expect(w[1].items).toEqual([{ id: 'up', entry: 0, state: 'plan' }])
   })
 })
 

@@ -503,7 +503,7 @@ export function effectiveRoutineIds(S, iso, today = todayISO()) {
   if (!pin && ov && S.routines.some(r => r.id === ov)) return [ov]
   // Fork: a program run on its circle (lib/cycle-core.js) puts its days on dates; the weekday
   // plan stays aside while it runs. A coach queue arriving takes over (scheduleModeOf).
-  const circle = !S.queue && cycleIdsOn(S, iso)
+  const circle = !S.queue && cycleIdsOn(S, iso, today)
   if (circle) return circle
   const wd = new Date(iso + 'T12:00:00').getDay()
   const weekday = [].concat(S.week[wd] || []).filter(id => S.routines.some(r => r.id === id))

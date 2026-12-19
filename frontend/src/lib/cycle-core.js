@@ -132,10 +132,47 @@ export function runningCycle(S) {
   return circleOf(S, S.activeProgramId)
 }
 
-/** The days the running circle puts on `iso`, or null when no circle runs. */
-export function cycleIdsOn(S, iso) {
+const dayOfWorkout = w => (typeof w?.d === 'string' && ISO.test(w.d) ? w.d : Number.isFinite(w?.start) ? isoOf(new Date(w.start)) : null)
+const routinesOfWorkout = w => (Array.isArray(w?.routineIds) && w.routineIds.length ? w.routineIds : w?.routineId ? [w.routineId] : [])
+
+/**
+ * The week holding `iso` as it went (owner, 19.12.2026): the week of the program is the plan,
+ * what was trained is the fact. A date with a workout logged shows that workout, on a day off too
+ * (state 'done'; `entry` null). The days of the plan still open take the program's workouts not
+ * done yet this week, in the program's order, so a workout done out of order once moves the rest
+ * along this week only: day 3 first, then day 1, then day 2. An open day already past is 'missed'
+ * and keeps what it was given; the days after it keep their own. `entry` is the index of the plan's
+ * day the item sits on. Without `log` (a program shown, not running) the week is the plan as it stands.
+ */
+export function weekOf(S, c, iso, today = isoOf(new Date()), log = true) {
+  const start = addDays(iso, -slotOf(c, iso))
+  const week = Array.from({ length: WEEK }, (_, at) => ({ at, iso: addDays(start, at), items: [] }))
+  const entries = c.days.map((d, index) => ({ ...d, index })).sort((a, b) => a.at - b.at || a.index - b.index)
+  const done = []
+  if (log) {
+    for (const w of Array.isArray(S?.workouts) ? S.workouts : []) {
+      const d = dayOfWorkout(w)
+      const at = d ? daysBetween(start, d) : -1
+      if (at < 0 || at >= WEEK) continue
+      const ids = routinesOfWorkout(w)
+      if (!ids.length) week[at].items.push({ id: null, entry: null, state: 'done' })
+      ids.forEach(id => { week[at].items.push({ id, entry: null, state: 'done' }); done.push(id) })
+    }
+  }
+  const left = entries.map(e => e.id)
+  done.forEach(id => { const i = left.indexOf(id); if (i >= 0) left.splice(i, 1) })
+  let k = 0
+  for (const e of entries) {
+    const day = week[e.at]
+    if (day.items.some(x => x.state === 'done') || k >= left.length) continue
+    day.items.push({ id: left[k++], entry: e.index, state: day.iso < today ? 'missed' : 'plan' })
+  }
+  return week
+}
+
+/** The days the running week puts on `iso` (lib/cycle-core.js weekOf), or null when none runs. */
+export function cycleIdsOn(S, iso, today) {
   const c = runningCycle(S)
   if (!c) return null
-  const at = slotOf(c, iso)
-  return c.days.filter(d => d.at === at).map(d => d.id)
+  return weekOf(S, c, iso, today)[slotOf(c, iso)].items.map(x => x.id).filter(Boolean)
 }

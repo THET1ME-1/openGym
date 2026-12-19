@@ -33,6 +33,17 @@ test('circle: the weekday of the week the date falls on, overrides first, weekda
   assert.equal(effectiveRoutineId(S, '2026-09-21'), null); // rest override
 });
 
+test('circle: the week as it went, as in the app: another order once moves the rest along, a day off holds its workout', () => {
+  // Mon r1, Wed r2, Fri r3; r3 done on Monday the 7th
+  const S = { ...base, scheduleMode: 'cycle', activeProgramId: 'p', programs: [{ id: 'p', days: ['r1', 'r2', 'r3'] }],
+    cycles: { p: { length: 7, start: '2024-01-01', days: [{ id: 'r1', at: 0 }, { id: 'r2', at: 2 }, { id: 'r3', at: 4 }] } },
+    workouts: [{ id: 'w', d: '2026-09-07', routineIds: ['r3'] }, { id: 'x', d: '2026-09-12', routineIds: ['r2'] }] };
+  assert.equal(effectiveRoutineId(S, '2026-09-07'), 'r3');
+  assert.equal(effectiveRoutineId(S, '2026-09-09'), 'r1');
+  assert.equal(effectiveRoutineId(S, '2026-09-12'), 'r2'); // Saturday, a day off: what was done there
+  assert.equal(effectiveRoutineId(S, '2026-09-14'), 'r1'); // the next week: the plan again
+});
+
 test('circle: a week started mid-week is read on its weekdays, as in the app', () => {
   const S = { ...base, scheduleMode: 'cycle', activeProgramId: 'p',
     cycles: { p: { length: 7, start: '2026-09-09', days: [{ id: 'r1', at: 0 }, { id: 'r2', at: 2 }] } } };

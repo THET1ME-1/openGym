@@ -140,15 +140,36 @@ export function effectiveRoutineId(S, iso) {
   return list.find(id => known.has(id) && !(live && queued.has(id))) || null;
 }
 
-// The circle's day on `iso` (first routine on it, or null for a day off the circle); undefined
-// when no circle runs, so the weekday plan answers instead. A running program with nothing saved
-// gets the same default circle as the app (frontend lib/cycle-core.js defaultCycle).
+// The program's day on `iso` (its first routine, or null for a day off); undefined when no week
+// of dates runs, so the weekday plan answers instead. The week as it went (frontend lib/cycle-core.js weekOf, the same rules): a date with a workout
+// logged is that workout; the open days of the plan take the program's workouts not done yet this
+// week, in the program's order. Asked for the day the reminder is about, so today is `iso`.
 function cycleIdOn(S, iso) {
   const c = runningCycle(S);
   if (!c) return undefined;
-  const days = Math.round((new Date(iso + 'T12:00:00') - new Date(c.start + 'T12:00:00')) / 864e5);
-  const at = ((days % c.length) + c.length) % c.length;
-  return c.days.find(d => d.at === at)?.id || null;
+  const at = ((between(c.start, iso) % c.length) + c.length) % c.length;
+  const start = noonOf(iso); start.setDate(start.getDate() - at);
+  const startIso = isoOf(start);
+  const logged = {}, done = [];
+  for (const w of Array.isArray(S.workouts) ? S.workouts : []) {
+    const d = typeof w?.d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(w.d) ? w.d : Number.isFinite(w?.start) ? isoOf(new Date(w.start)) : null;
+    const k = d ? between(startIso, d) : -1;
+    if (k < 0 || k >= WEEK) continue;
+    const ids = Array.isArray(w.routineIds) && w.routineIds.length ? w.routineIds : w.routineId ? [w.routineId] : [];
+    (logged[k] ||= []).push(...ids);
+    done.push(...ids);
+  }
+  if (logged[at]) return logged[at][0] || null;
+  const entries = c.days.map((d, index) => ({ ...d, index })).sort((a, b) => a.at - b.at || a.index - b.index);
+  const left = entries.map(e => e.id);
+  done.forEach(id => { const i = left.indexOf(id); if (i >= 0) left.splice(i, 1); });
+  let k = 0;
+  for (const e of entries) {
+    if (logged[e.at] || k >= left.length) continue;
+    const id = left[k++];
+    if (e.at === at) return id;
+  }
+  return null;
 }
 
 /**
@@ -166,7 +187,7 @@ export function runningCycle(S) {
   const usable = saved && Number.isInteger(length) && length >= 3 && length <= 28 && /^\d{4}-\d{2}-\d{2}$/.test(saved.start || '') && Array.isArray(saved.days);
   if (!usable) return defaultCycle(S, order);
   const days = saved.days.filter(d => d && typeof d.id === 'string' && Number.isInteger(d.at) && d.at >= 0 && d.at < length && known.has(d.id));
-  const week = asWeek(S, { length, start: saved.start, days }, iso(new Date()));
+  const week = asWeek(S, { length, start: saved.start, days }, isoOf(new Date()));
   // A program this copy holds no days for at all (gone, or not synced yet): the week as saved
   return Array.isArray(raw) ? followProgram(week, order) : week;
 }
@@ -174,7 +195,7 @@ export function runningCycle(S) {
 // The circle is always a week since 19.12.2026, from a fixed first day of a week (frontend
 // lib/cycle-core.js, the same rules): Monday 1 January 2024, or Sunday 31 December 2023.
 const WEEK = 7;
-const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const isoOf = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const noonOf = s => new Date(s + 'T12:00:00');
 const epochOf = S => (S.weekStart === 0 ? '2023-12-31' : '2024-01-01');
 const between = (a, b) => Math.round((noonOf(b) - noonOf(a)) / 864e5);

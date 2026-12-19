@@ -60,6 +60,12 @@
 .pl-bead.done .icn{color:var(--dc)}
 .pl-bead.next{background:var(--dc);box-shadow:0 0 0 3px var(--cal),0 0 0 5px var(--on-cal)}
 .pl-bead.later{background:var(--cal-hi);box-shadow:inset 0 0 0 1.6px rgba(var(--on-cal-rgb),.45)}
+/* a day of the plan gone by untrained: its workout faded, a dashed rim */
+.pl-bead.missed{background:var(--cal);box-shadow:none}
+.pl-bead.missed>*{opacity:.5}
+.pl-bead.missed::after{content:"";position:absolute;inset:1px;border-radius:50%;border:1.6px dashed rgba(var(--on-cal-rgb),.5);pointer-events:none}
+/* a second workout on one date, inside the first */
+.pl-bead.inner{width:46px;height:46px;margin:-23px 0 0 -23px;font-size:18px}
 .pl-bead .halo .h{--icon-stroke:4.8;color:var(--on-cal)}
 .pl-bead .halo .f{color:var(--dc)}
 .pl-bead.sel:not(.next){box-shadow:0 0 0 3px var(--cal),0 0 0 5px var(--on-cal)}

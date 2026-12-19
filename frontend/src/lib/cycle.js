@@ -2,11 +2,11 @@
 // default a program gets before it has one, and every change Plan's dial makes. Changes take the
 // draft `s` of an update(); they always write the whole week of that program, normalised first.
 
-import { WEEK, addDays, circleOf, slotOf, slotDate, cycleIdsOn, daysBetween } from './cycle-core.js'
+import { WEEK, addDays, circleOf, slotOf, slotDate, cycleIdsOn, daysBetween, weekOf } from './cycle-core.js'
 import { programsOf } from './programs.js'
 import { stopPass } from './rotation.js'
 
-export { WEEK, addDays, slotOf, slotDate, cycleIdsOn, daysBetween }
+export { WEEK, addDays, slotOf, slotDate, cycleIdsOn, daysBetween, weekOf }
 
 /**
  * The week of program `id`, the same one Home, the reminders and the server read

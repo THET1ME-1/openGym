@@ -12,7 +12,7 @@ import { programsOf, looseDays, addProgram, addDayToProgram, moveDayToProgram, s
 import { REST, scheduleModeOf } from '../lib/rotation.js'
 import { queueOf } from '../lib/queue.js'
 import { effectiveRoutineIds, workoutDay } from '../lib/history.js'
-import { cycleOf, slotOf, slotDate, moveCycleDay, arrangeCycle, activateCycle, settleCycle, daysBetween, WEEK } from '../lib/cycle.js'
+import { cycleOf, slotOf, slotDate, moveCycleDay, arrangeCycle, activateCycle, settleCycle, daysBetween, weekOf, WEEK } from '../lib/cycle.js'
 import { addDays } from '../lib/cycle-core.js'
 import { DAY_PALETTE, routineColor, setRoutineColor } from '../lib/day-colors.js'
 import { exerciseSummary } from '../lib/home-calendar.js'
@@ -61,15 +61,18 @@ function Dial({ S, p, today, update, running }) {
   const R = D / 2 - 32
   const at = (i, n = L) => { const a = (-90 + i * 360 / n) * Math.PI / 180; return [D / 2 + R * Math.cos(a), D / 2 + R * Math.sin(a)] }
   const tdx = shift === 0 ? slotOf(c, today) : -1
-  const loggedOn = iso => S.workouts.some(w => workoutDay(w) === iso)
-  const order = c.days.map((d, index) => ({ ...d, index })).sort((a, b) => a.at - b.at)
-  // A day's date: in this round while it is still ahead or was trained, else in the next round
-  const doneNow = d => { const iso = slotDate(c, d.at, today); return iso <= today && loggedOn(iso) }
-  const ahead = d => { const iso = slotDate(c, d.at, today); return doneNow(d) || iso < today ? addDays(iso, L) : iso }
-  const next = running && shift === 0 ? [...order].sort((a, b) => ahead(a).localeCompare(ahead(b)))[0] : null
+  // The week as it went (lib/cycle-core.js weekOf): what was trained on its date, on a day off
+  // too; the days still open take the workouts not done yet, in the program's order; a day past
+  // and open is missed. A program shown and not running is its plan as it stands.
+  const beadsOf = w => w.flatMap(day => day.items.map((it, j) => ({ ...it, at: day.at, iso: day.iso, j, key: it.entry != null ? 'e' + it.entry : 'd' + day.at + '-' + j })))
+  const beads = beadsOf(weekOf(S, c, ref, today, running))
   const first = slotDate(c, 0, ref), last = slotDate(c, L - 1, ref)
-  const pick = drag ? drag.index : sel != null && c.days[sel] ? sel : (next || order[0])?.index
-  const shown = order.find(d => d.index === pick)
+  // The next workout: the first still to do this week, else the first of the next one
+  const next = running && shift >= 0
+    ? beads.find(b => b.state === 'plan' && b.iso >= today) || (shift === 0 ? beadsOf(weekOf(S, c, addDays(ref, L), today, running)).find(b => b.state === 'plan') : null)
+    : null
+  const pickKey = drag ? 'e' + drag.index : sel && beads.some(b => b.key === sel) ? sel : null
+  const shown = pickKey ? beads.find(b => b.key === pickKey) : next || beads.find(b => b.state === 'plan') || beads[0]
 
   // Finger on a day: it follows the angle, the nearest day of the round lights, release drops it there
   const angleOf = e => {
@@ -77,10 +80,11 @@ function Dial({ S, p, today, update, running }) {
     const deg = (Math.atan2(e.clientY - r.top - D / 2, e.clientX - r.left - D / 2) * 180 / Math.PI + 90 + 360) % 360
     return { deg, slot: Math.round(deg / (360 / L)) % L }
   }
-  const down = (e, index) => { start.current = { x: e.clientX, y: e.clientY, index, moved: false }; e.currentTarget.setPointerCapture?.(e.pointerId) }
+  // A planned or a missed day moves (its day of the program's week); a workout done is a fact and only picks
+  const down = (e, b) => { start.current = { x: e.clientX, y: e.clientY, index: b.entry, key: b.key, moved: false }; e.currentTarget.setPointerCapture?.(e.pointerId) }
   const move = e => {
     const s = start.current
-    if (!s) return
+    if (!s || s.index == null) return
     if (!s.moved && Math.hypot(e.clientX - s.x, e.clientY - s.y) < 6) return
     s.moved = true
     const a = angleOf(e)
@@ -91,23 +95,22 @@ function Dial({ S, p, today, update, running }) {
     start.current = null
     if (!s) return
     if (s.moved && drag) update(st => moveCycleDay(st, p.id, s.index, drag.slot, ref))
-    else setSel(s.index)
+    else setSel(s.key)
     setDrag(null)
   }
 
-  // Days of rest between neighbours, written inside the ring between them
-  const gaps = order.map((d, j) => {
-    const nx = order[(j + 1) % order.length]
-    const g = ((nx.at - d.at + L) % L || L) - 1
-    if (g <= 0 || order.length < 2) return null
-    const a = (-90 + (d.at + (g + 1) / 2) * 360 / L) * Math.PI / 180, r = R - 46
+  // Days of rest between the days with something on them, written inside the ring between them
+  const days = [...new Set(beads.map(b => b.at))].sort((a, b) => a - b)
+  const gaps = days.map((d, j) => {
+    const nx = days[(j + 1) % days.length]
+    const g = ((nx - d + L) % L || L) - 1
+    if (g <= 0 || days.length < 2) return null
+    const a = (-90 + (d + (g + 1) / 2) * 360 / L) * Math.PI / 180, r = R - 46
     return <text key={j} className="pl-gap" x={D / 2 + r * Math.cos(a)} y={D / 2 + r * Math.sin(a)}>{t('{0} off', g)}</text>
   })
-  // Dragging: the date under the finger in this round; otherwise the day's coming date
-  // (a day picked by hand that was trained in this round shows that date, marked done)
-  const shownDate = !shown ? null : drag ? slotDate(c, drag.slot, ref) : shift !== 0 ? slotDate(c, shown.at, ref)
-    : running && sel === shown.index && doneNow(shown) ? slotDate(c, shown.at, today) : ahead(shown)
-  const shownRoutine = shown && S.routines.find(r => r.id === shown.id)
+  // Dragging: the date under the finger; otherwise the date of the bead picked
+  const shownDate = !shown ? null : drag ? slotDate(c, drag.slot, ref) : shown.iso
+  const shownRoutine = shown && (S.routines.find(r => r.id === shown.id) || (shown.state === 'done' ? { name: t('Workout') } : null))
   const roundName = shift === 0 ? t('This week') : shift === 1 ? t('Next week') : shift === -1 ? t('Previous week') : null
 
   const rounds = <div className="pl-rounds">
@@ -128,26 +131,30 @@ function Dial({ S, p, today, update, running }) {
       </div>
     })}
     {tdx >= 0 && <div className="pl-hand" style={{ '--hr': (R - 50) + 'px', transform: `rotate(${tdx * 360 / L}deg)` }} />}
-    {c.days.map((d, index) => {
-      const r = S.routines.find(x => x.id === d.id)
-      if (!r) return null
-      const iso = slotDate(c, d.at, ref)
-      const done = running && iso <= today && loggedOn(iso)
-      const isNext = running && next && next.index === index
-      const dragging = drag?.index === index
+    {beads.map(b => {
+      const r = S.routines.find(x => x.id === b.id)
+      if (!r && b.state !== 'done') return null
+      const dragging = b.entry != null && drag?.index === b.entry
+      // a second workout on one date sits inside the first
+      const rr = R - b.j * 40
       let x, y
-      if (dragging) { const a = (drag.deg - 90) * Math.PI / 180; x = D / 2 + R * Math.cos(a); y = D / 2 + R * Math.sin(a) } else [x, y] = at(d.at)
-      const cls = 'pl-bead ' + (done ? 'done' : isNext ? 'next' : 'later') + (shown?.index === index && !drag ? ' sel' : '') + (dragging ? ' drag' : '')
-      return <button key={'b' + index} className={cls} style={{ '--dc': routineColor(S, d.id), transform: `translate(${x}px,${y}px)${dragging ? ' scale(1.08)' : ''}` }}
-        onPointerDown={e => down(e, index)} aria-label={r.name + ', ' + fmtDate(iso, true) + '. ' + t('Drag it to another day')}
-        onKeyDown={e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); update(st => moveCycleDay(st, p.id, index, d.at + (e.key === 'ArrowRight' ? 1 : -1), ref)) } }}>
-        {done || isNext ? <Icon name={glyphOf(r.emoji)} /> : <Halo name={glyphOf(r.emoji)} />}
-        <small>{+iso.slice(8)}</small>
+      if (dragging) { const a = (drag.deg - 90) * Math.PI / 180; x = D / 2 + R * Math.cos(a); y = D / 2 + R * Math.sin(a) }
+      else { const a = (-90 + b.at * 360 / L) * Math.PI / 180; x = D / 2 + rr * Math.cos(a); y = D / 2 + rr * Math.sin(a) }
+      const isNext = next && next.key === b.key && next.iso === b.iso
+      const cls = 'pl-bead ' + (b.state === 'done' ? 'done' : b.state === 'missed' ? 'missed' : isNext ? 'next' : 'later') + (b.j ? ' inner' : '')
+        + (shown?.key === b.key && !drag ? ' sel' : '') + (dragging ? ' drag' : '')
+      const glyph = r ? glyphOf(r.emoji) : 'dumbbell'
+      return <button key={b.key} className={cls} style={{ '--dc': r ? routineColor(S, r.id) : 'var(--surface-3)', transform: `translate(${x}px,${y}px)${dragging ? ' scale(1.08)' : ''}` }}
+        onPointerDown={e => down(e, b)}
+        aria-label={[r ? r.name : t('Workout'), fmtDate(b.iso, true), b.state === 'done' ? t('Done') : b.state === 'missed' ? t('Missed') : t('Drag it to another day')].join(', ')}
+        onKeyDown={e => { if (b.entry != null && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); update(st => moveCycleDay(st, p.id, b.entry, b.at + (e.key === 'ArrowRight' ? 1 : -1), ref)) } }}>
+        {b.state === 'done' || isNext ? <Icon name={glyph} /> : <Halo name={glyph} />}
+        <small>{+b.iso.slice(8)}</small>
       </button>
     })}
     <div className="pl-center" style={{ width: D - 170, height: D - 170 }}>
-      {shownRoutine && <div key={(drag ? 'd' : 's') + shown.id + shownDate}>
-        <div className="k">{drag ? t('Move') : running && shownDate <= today && loggedOn(shownDate) ? t('Done') : relDay(shownDate, today)}</div>
+      {shownRoutine && <div key={(drag ? 'd' : 's') + shown.key + shownDate}>
+        <div className="k">{drag ? t('Move') : shown.state === 'done' ? t('Done') : shown.state === 'missed' ? t('Missed') : relDay(shownDate, today)}</div>
         <div className="tt">{shownRoutine.name}</div>
         <div className={'s' + (drag ? ' to' : '')}>{drag ? t('to {0}', fmtDate(shownDate, true)) : fmtDate(shownDate, true)}</div>
       </div>}
@@ -269,7 +276,8 @@ export default function PlanDial() {
     const ids = running ? effectiveRoutineIds(S, iso, today) : c.days.filter(d => d.at === slotOf(c, iso)).map(d => d.id)
     return { iso, id: ids.find(x => routineOf(x)) || null }
   })
-  const done = running ? c.days.filter(d => { const iso = slotDate(c, d.at, today); return iso <= today && S.workouts.some(w => workoutDay(w) === iso) }).length : 0
+  // the program's workouts trained this week, whichever days they fell on
+  const done = running ? Math.min(c.days.length, weekOf(S, c, today, today).flatMap(d => d.items).filter(x => x.state === 'done' && c.days.some(e => e.id === x.id)).length) : 0
 
   return <div className="home narrow pl">
     <input ref={fileRef} type="file" accept=".json,application/json" hidden onChange={pickFile} />
@@ -296,11 +304,11 @@ export default function PlanDial() {
       </> : <div className="pl-none">{t('No days yet. Add the first one and give it its exercises.')}</div>}
       <div className="pl-foot">
         {running
-          ? <><span className="note">{done ? t('{0} of {1} done this round.', done, c.days.length) : t('The round just started.')}</span>
+          ? <><span className="note">{done ? t('{0} of {1} done this week.', done, c.days.length) : t('Nothing done this week yet.')}</span>
               <button className="pl-btn" onClick={addMenu}><Icon name="plus" />{t('Day')}</button></>
           : p.id === activeId && mode === 'rotation'
             ? <><span className="note">{t('Days run in order now, without dates.')}</span><button className="pl-btn" onClick={start}><Icon name="calendar" />{t('Put on dates')}</button></>
-            : <><span className="note">{coachWeek ? t('A coach runs this week. Starting the program replaces it.') : t('Start it and the round runs from this week.')}</span>
+            : <><span className="note">{coachWeek ? t('A coach runs this week. Starting the program replaces it.') : t('Start it and it runs from this week.')}</span>
                 <button className="pl-btn" onClick={start} disabled={!sessions.length}><Icon name="play" />{t('Start')}</button></>}
       </div>
     </section>

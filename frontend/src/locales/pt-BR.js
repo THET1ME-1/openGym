@@ -1801,10 +1801,11 @@ export const PT_BR_OVERRIDES = {
   'Evenly': 'Distribuído',
   'In a row': 'Seguidos',
   'Earlier': 'Antes',
-  'The round just started.': 'O ciclo acabou de começar.',
+  '{0} of {1} done this week.': '{0} de {1} feitos nesta semana.',
+  'Nothing done this week yet.': 'Nada feito nesta semana ainda.',
   'Days run in order now, without dates.': 'Agora os dias seguem em ordem, sem datas.',
   'Put on dates': 'Por datas',
-  'Start it and the round runs from this week.': 'Inicie e o ciclo começa nesta semana.',
+  'Start it and it runs from this week.': 'Inicie e ele começa nesta semana.',
   'Next two weeks': 'Próximas duas semanas',
   'To a program': 'Para um programa',
   'Day {0} of {1}': 'Dia {0} de {1}',
@@ -1850,9 +1851,7 @@ export const PT_BR_OVERRIDES = {
   'Exercises, muscles, body weight': 'Exercícios, músculos, peso',
   'Your first workout lands here as a bead.': 'Seu primeiro treino aparece aqui como uma conta.',
   'Change the plan for this day': 'Mudar o plano deste dia',
-  'This round': 'Este ciclo',
-  'Next round': 'Próximo ciclo',
-  'Last round': 'Ciclo anterior',
+  'Missed': 'Perdido',
 }
 
 export default { ...pt, ...PT_BR_OVERRIDES }
