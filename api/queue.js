@@ -158,17 +158,37 @@ function cycleIdOn(S, iso) {
 export function runningCycle(S) {
   if (S?.scheduleMode !== 'cycle' || !S.activeProgramId) return null;
   const known = new Set((Array.isArray(S.routines) ? S.routines : []).map(r => r?.id));
-  const saved = S.cycles?.[S.activeProgramId];
-  const length = Number(saved?.length);
-  const usable = saved && Number.isInteger(length) && length >= 3 && length <= 28 && /^\d{4}-\d{2}-\d{2}$/.test(saved.start || '') && Array.isArray(saved.days);
-  const c = usable ? saved : defaultCycle(S, known);
-  return { length: c.length, start: c.start, days: c.days.filter(d => d && Number.isInteger(d.at) && d.at >= 0 && d.at < c.length && known.has(d.id)) };
-}
-
-function defaultCycle(S, known) {
   const p = (Array.isArray(S.programs) ? S.programs : []).find(x => x?.id === S.activeProgramId);
   const raw = Array.isArray(S.rotation?.sequence) ? S.rotation.sequence : p?.days;
   const order = (Array.isArray(raw) ? raw : []).filter(d => d === 'rest' || known.has(d));
+  const saved = S.cycles?.[S.activeProgramId];
+  const length = Number(saved?.length);
+  const usable = saved && Number.isInteger(length) && length >= 3 && length <= 28 && /^\d{4}-\d{2}-\d{2}$/.test(saved.start || '') && Array.isArray(saved.days);
+  if (!usable) return defaultCycle(S, order);
+  const days = saved.days.filter(d => d && typeof d.id === 'string' && Number.isInteger(d.at) && d.at >= 0 && d.at < length && known.has(d.id));
+  // A program this copy holds no days for at all (gone, or not synced yet): the circle as saved
+  return Array.isArray(raw) ? followProgram({ length, start: saved.start, days }, order) : { length, start: saved.start, days };
+}
+
+// The saved circle kept in step with the program's days (frontend lib/cycle-core.js
+// followProgram): a day taken out leaves, a day added takes the first free day, a full round
+// grows by a day for it, up to 28.
+function followProgram(c, order) {
+  const left = order.filter(d => d !== 'rest');
+  const kept = c.days.filter(d => { const i = left.indexOf(d.id); if (i < 0) return false; left.splice(i, 1); return true; });
+  let length = c.length;
+  const taken = new Set(kept.map(d => d.at));
+  for (const id of left) {
+    let at = 0;
+    while (taken.has(at) && at < length) at++;
+    if (at >= length) at = length < 28 ? length++ : 0;
+    taken.add(at);
+    kept.push({ id, at });
+  }
+  return { length, start: c.start, days: kept.map(d => ({ id: d.id, at: d.at })) };
+}
+
+function defaultCycle(S, order) {
   const start = S.weekStart === 0 ? '2023-12-31' : '2024-01-01';
   if (order.includes('rest') && order.length >= 3 && order.length <= 28) {
     return { length: order.length, start, days: order.map((id, at) => ({ id, at })).filter(d => d.id !== 'rest') };

@@ -33,6 +33,12 @@ test('circle: the day of the round the date falls on, overrides first, weekday p
   assert.equal(effectiveRoutineId(S, '2026-09-21'), null); // rest override
 });
 
+test('circle: a day added to the program after the circle was saved takes its first free day, as in the app', () => {
+  const S = { ...base, scheduleMode: 'cycle', activeProgramId: 'p', programs: [{ id: 'p', days: ['r1', 'r2', 'r3'] }],
+    cycles: { p: { length: 7, start: '2026-09-07', days: [{ id: 'r1', at: 0 }, { id: 'r2', at: 1 }] } } };
+  assert.equal(effectiveRoutineId(S, '2026-09-09'), 'r3');
+});
+
 test('circle: a running program with nothing saved uses the default circle the app shows', () => {
   const S = { ...base, scheduleMode: 'cycle', activeProgramId: 'p', programs: [{ id: 'p', days: ['r1', 'r2', 'r3'] }], cycles: { p: { length: 99 } } };
   assert.equal(effectiveRoutineId(S, '2026-09-07'), 'r1'); // Monday

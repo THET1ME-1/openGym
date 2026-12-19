@@ -2,35 +2,19 @@
 // a program gets before it has one, and every change Plan's dial makes. Changes take the draft
 // `s` of an update(); they always write the whole circle of that program, normalised first.
 
-import { MIN_LENGTH, MAX_LENGTH, addDays, cleanCycle, defaultCycle, slotOf, slotDate, cycleIdsOn, daysBetween } from './cycle-core.js'
+import { MIN_LENGTH, MAX_LENGTH, addDays, circleOf, slotOf, slotDate, cycleIdsOn, daysBetween } from './cycle-core.js'
 import { programsOf } from './programs.js'
-import { REST, stopPass } from './rotation.js'
+import { stopPass } from './rotation.js'
 
 export { MIN_LENGTH, MAX_LENGTH, slotOf, slotDate, cycleIdsOn, daysBetween }
 
-const programOf = (S, id) => programsOf(S).find(p => p.id === id) || null
-const sessionsOf = p => (p?.days || []).filter(d => d !== REST)
 
 /**
- * The circle of program `id`: the saved one, following the program's days (a day taken out
- * leaves, a day added takes the first free day), or the default (lib/cycle-core.js).
+ * The circle of program `id`, the same one Home, the reminders and the server read
+ * (lib/cycle-core.js circleOf: a day added to the program takes the first free day).
  */
 export function cycleOf(S, id) {
-  const p = programOf(S, id)
-  const ids = sessionsOf(p)
-  const saved = cleanCycle(S?.cycles?.[id])
-  if (!saved) return defaultCycle(S, p?.days || [])
-  const left = [...ids]
-  const days = saved.days.filter(d => { const i = left.indexOf(d.id); if (i < 0) return false; left.splice(i, 1); return true })
-  const taken = new Set(days.map(d => d.at))
-  for (const dayId of left) {
-    let at = 0
-    while (taken.has(at) && at < saved.length) at++
-    if (at >= saved.length) at = 0
-    taken.add(at)
-    days.push({ id: dayId, at })
-  }
-  return { length: Math.max(saved.length, days.length, MIN_LENGTH), start: saved.start, days }
+  return circleOf(S, id)
 }
 
 // The draft's circle for `id`, created from cycleOf on first touch

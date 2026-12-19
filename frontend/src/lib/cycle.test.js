@@ -69,6 +69,21 @@ describe('the circle as the plan', () => {
     expect(cycleOf(s, 'p', TODAY).days.map(d => d.at)).toEqual([0, 2, 4])
   })
 
+  it('a day added to the program, made without a weekday, takes the first free day for the dial and for Home alike', () => {
+    const s = S({ scheduleMode: 'cycle', cycles: { p: { length: 7, start: '2026-12-14', days: [{ id: 'up', at: 0 }, { id: 'lg', at: 1 }] } } })
+    // 'fl' is in the program but was never put on the circle
+    expect(cycleOf(s, 'p', TODAY).days).toEqual([{ id: 'up', at: 0 }, { id: 'lg', at: 1 }, { id: 'fl', at: 2 }])
+    expect(cycleIdsOn(s, '2026-12-16')).toEqual(['fl'])
+  })
+
+  it('a full round grows by a day for a day added to the program', () => {
+    const full = [0, 1, 2].map(at => ({ id: ['up', 'lg', 'xx'][at], at }))
+    const s = S({ scheduleMode: 'cycle', routines: [...S().routines, { id: 'xx', name: 'X', ex: [] }],
+      programs: [{ id: 'p', name: 'P', days: ['up', 'lg', 'xx', 'fl'] }], cycles: { p: { length: 3, start: '2026-12-14', days: full } } })
+    expect(cycleOf(s, 'p', TODAY)).toMatchObject({ length: 4, days: [...full, { id: 'fl', at: 3 }] })
+    expect(cycleIdsOn(s, '2026-12-17')).toEqual(['fl'])
+  })
+
   it('names the days that fall on a date, weeks ahead too', () => {
     expect(cycleIdsOn(running(), '2026-12-19')).toEqual(['fl'])
     expect(cycleIdsOn(running(), '2026-12-23')).toEqual(['lg'])
