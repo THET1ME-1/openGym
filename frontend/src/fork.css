@@ -137,6 +137,7 @@ h4.sec,.sect-t,.card h2{font-size:15px;font-weight:500;letter-spacing:0;color:va
 /* ---- secondary actions under the main one ("Start without weighing in"): quiet text, no ring ---- */
 .btn.ghost.dim,.btn.plain.dim{box-shadow:none;color:var(--label-2);min-height:48px}
 .btn.ghost.dim .icn{color:var(--label-2)}
+.btn.sm.ghost.dim{min-height:40px;padding-inline:4px;justify-content:flex-start}
 
 /* ---- weighing in: Home's big figure, round steppers, rows apart by space ---- */
 .bw-read{font-weight:400;letter-spacing:-.03em}
