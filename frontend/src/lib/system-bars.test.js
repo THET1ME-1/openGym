@@ -64,7 +64,8 @@ describe('system bars follow the theme on Android', () => {
 
   it('the app sends every resolved theme, and the activity registers the plugin', () => {
     const app = readFileSync(new URL('../App.jsx', import.meta.url), 'utf8')
-    expect(app).toMatch(/function applyPrefs[\s\S]*?setSystemBarsLight\(de\.dataset\.theme === 'light'\)/)
+    // Fork: the themes (lib/theme.js) resolve the mode first and hand it to the bars
+    expect(app).toMatch(/function applyPrefs[\s\S]*?setSystemBarsLight\(mode === 'light'\)/)
     const dir = '../../android/app/src/main/java/ch/duartesantos/opengym/'
     const activity = readFileSync(new URL(dir + 'MainActivity.java', import.meta.url), 'utf8')
     const plugin = readFileSync(new URL(dir + 'BarIconsPlugin.java', import.meta.url), 'utf8')
