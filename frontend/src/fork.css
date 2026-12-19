@@ -215,6 +215,30 @@ input[type=range]{accent-color:var(--acc)}
 .exc .exd-media .exmedia img{height:220px}
 .exc-save{position:sticky;bottom:0;margin:auto -8px 0;padding:12px 8px calc(var(--sab) + 6px);background:var(--bg);z-index:3}
 
+/* ---- a past workout (sheets.jsx WorkoutDetail, a page) ---- */
+.wd-list{padding-block:8px}
+.wd .wd-ex{padding:8px 0;gap:12px}
+.wd .wd-ex .thumb{border-radius:50%;object-fit:contain;padding:4px}
+.wd .wd-ex .thumb.thumb-x{padding:0}
+.wd-main{display:flex;gap:8px;margin:10px 0 8px}
+.wd-main>.btn{flex:1 1 0;min-width:0;padding:0 12px}
+.wd-main>.btn>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wd-acts{margin-bottom:8px}
+.wd-act .lrow-t{font-size:16px}
+.wd-act:disabled{opacity:.4}
+.wd .wd-del{margin-top:4px}
+
+/* ---- History and every list of past workouts: Home's "Recent" rows, months between them ---- */
+.hist-row{gap:12px}
+.hist-row .hist-gx{background:var(--dc,var(--surface-2));color:var(--on-cal)}
+.hist-row:not([style]) .hist-gx{color:var(--label-2)}
+.hist-r{display:flex;flex-direction:column;align-items:flex-end;gap:2px;line-height:1.2;flex:none}
+.hist-r b{font-size:15px;font-weight:500;white-space:nowrap}
+.hist-r small{font-size:13px;color:var(--label-2);white-space:nowrap}
+.hist-row .chev{display:none}
+.hist-list .hist-month{margin:18px 4px 2px}
+.hist-list .hist-month:first-child{margin-top:4px}
+
 /* ---- empty states ---- */
 .empty{font-size:15px}
 

@@ -6,6 +6,7 @@ import { activeProfile, exAvailable, ALL_EQUIPMENT, newProfile, profileEquipment
 import { fmtDaysAgo } from './lib/format.js'
 import { openPage, PageHead } from './components/Page.jsx'
 import { yourExercises } from './lib/library-mine.js'
+import { routineColor } from './lib/day-colors.js'
 // Fork: the exercise card's figures and buttons are Home's (home.css) and the Exercises tab's
 import './views/home.css'
 import './views/exercises.css'
@@ -2901,9 +2902,16 @@ function WorkoutDetail({ w, close }) {
   // anywhere) renders flat.
   const groups = sessionSections(w.entries)
   const grouped = groups.length > 1 || (groups[0] && groups[0].rid && (w.routineIds || []).length > 1)
-  return <>
-    <h3>{w.name}</h3>
-    <div className="muted small" style={{ marginBottom: 12 }}>{[fmtDate(w.d, true), ...durPart(w.end - w.start), fmtVol(sessionVolume(w, st), st.unit), ...(w.bw ? [fmtNum(w.bw) + ' ' + st.unit] : [])].join(' · ')}</div>
+  // Fork: a screen of its own (components/Page.jsx). What was done first, in one block; the photo
+  // and the note; then the two things a past workout is opened for, repeat it and fix it; the rest
+  // of its actions as one block of rows, the delete apart at the foot.
+  const flush = () => { saveNote(); initial.current = latest.current.trim().slice(0, NOTE_MAX) }
+  const act = (icon, label, onClick) => <button className="lrow tap wd-act" onClick={onClick}>
+    <span className="lrow-i"><Icon name={icon} /></span><span className="lrow-t">{label}</span></button>
+  return <div className="exd wd">
+    <PageHead as="h3" title={w.name} close={close}
+      sub={[fmtDate(w.d, true), ...durPart(w.end - w.start), fmtVol(sessionVolume(w, st), st.unit), ...(w.bw ? [fmtNum(w.bw) + ' ' + st.unit] : [])].join(' · ')} />
+    <section className="exd-blk wd-list">
     {grouped ? groups.map(g => {
       const r = g.rid ? st.routines.find(x => x.id === g.rid) : null
       const items = g.items.map(i => w.entries[i])
@@ -2919,68 +2927,55 @@ function WorkoutDetail({ w, close }) {
         {entryRows(g.units)}
       </div>
     }) : entryRows(groups[0]?.units || [])}
+    </section>
     {/* Progress photos and form-check videos: added and removed right here, on the saved record. */}
-    <WorkoutMediaSection w={w} />
-    <div className="small muted" style={{ margin: '4px 0 6px' }}>{t('Session note')}</div>
-    <textarea ref={noteRef} className="input" rows={2} maxLength={NOTE_MAX} value={note}
-      placeholder={t('How the session went as a whole.')}
-      onFocus={onNoteFocus} onChange={e => setNote(e.target.value)} onBlur={saveNote} />
-    <div style={{ height: 14 }} />
-    {st.active && <p className="small muted">{t('Finish the current workout first.')}</p>}
-    {/* The editor starts from the record as it is, so a note typed here goes in first — the same
-        flush the date row does, and the unmount hook then has nothing left to write over it. */}
-    <Button icon="pencil" disabled={!!st.active} onClick={() => {
-      saveNote()
-      initial.current = latest.current.trim().slice(0, NOTE_MAX)
-      try { update(state => { editCompletedSession(state, w) }); closeThenNav(close, '/workout') }
-      catch (error) { toast(t(error.message)) }
-    }}>{t('Edit workout')}</Button>
-    <div style={{ height: 8 }} />
-    {/* The same exercises again, today, as a new session (#58): the rows read what was logged
-        in this workout. The record itself stays as it is. */}
-    <Button icon="reset" disabled={!!st.active} style={{ marginBottom: 8 }} onClick={() => {
-      saveNote()
-      initial.current = latest.current.trim().slice(0, NOTE_MAX)
-      repeatWorkout(w, close)
-    }}>{t('Repeat today')}</Button>
-    {/* The note lives in a textarea that only writes on blur, and moving the workout re-keys a
-        legacy record — so flush it first and stop the unmount hook writing it a second time. */}
-    <Button icon="calendar" style={{ marginBottom: 8 }} onClick={() => {
-      saveNote()
-      initial.current = latest.current.trim().slice(0, NOTE_MAX)
-      workoutDateSheet(w, close)
-    }}>{t('Change date & time')}</Button>
-    <Button icon="stopwatch" style={{ marginBottom: 8 }} onClick={() => {
-      saveNote()
-      initial.current = latest.current.trim().slice(0, NOTE_MAX)
-      workoutDurationSheet(w, close)
-    }}>{t('Change duration')}</Button>
-    <Button icon="plus" onClick={() => confirmSheet({
-      title: t('Save as routine?'),
-      message: t('Create an independent routine from these exercise targets. Your workout history is kept.'),
-      confirmText: t('Save'),
-      onConfirm: () => {
-        let id
-        try { update(s => { id = saveSessionAsRoutine(s, w, w.name) }) }
-        catch (e) { toast(t(e.message)); return }
-        close()
-        nav('/plan/r/' + id)
-      }
-    })}>{t('Save as routine')}</Button>
-    <div style={{ height: 8 }} />
-    <Button icon="copy" onClick={copyAsText}>{t('Copy as text')}</Button>
-    <div style={{ height: 8 }} />
-    <Button icon="share" onClick={shareAsImage}>{t('Share as image')}</Button>
-    <div style={{ height: 8 }} />
-    {/* On paper: every exercise and every set, the browser's print dialog or the phone's print sheet. */}
-    <Button icon="note" onClick={saveAsPdf}>{t('Save as PDF')}</Button>
-    <div style={{ height: 8 }} />
-    <Button icon="download" onClick={exportFit}>{t('Export as .fit file')}</Button>
-    <div style={{ height: 10 }} />
+    <section className="exd-blk">
+      <WorkoutMediaSection w={w} />
+      <div className="small muted" style={{ margin: '4px 0 6px' }}>{t('Session note')}</div>
+      <textarea ref={noteRef} className="input" rows={2} maxLength={NOTE_MAX} value={note}
+        placeholder={t('How the session went as a whole.')}
+        onFocus={onNoteFocus} onChange={e => setNote(e.target.value)} onBlur={saveNote} />
+    </section>
+    {st.active && <p className="small muted" style={{ margin: '10px 4px 0' }}>{t('Finish the current workout first.')}</p>}
+    <div className="wd-main">
+      {/* The same exercises again, today, as a new session (#58): the rows read what was logged
+          in this workout. The record itself stays as it is. */}
+      <Button variant="primary" icon="reset" disabled={!!st.active} onClick={() => { flush(); repeatWorkout(w, close) }}>{t('Repeat today')}</Button>
+    </div>
+    <section className="sect-b wd-acts">
+      {/* The editor starts from the record as it is, so a note typed here goes in first — the same
+          flush the date row does, and the unmount hook then has nothing left to write over it. */}
+      <button className="lrow tap wd-act" disabled={!!st.active} onClick={() => {
+        flush()
+        try { update(state => { editCompletedSession(state, w) }); closeThenNav(close, '/workout') }
+        catch (error) { toast(t(error.message)) }
+      }}><span className="lrow-i"><Icon name="pencil" /></span><span className="lrow-t">{t('Edit workout')}</span></button>
+      {/* The note lives in a textarea that only writes on blur, and moving the workout re-keys a
+          legacy record — so flush it first and stop the unmount hook writing it a second time. */}
+      {act('calendar', t('Change date & time'), () => { flush(); workoutDateSheet(w, close) })}
+      {act('stopwatch', t('Change duration'), () => { flush(); workoutDurationSheet(w, close) })}
+      {act('plus', t('Save as routine'), () => confirmSheet({
+        title: t('Save as routine?'),
+        message: t('Create an independent routine from these exercise targets. Your workout history is kept.'),
+        confirmText: t('Save'),
+        onConfirm: () => {
+          let id
+          try { update(s => { id = saveSessionAsRoutine(s, w, w.name) }) }
+          catch (e) { toast(t(e.message)); return }
+          close()
+          nav('/plan/r/' + id)
+        }
+      }))}
+      {act('copy', t('Copy as text'), copyAsText)}
+      {act('share', t('Share as image'), shareAsImage)}
+      {/* On paper: every exercise and every set, the browser's print dialog or the phone's print sheet. */}
+      {act('note', t('Save as PDF'), saveAsPdf)}
+      {act('download', t('Export as .fit file'), exportFit)}
+    </section>
     {/* Matched the way the edits above are, not by id: a workout from before ids has none, and
         filtering on `x.id !== undefined` took every other one of them with it. */}
-    <Button variant="danger" onClick={() => confirmSheet({ title: t('Delete workout?'), message: t('This removes it from your history for good.') + mediaGoesToo(S().workouts.find(x => sameWorkout(x, w))), confirmText: t('Delete'), danger: true, onConfirm: () => { update(s => { s.workouts = s.workouts.filter(x => !sameWorkout(x, w)) }); close(); toast(t('Workout deleted')) } })}>{t('Delete workout')}</Button>
-  </>
+    <Button variant="danger" className="wd-del" onClick={() => confirmSheet({ title: t('Delete workout?'), message: t('This removes it from your history for good.') + mediaGoesToo(S().workouts.find(x => sameWorkout(x, w))), confirmText: t('Delete'), danger: true, onConfirm: () => { update(s => { s.workouts = s.workouts.filter(x => !sameWorkout(x, w)) }); close(); toast(t('Workout deleted')) } })}>{t('Delete workout')}</Button>
+  </div>
 }
 // "Share as image" (#453): the card lib/workout-card.js lays out, painted in the theme and accent
 // the app is showing right now, previewed before it goes anywhere. The muscle map is the finish
@@ -3074,7 +3069,7 @@ function mediaGoesToo(rec) {
   const n = workoutMediaOf(rec, Infinity).length
   return n ? ' ' + tn('Its photo or video is deleted with it.', 'Its {0} photos or videos are deleted with it.', n) : ''
 }
-export const workoutDetailSheet = w => ui().openSheet(close => <WorkoutDetail w={w} close={close} />)
+export const workoutDetailSheet = w => openPage(close => <WorkoutDetail w={w} close={close} />)
 
 /* ============================ calendar ============================ */
 function Calendar({ start, close }) {
@@ -3136,12 +3131,18 @@ export const calendarSheet = start => ui().openSheet(close => <Calendar start={s
 /* shared small workout row (used in lists) */
 export function WorkoutRow({ w, onClick }) {
   const st = useStore(s => s.S)
-  const glyph = glyphOf((st.routines.find(r => r.id === w.routineId) || {}).emoji)
+  // Fork: a row of Home's "Recent" (views/home.css): the day's bead in its colour (a workout logged
+  // before it had a routine id finds its day by name), name and date on the left, volume and
+  // length on the right.
+  const rid = w.routineId || st.routines.find(r => r.name === w.name)?.id
+  const routine = st.routines.find(r => r.id === rid)
+  const glyph = glyphOf((routine || {}).emoji)
   const mediaN = workoutMediaCount(w)
-  return <div className="item" {...tappable(onClick)}>
-    <span className="lrow-i" style={{ width: 34, height: 34, borderRadius: 8, fontSize: 19 }}><Icon name={glyph} /></span>
+  return <div className="item hist-row" style={routine ? { '--dc': routineColor(st, rid) } : undefined} {...tappable(onClick)}>
+    <span className="lrow-i hist-gx"><Icon name={glyph} /></span>
     <div className="grow"><div className="tt">{w.name}</div>
-      <div className="ss">{[fmtDate(w.d, true), ...durPart(w.end - w.start), tn('{0} set', '{0} sets', setsDone(w)), fmtVol(sessionVolume(w, st), st.unit)].join(' · ')}</div></div>
+      <div className="ss">{[fmtDate(w.d, true), tn('{0} set', '{0} sets', setsDone(w))].join(' · ')}</div></div>
+    <div className="hist-r"><b className="num">{fmtVol(sessionVolume(w, st), st.unit)}</b><small>{durPart(w.end - w.start)[0] || ''}</small></div>
     {mediaN > 0 && <span className="wrow-media" title={tn('{0} photo or video', '{0} photos or videos', mediaN)} aria-label={tn('{0} photo or video', '{0} photos or videos', mediaN)}><Icon name="image" />{mediaN}</span>}
     {w.prs && w.prs.length > 0 && <span className="pr"><Icon name="trophy" />{w.prs.length} PR</span>}
     <Icon name="chevronRight" className="chev" />

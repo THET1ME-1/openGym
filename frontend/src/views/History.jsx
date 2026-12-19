@@ -1,12 +1,22 @@
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
-import { t, tn } from '../lib/i18n.js'
+import { t, tn, dateLocale } from '../lib/i18n.js'
 import { WorkoutRow, DayNoteRow, workoutDetailSheet, logPastWorkoutSheet } from '../sheets.jsx'
 import { Button } from '../components/ui.jsx'
 import Icon from '../components/Icon.jsx'
 import { dayNoteOf } from '../lib/day-notes.js'
 import { reportSheet } from '../components/ReportSheet.jsx'
+
+// Fork: "October", with the year when it is not this one, in the language's own words.
+function monthTitle(ym) {
+  const [y, m] = ym.split('-').map(Number)
+  const at = new Date(y, m - 1, 15)
+  let name
+  try { name = new Intl.DateTimeFormat(dateLocale(), { month: 'long' }).format(at) } catch { name = ym }
+  name = name.charAt(0).toLocaleUpperCase() + name.slice(1)
+  return y === new Date().getFullYear() ? name : name + ' ' + y
+}
 
 // Newest first: every workout, and in between them the days off you left a note on (#261). A
 // note on a day that has a workout too stays in the day sheet; the workout speaks for that day.
@@ -47,9 +57,16 @@ export default function History() {
       <div style={{ flex: 1, marginInlineStart: 12 }}><h1>{t('History')}</h1><div className="sub">{tn('{0} workout', '{0} workouts', S.workouts.length)}</div></div>
       {S.workouts.length > 0 && <button className="iconbtn" onClick={reportSheet} aria-label={t('Performance report')} title={t('Performance report')}><Icon name="note" /></button>}</div>
     <Button icon="plus" onClick={logPastWorkoutSheet} style={{ marginBottom: 12 }}>{t('Log a past workout')}</Button>
-    {rows.length ? <><div className="list">{(more ? rows.slice(0, shown) : rows).map(r => r.w
-      ? <WorkoutRow key={r.w.id} w={r.w} onClick={() => workoutDetailSheet(r.w)} />
-      : <DayNoteRow key={'note-' + r.d} iso={r.d} note={r.note} />)}</div>
+    {/* Fork: the month above its workouts, so a long history reads by months like Home's calendar */}
+    {rows.length ? <><div className="list hist-list">{(more ? rows.slice(0, shown) : rows).map((r, i, all) => {
+      const d = r.w ? r.w.d : r.d
+      const month = String(d || '').slice(0, 7)
+      const head = month && month !== String((all[i - 1]?.w ? all[i - 1].w.d : all[i - 1]?.d) || '').slice(0, 7)
+      return <Fragment key={(r.w ? r.w.id : 'note-' + r.d)}>
+        {head && <h4 className="sec hist-month">{monthTitle(month)}</h4>}
+        {r.w ? <WorkoutRow w={r.w} onClick={() => workoutDetailSheet(r.w)} /> : <DayNoteRow iso={r.d} note={r.note} />}
+      </Fragment>
+    })}</div>
       {more && <div ref={end} aria-hidden="true" style={{ height: 1 }} />}</>
       : <div className="empty"><div className="ico"><Icon name="history" /></div>{t('No workouts yet. Your first one will land here.')}</div>}
   </>
