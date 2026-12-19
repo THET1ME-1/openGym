@@ -146,6 +146,9 @@ describe('Exercises tab', () => {
     act(() => host.querySelector('button[aria-label="Filter"]').click())
     const sheet = useUI.getState().sheets.at(-1)
     const top = render(sheet.render(() => {}))
+    // the long list of types folds to the first few, the rest one tap away
+    expect([...top.querySelectorAll('.ex-fchips button')].find(b => b.textContent === 'Stretching')).toBeUndefined()
+    act(() => [...top.querySelectorAll('.ex-morebtn')][0].click())
     const stretch = [...top.querySelectorAll('.ex-fchips button')].find(b => b.textContent === 'Stretching')
     act(() => stretch.click())
     expect(useExFilter.getState().cat).toBe('stretching')

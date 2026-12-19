@@ -79,6 +79,10 @@
 .ex-seg{display:flex;gap:6px;margin-top:16px}
 .ex-seg button{flex:1;min-height:48px;border-radius:24px;box-shadow:inset 0 0 0 1.5px var(--surface-3);display:inline-flex;align-items:center;justify-content:center;gap:8px;font:500 15px Jost,system-ui;color:var(--label)}
 .ex-seg button.on{background:var(--label);color:var(--bg);box-shadow:none}
-.ex-btns{display:flex;gap:8px;margin-top:20px}
+/* Reset and Show stay at the foot of the sheet while it scrolls, on the sheet's own ground */
+.ex-btns{display:flex;gap:8px;margin-top:20px;position:sticky;bottom:calc(-20px - var(--sab));z-index:2;
+  margin-bottom:calc(-20px - var(--sab));padding:12px 0 calc(20px + var(--sab));background:var(--bg-el)}
+:root[data-theme="light"] .ex-btns{background:var(--bg)}
+:root[data-native-kb] .ex-btns{bottom:-20px;margin-bottom:-20px;padding-bottom:20px}
 .ex-btns .hm-ghost{flex:0 1 auto;justify-content:center;min-height:56px;border-radius:28px}
 .ex-btns .hm-go{flex:1 1 auto;min-width:0;white-space:nowrap;padding-inline-end:16px}

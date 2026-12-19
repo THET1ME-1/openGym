@@ -46,17 +46,23 @@ function FilterSheet({ base, close }) {
   const f = useExFilter()
   const set = patch => useExFilter.setState(patch)
   const [allEq, setAllEq] = useState(false)
+  const [allCat, setAllCat] = useState(false)
   const { list, catOpts, catOn, eqOpts, eqOn, profile } = narrowList(base, f, S)
   const cards = S.exerciseView === 'cards'
-  const eqShown = allEq ? eqOpts : eqOpts.slice(0, 8)
+  // The most common ones first, the rest one tap away, so the sheet fits a phone and its buttons
+  // stay in reach; a choice from the folded part stays visible.
+  const fold = (opts, all, on, n) => all ? opts : [...opts.slice(0, n), ...(on && !opts.slice(0, n).includes(on) ? [on] : [])]
+  const catShown = fold(catOpts, allCat, catOn, 5)
+  const eqShown = fold(eqOpts, allEq, eqOn, 7)
   return <div className="ex-sheet">
     <h3>{t('Filter')}</h3>
     {catOpts.length > 1 && <>
       <h4>{t('Type')}</h4>
       <div className="ex-fchips">
         <button className={!catOn ? 'on' : ''} aria-pressed={!catOn} onClick={() => set({ cat: '' })}>{t('Any type')}</button>
-        {catOpts.map(x => <button key={x} className={catOn === x ? 'on' : ''} aria-pressed={catOn === x} onClick={() => set({ cat: x })}>{capFirst(t(x))}</button>)}
+        {catShown.map(x => <button key={x} className={catOn === x ? 'on' : ''} aria-pressed={catOn === x} onClick={() => set({ cat: x })}>{capFirst(t(x))}</button>)}
       </div>
+      {catOpts.length > 5 && <button className="ex-morebtn" onClick={() => setAllCat(v => !v)}>{allCat ? t('Show less') : t('Show more')}</button>}
     </>}
     {eqOpts.length > 1 && <>
       <h4>{t('Equipment')}</h4>
@@ -64,7 +70,7 @@ function FilterSheet({ base, close }) {
         <button className={!eqOn ? 'on' : ''} aria-pressed={!eqOn} onClick={() => set({ eq: '' })}>{t('Any equipment')}</button>
         {eqShown.map(x => <button key={x} className={eqOn === x ? 'on' : ''} aria-pressed={eqOn === x} onClick={() => set({ eq: x })}>{capFirst(t(x))}</button>)}
       </div>
-      {eqOpts.length > 8 && <button className="ex-morebtn" onClick={() => setAllEq(v => !v)}>{allEq ? t('Show less') : t('Show more')}</button>}
+      {eqOpts.length > 7 && <button className="ex-morebtn" onClick={() => setAllEq(v => !v)}>{allEq ? t('Show less') : t('Show more')}</button>}
     </>}
     {profile && <button className={'ex-switch' + (!f.showAll ? ' on' : '')} role="switch" aria-checked={!f.showAll} onClick={() => set({ showAll: !f.showAll })}>
       <Icon name="kettlebell" /><span className="gr">{f.showAll ? t('Showing all equipment') : t('Showing what you have in "{0}"', profile.name)}</span><span className="tg" />
