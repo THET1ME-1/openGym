@@ -4,7 +4,8 @@
 
 import { WEEK, addDays, circleOf, slotOf, slotDate, cycleIdsOn, daysBetween, weekOf } from './cycle-core.js'
 import { programsOf } from './programs.js'
-import { stopPass } from './rotation.js'
+import { stopPass, scheduleModeOf } from './rotation.js'
+import { queueOf } from './queue.js'
 
 export { WEEK, addDays, slotOf, slotDate, cycleIdsOn, daysBetween, weekOf }
 
@@ -67,4 +68,20 @@ export function activateCycle(s, id, today) {
   stopPass(s, today)
   s.activeProgramId = id
   s.scheduleMode = 'cycle'
+}
+
+/**
+ * Fork: the active program onto the circle of its dates, when it still runs as the app's own
+ * rotation (a program started before Plan became the week). Plan draws that week; Home and the
+ * reminders now follow it. A coach's queue (no `rotationId`) is the coach's and stays. True when
+ * it moved.
+ */
+export function programOnDates(s, today) {
+  const id = s?.activeProgramId
+  if (!id || !programsOf(s).some(p => p.id === id)) return false
+  if (scheduleModeOf(s) !== 'rotation') return false
+  const q = queueOf(s)
+  if (q && !q.rotationId) return false
+  activateCycle(s, id, today)
+  return true
 }

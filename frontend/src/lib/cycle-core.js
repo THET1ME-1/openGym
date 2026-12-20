@@ -165,7 +165,9 @@ export function weekOf(S, c, iso, today = isoOf(new Date()), log = true) {
   for (const e of entries) {
     const day = week[e.at]
     if (day.items.some(x => x.state === 'done') || k >= left.length) continue
-    day.items.push({ id: left[k++], entry: e.index, state: day.iso < today ? 'missed' : 'plan' })
+    // Fork: a week drawn without the log (a program shown and not running) is its plan as it
+    // stands: nothing in it was due, so nothing in it is missed.
+    day.items.push({ id: left[k++], entry: e.index, state: log && day.iso < today ? 'missed' : 'plan' })
   }
   return week
 }

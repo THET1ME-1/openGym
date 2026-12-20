@@ -4,7 +4,8 @@ import { HashRouter, Routes, Route, Navigate, useNavigate, useLocation, useNavig
 import { useStore } from './store/useStore.js'
 import { useUI } from './store/useUI.js'
 import { bindUI } from './components/ui.jsx'
-import { setWeightDecimals } from './lib/format.js'
+import { setWeightDecimals, todayISO } from './lib/format.js'
+import { programOnDates } from './lib/cycle.js'
 import { applyTintFallback } from './lib/accent.js'
 import { ACCENTS } from './lib/format.js'
 import { applyTheme, themeKey, themeMode, themeSeed } from './lib/theme.js'
@@ -185,6 +186,13 @@ function Shell() {
     if (!ready || S.forkFocus === 1) return
     useStore.getState().update(s => { s.workoutView = 'focus'; s.forkFocus = 1 })
   }, [ready, S.forkFocus])
+  // Fork: a program started while programs ran as a rotation (days in order, no dates) goes onto
+  // the dates of its week once, the week Plan draws (lib/cycle.js programOnDates). S.forkCycle
+  // marks it done; choosing "in order" again in Settings after that stays as chosen.
+  useEffect(() => {
+    if (!ready || S.forkCycle === 1) return
+    useStore.getState().update(s => { programOnDates(s, todayISO()); s.forkCycle = 1 })
+  }, [ready, S.forkCycle])
   // Same shape as the language: a module-level display setting, pushed when it changes (#139).
   useEffect(() => { setWeightDecimals(S.wdec) }, [S.wdec])
   useEffect(() => { document.documentElement.lang = lang }, [langV, lang])
