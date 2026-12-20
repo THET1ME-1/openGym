@@ -145,9 +145,49 @@ describe('Plan — the dial', () => {
     expect(S().cycles.p1.days.map(d => d.at)).toEqual([1, 3, 5])
   })
 
-  it('the chip picked is the program that runs, and Undo puts the one before back', () => {
+  it('one tap on a chip only shows the program, the running one stays', () => {
     setS()
     mount()
+    act(() => host.querySelectorAll('.pl-chip')[1].click())
+    expect(host.querySelector('.pl-dh b').textContent).toBe('Home')
+    expect(host.querySelector('.pl-dh span').textContent).toBe('Not running')
+    expect(host.querySelector('.pl-foot .note').textContent).toBe('Hold its tab or tap it twice to run it.')
+    expect(S().activeProgramId).toBe('p1')
+  })
+
+  it('a chip held makes that program the one that runs', () => {
+    vi.useFakeTimers()
+    try {
+      setS()
+      mount()
+      const chip = host.querySelectorAll('.pl-chip')[1]
+      act(() => chip.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: 10, clientY: 10 })))
+      act(() => vi.advanceTimersByTime(600))
+      expect(S().activeProgramId).toBe('p2')
+      // the click that ends the hold does not count as a tap
+      act(() => chip.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })))
+      act(() => chip.click())
+      expect(S().activeProgramId).toBe('p2')
+    } finally { vi.useRealTimers() }
+  })
+
+  it('a finger that slides along the chips lets go of the hold', () => {
+    vi.useFakeTimers()
+    try {
+      setS()
+      mount()
+      const chip = host.querySelectorAll('.pl-chip')[1]
+      act(() => chip.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: 10, clientY: 10 })))
+      act(() => chip.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: 40, clientY: 10 })))
+      act(() => vi.advanceTimersByTime(600))
+      expect(S().activeProgramId).toBe('p1')
+    } finally { vi.useRealTimers() }
+  })
+
+  it('the chip tapped twice is the program that runs, and Undo puts the one before back', () => {
+    setS()
+    mount()
+    act(() => host.querySelectorAll('.pl-chip')[1].click())
     act(() => host.querySelectorAll('.pl-chip')[1].click())
     expect(host.querySelector('.pl-dh b').textContent).toBe('Home')
     expect(S().activeProgramId).toBe('p2')

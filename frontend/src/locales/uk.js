@@ -2793,4 +2793,5 @@ export default {
   'This week and all after it': 'Цей і всі наступні',
   'From {0} on': 'З {0} і далі',
   'This week is over and stays as it went.': 'Тиждень минув і залишиться як був.',
+  'Hold its tab or tap it twice to run it.': 'Утримайте вкладку або натисніть на неї двічі, щоб запустити.',
 }

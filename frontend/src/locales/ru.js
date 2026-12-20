@@ -2800,4 +2800,5 @@ export default {
   'This week and all after it': 'Эта и все следующие',
   'From {0} on': 'С {0} и дальше',
   'This week is over and stays as it went.': 'Неделя прошла и останется как была.',
+  'Hold its tab or tap it twice to run it.': 'Удержите вкладку или нажмите на неё дважды, чтобы запустить.',
 }

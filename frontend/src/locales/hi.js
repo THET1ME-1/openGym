@@ -2796,4 +2796,5 @@ export default {
   'This week and all after it': 'यह और आगे के सभी',
   'From {0} on': '{0} से आगे',
   'This week is over and stays as it went.': 'यह हफ़्ता बीत गया, वैसा ही रहेगा जैसा था।',
+  'Hold its tab or tap it twice to run it.': 'शुरू करने के लिए टैब दबाकर रखें या दो बार टैप करें।',
 }

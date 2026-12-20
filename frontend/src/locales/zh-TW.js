@@ -2789,4 +2789,5 @@ export default {
   'This week and all after it': '本週及之後所有週',
   'From {0} on': '從{0}起',
   'This week is over and stays as it went.': '本週已過去，保持原樣。',
+  'Hold its tab or tap it twice to run it.': '長按或點兩下它的分頁即可開始。',
 }

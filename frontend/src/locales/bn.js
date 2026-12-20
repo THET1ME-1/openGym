@@ -2875,4 +2875,5 @@ export default {
   'This week and all after it': 'এই সপ্তাহ ও পরের সবগুলো',
   'From {0} on': '{0} থেকে',
   'This week is over and stays as it went.': 'এই সপ্তাহ শেষ, যেমন ছিল তেমনই থাকবে।',
+  'Hold its tab or tap it twice to run it.': 'চালু করতে ট্যাবটি চেপে ধরুন বা দুবার ট্যাপ করুন।',
 }

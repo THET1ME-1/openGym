@@ -2851,4 +2851,5 @@ export default {
   'This week and all after it': 'هذا الأسبوع وكل ما بعده',
   'From {0} on': 'من {0} فصاعدًا',
   'This week is over and stays as it went.': 'انتهى هذا الأسبوع ويبقى كما كان.',
+  'Hold its tab or tap it twice to run it.': 'اضغط مطولًا على تبويبه أو انقر عليه مرتين لتشغيله.',
 }

@@ -2796,4 +2796,5 @@ export default {
   'This week and all after it': 'Celle-ci et toutes les suivantes',
   'From {0} on': 'À partir du {0}',
   'This week is over and stays as it went.': 'Cette semaine est passée et reste telle quelle.',
+  'Hold its tab or tap it twice to run it.': 'Maintenez son onglet ou touchez-le deux fois pour le lancer.',
 }

@@ -2843,4 +2843,5 @@ export default {
   'This week and all after it': 'Den här och alla efter',
   'From {0} on': 'Från {0}',
   'This week is over and stays as it went.': 'Veckan har gått och förblir som den var.',
+  'Hold its tab or tap it twice to run it.': 'Håll in fliken eller tryck två gånger för att starta.',
 }

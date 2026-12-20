@@ -97,6 +97,39 @@ describe('switching programs', () => {
     activateCycle(s, 'p', TODAY)
     expect(s.cycles.p.from).toBe(TODAY)
   })
+
+  // Fork (owner, 20.12.2026: "the main thing is that nothing past changes"): a date already past
+  // reads the program that ran on it
+  const withQ = () => { const s = running(); s.routines.push({ id: 'kb', name: 'Bells', ex: [] }); s.programs.push({ id: 'q', name: 'Q', days: ['kb'] }); return s }
+
+  it('another program picked: the dates before it keep the program that ran then', () => {
+    const s = withQ()
+    const past = pastOf(s)
+    activateCycle(s, 'q', TODAY)
+    expect(pastOf(s)).toEqual(past)
+    expect(at(s, '2026-12-21')).toBe('kb')
+  })
+
+  it('there, and back days later: each stretch of dates keeps its own program', () => {
+    const s = withQ()
+    const before = kinds(s).filter(([iso]) => iso < '2026-12-07')
+    activateCycle(s, 'q', '2026-12-07')
+    const q = kinds(s).filter(([iso]) => iso >= '2026-12-07' && iso < '2026-12-14')
+    activateCycle(s, 'p', '2026-12-14')
+    expect(kinds(s).filter(([iso]) => iso < '2026-12-07')).toEqual(before)
+    expect(kinds(s).filter(([iso]) => iso >= '2026-12-07' && iso < '2026-12-14')).toEqual(q)
+    expect(at(s, '2026-12-07')).toBe('kb')
+    expect(at(s, '2026-12-14')).toBe('up')
+  })
+
+  it('the days of a program that ran before change: its dates past stay', () => {
+    const s = withQ()
+    activateCycle(s, 'q', '2026-12-14')
+    const past = pastOf(s)
+    setProgramDays(s, 'p', ['fl'], TODAY)
+    moveCycleDay(s, 'p', 0, 6, TODAY, { week: TODAY, today: TODAY, scope: 'on' })
+    expect(pastOf(s)).toEqual(past)
+  })
 })
 
 describe('a change to the week leaves the days already past alone', () => {

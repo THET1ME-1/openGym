@@ -2796,4 +2796,5 @@ export default {
   'This week and all after it': '이번 주와 이후 모두',
   'From {0} on': '{0}부터',
   'This week is over and stays as it went.': '지난 주라 그대로 남습니다.',
+  'Hold its tab or tap it twice to run it.': '탭을 길게 누르거나 두 번 눌러 시작하세요.',
 }

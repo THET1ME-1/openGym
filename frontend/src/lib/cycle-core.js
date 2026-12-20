@@ -127,6 +127,12 @@ export const fromOf = (S, id) => {
   return typeof from === 'string' && ISO.test(from) ? from : null
 }
 
+// The earlier stretches a program ran (fork, 20.12.2026): [{ from, to }], `to` the day it stopped
+const runsOf = saved => (Array.isArray(saved?.runs) ? saved.runs : [])
+  .filter(r => r && typeof r.from === 'string' && ISO.test(r.from) && typeof r.to === 'string' && ISO.test(r.to) && r.from < r.to)
+  .map(r => ({ from: r.from, to: r.to }))
+  .sort((a, b) => a.from.localeCompare(b.from))
+
 // Days of one week as stored: known routines on a day of the week, or null when not a list
 const cleanDays = (days, routineIds) => (Array.isArray(days)
   ? days.filter(d => d && typeof d.id === 'string' && Number.isInteger(d.at) && d.at >= 0 && d.at < WEEK && (!routineIds || routineIds.includes(d.id)))
@@ -169,6 +175,7 @@ export function circleOf(S, id, ref = isoOf(new Date())) {
   const stored = S?.cycles?.[id]
   const from = fromOf(S, id)
   const to = typeof stored?.to === 'string' && ISO.test(stored.to) ? stored.to : null
+  const runs = runsOf(stored)
   const extras = extrasOf(stored, ids)
   // Fork: the weeks still to come follow the program's days as the week of now does (a day taken
   // out leaves them, a day added takes a free day); this week from today on only; a week already
@@ -178,6 +185,7 @@ export function circleOf(S, id, ref = isoOf(new Date())) {
     const out = { ...c }
     if (from) out.from = from
     if (to) out.to = to
+    if (runs.length) out.runs = runs
     const now = weekStartOf(c, ref), lo = slotOf(c, ref)
     if (extras.before) {
       out.before = extras.before.map((b, i) => {
@@ -209,7 +217,9 @@ const copyDays = days => days.map(d => ({ id: d.id, at: d.at }))
  * the program's days from today on and leaves those alone. True when it wrote.
  */
 export function holdPast(s, id, today) {
-  if (s?.scheduleMode !== 'cycle' || s.activeProgramId !== id) return false
+  // the program running, or one that ran on dates already past (its days there are read from it)
+  const ran = (s?.scheduleMode === 'cycle' && s.activeProgramId === id) || (fromOf(s, id) && (s.cycles[id].to || runsOf(s.cycles[id]).length))
+  if (!ran) return false
   const c = circleOf(s, id, today)
   const now = weekStartOf(c, today)
   const before = [...(c.before || [])]
@@ -260,12 +270,12 @@ export function weekOf(S, c, iso, today = isoOf(new Date()), log = true) {
   }
   const left = entries.map(e => e.id)
   done.forEach(id => { const i = left.indexOf(id); if (i >= 0) left.splice(i, 1) })
-  // Fork: a running program puts nothing on the days before the week it was started in
-  const from = log ? c.from : null
+  // Fork: a program puts nothing on the days before it was started, nor from the day it stopped
+  const from = log ? c.from : null, to = log ? c.to : null
   let k = 0
   for (const e of entries) {
     const day = week[e.at]
-    if (from && day.iso < from) continue
+    if ((from && day.iso < from) || (to && day.iso >= to)) continue
     if (day.items.some(x => x.state === 'done') || k >= left.length) continue
     // Fork: a week drawn without the log (a program shown and not running) is its plan as it
     // stands: nothing in it was due, so nothing in it is missed.
@@ -278,5 +288,21 @@ export function weekOf(S, c, iso, today = isoOf(new Date()), log = true) {
 export function cycleIdsOn(S, iso, today) {
   const c = runningCycle(S)
   if (!c) return null
-  return weekOf(S, c, iso, today)[slotOf(c, iso)].items.map(x => x.id).filter(Boolean)
+  // Fork (owner, 20.12.2026: nothing past changes): a date before the running program started
+  // reads the program that ran on it, within the days it ran
+  const k = c.from && iso < c.from ? ranOn(S, iso, today) : c
+  if (!k) return []
+  return weekOf(S, k, iso, today)[slotOf(k, iso)].items.map(x => x.id).filter(Boolean)
+}
+
+// The week of the program that ran on `iso`, its `from`/`to` that stretch, or null when none did
+function ranOn(S, iso, today) {
+  for (const id of Object.keys(S?.cycles || {})) {
+    const stored = S.cycles[id]
+    const stretches = [...runsOf(stored)]
+    if (id !== S.activeProgramId && fromOf(S, id) && typeof stored.to === 'string' && stored.from < stored.to) stretches.push({ from: stored.from, to: stored.to })
+    const r = stretches.find(x => x.from <= iso && iso < x.to)
+    if (r && (Array.isArray(S.programs) ? S.programs : []).some(p => p.id === id)) return { ...circleOf(S, id, today), from: r.from, to: r.to }
+  }
+  return null
 }

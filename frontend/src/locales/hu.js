@@ -2799,4 +2799,5 @@ export default {
   'This week and all after it': 'Ez és az összes következő',
   'From {0} on': '{0}-tól',
   'This week is over and stays as it went.': 'Ez a hét elmúlt, és úgy marad, ahogy volt.',
+  'Hold its tab or tap it twice to run it.': 'Tartsd nyomva a fülét, vagy koppints rá kétszer az indításhoz.',
 }

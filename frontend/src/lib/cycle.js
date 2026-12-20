@@ -144,7 +144,11 @@ export function activateCycle(s, id, today) {
   if (was && programsOf(s).some(p => p.id === was)) edit(s, was, today).to = today
   const c = edit(s, id, today)
   const back = !runs && c.from && c.to === today
-  if (!runs && !back) c.from = today
+  if (!runs && !back) {
+    // the stretch it ran before is kept: its dates read this program (cycle-core.js cycleIdsOn)
+    if (c.from && c.to && c.from < c.to) c.runs = [...(c.runs || []), { from: c.from, to: c.to }]
+    c.from = today
+  }
   delete c.to
   stopPass(s, today)
   s.activeProgramId = id

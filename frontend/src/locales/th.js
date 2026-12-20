@@ -2807,4 +2807,5 @@ export default {
   'This week and all after it': 'สัปดาห์นี้และทุกสัปดาห์ถัดไป',
   'From {0} on': 'ตั้งแต่ {0}',
   'This week is over and stays as it went.': 'สัปดาห์นี้ผ่านไปแล้วและยังคงเหมือนเดิม',
+  'Hold its tab or tap it twice to run it.': 'กดแท็บค้างไว้หรือแตะสองครั้งเพื่อเริ่ม',
 }

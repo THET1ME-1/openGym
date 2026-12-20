@@ -34,11 +34,14 @@ const relDay = (iso, today) => {
 }
 const repsOf = e => (e.reps ? (e.repsMin && e.repsMin !== e.reps ? `${e.repsMin}–${e.reps}` : String(e.reps)) : e.sec ? `${e.sec} s` : '')
 
+// A program chip held this long, or tapped twice within this, makes that program the one that runs
+const HOLD_MS = 500, TWICE_MS = 400
+
 // A glyph with a dark rim under it, readable on the pastel: two copies of the icon stacked
 const Halo = ({ name }) => <span className="i2 halo"><Icon name={name} className="h" /><Icon name={name} className="f" /></span>
 
 /* ---------------- the dial ---------------- */
-function Dial({ S, p, today, running, shift, setShift, onMove }) {
+function Dial({ S, p, today, running, kept, shift, setShift, onMove }) {
   const c = cycleOf(S, p.id, today)
   const L = c.length
   const box = useRef(null)
@@ -50,9 +53,9 @@ function Dial({ S, p, today, running, shift, setShift, onMove }) {
   // today, 1 the next, -1 the one before. Every date on the dial is read from `ref`, a day of that
   // week; today's hand shows on this one only.
   const ref = addDays(today, shift * L)
-  // Fork (owner, 20.12.2026): of a running program, a day already past is as it went: it does not
-  // move, and nothing moves onto it
-  const fixed = iso => running && iso < today
+  // Fork (owner, 20.12.2026): of a program that runs or ran (`kept`), a day already past is as it
+  // went: it does not move, and nothing moves onto it
+  const fixed = iso => kept && iso < today
   const start = useRef(null)
   useLayoutEffect(() => {
     const el = box.current?.parentElement
@@ -186,6 +189,8 @@ export default function PlanDial() {
   const fileRef = useRef(null)
   const mode = scheduleModeOf(S)
   const running = !!p && p.id === activeId && mode === 'cycle'
+  // a program running, or one that ran on dates already past: those dates keep it as it was
+  const kept = running || !!(p && S.cycles?.[p.id]?.from)
   const coachWeek = !!queueOf(S) && !queueOf(S).rotationId
   // A circle saved before the week (a length of its own, a start mid-week) is written back as the
   // week it is read as, so the server and the other devices read the same days
@@ -223,13 +228,14 @@ export default function PlanDial() {
     if (coachWeek) confirmSheet({ title: t('Start this program'), message: t('A coach runs this week. Starting the program replaces it.'), confirmText: t('Start'), onConfirm: go })
     else go()
   }
-  // Fork (owner, 20.12.2026: "make a normal choice of the program"): the chip picked is the program
-  // that runs, Home and the reminders follow it at once. A program with no days yet only shows;
-  // a coach's week asks first; with days in order (Settings) the program runs in order. Undo puts
-  // back the program before, as it was.
+  // Fork (owner, 20.12.2026: "one tap to look, hold it or tap twice and it is the one"): a tap on a
+  // chip shows the program; held, or tapped twice, it is the program that runs, and Home and the
+  // reminders follow it. A program with no days yet only shows; a coach's week asks first; with
+  // days in order (Settings) the program runs in order. Undo puts back the program before, as it
+  // was. The dates already past keep the program that ran on them (lib/cycle-core.js cycleIdsOn).
+  const view = x => { setShownId(x.id); setShift(0) }
   const choose = x => {
-    setShownId(x.id)
-    setShift(0)
+    view(x)
     const has = x.days.some(d => d !== REST && routineOf(d))
     if (x.id === activeId || !has) return
     const keys = ['scheduleMode', 'activeProgramId', 'rotation', 'queue', 'cycles', 'programs', 'dayPlan']
@@ -242,12 +248,31 @@ export default function PlanDial() {
     if (coachWeek) confirmSheet({ title: t('Start this program'), message: t('A coach runs this week. Starting the program replaces it.'), confirmText: t('Start'), onConfirm: go })
     else go()
   }
+  // Held for HOLD_MS (a finger that slides, as the chips scroll, lets go of it), or a second tap
+  // within TWICE_MS of the first on the same chip
+  const press = useRef(null), lastTap = useRef({ id: null, at: 0 })
+  const chipDown = (e, x) => {
+    clearTimeout(press.current?.timer)
+    const p0 = { x: e.clientX, y: e.clientY, id: x.id, held: false }
+    p0.timer = setTimeout(() => { p0.held = true; navigator.vibrate?.(12); choose(x) }, HOLD_MS)
+    press.current = p0
+  }
+  const chipLet = () => clearTimeout(press.current?.timer)
+  const chipMove = e => { const p0 = press.current; if (p0 && Math.hypot(e.clientX - p0.x, e.clientY - p0.y) > 8) chipLet() }
+  const chipTap = x => {
+    chipLet()
+    if (press.current?.held && press.current.id === x.id) { press.current = null; return }
+    const now = Date.now(), twice = lastTap.current.id === x.id && now - lastTap.current.at < TWICE_MS
+    lastTap.current = { id: x.id, at: twice ? 0 : now }
+    if (twice) choose(x)
+    else view(x)
+  }
   // Fork (owner, 20.12.2026): a change to the week of a running program asks which weeks it is
   // for, the one on the dial only or that one and every one after it; the weeks already past and
   // this week's days already past stay as they went (lib/cycle.js changeWeek)
   const ref = addDays(today, shift * WEEK)
   const askWeeks = apply => {
-    if (!running) { update(s => apply(s, null)); return }
+    if (!kept) { update(s => apply(s, null)); return }
     const c0 = cycleOf(S, p.id, today)
     const first = slotDate(c0, 0, ref), last = slotDate(c0, WEEK - 1, ref)
     const opts = scope => ({ week: ref, today, scope })
@@ -333,7 +358,9 @@ export default function PlanDial() {
   return <div className="home narrow pl">
     <input ref={fileRef} type="file" accept=".json,application/json" hidden onChange={pickFile} />
     <div className="pl-chips" role="tablist" aria-label={t('Programs')}>
-      {programs.map(x => <button key={x.id} role="tab" aria-selected={x.id === p.id} className={'pl-chip' + (x.id === p.id ? ' on' : '')} onClick={() => choose(x)}>
+      {programs.map(x => <button key={x.id} role="tab" aria-selected={x.id === p.id} className={'pl-chip' + (x.id === p.id ? ' on' : '')}
+        onPointerDown={e => chipDown(e, x)} onPointerMove={chipMove} onPointerUp={chipLet} onPointerLeave={chipLet} onPointerCancel={chipLet}
+        onContextMenu={e => e.preventDefault()} onClick={() => chipTap(x)}>
         <span className="pl-dots">{[...new Set(x.days.filter(d => d !== REST && routineOf(d)))].slice(0, 3).map(d => <i key={d} style={{ '--dc': routineColor(S, d) }} />)}</span>
         {x.name}{x.active && <span className="run" aria-label={t('Running now')} />}
       </button>)}
@@ -347,8 +374,8 @@ export default function PlanDial() {
       </div>
       {sessions.length > 0 ? <>
         <div className="pl-lenhint">{tn('{0} workout', '{0} workouts', c.days.length)} · {tn('{0} day of rest', '{0} days of rest', Math.max(0, WEEK - new Set(c.days.map(d => d.at)).size))}</div>
-        <Dial key={p.id} S={S} p={p} today={today} running={running} shift={shift} setShift={setShift} onMove={moveDay} />
-        {running && slotDate(c, WEEK - 1, ref) < today
+        <Dial key={p.id} S={S} p={p} today={today} running={running} kept={kept} shift={shift} setShift={setShift} onMove={moveDay} />
+        {kept && slotDate(c, WEEK - 1, ref) < today
           ? <div className="pl-over">{t('This week is over and stays as it went.')}</div>
           : <div className="pl-tools">
               {[['even', 'target', t('Evenly')], ['row', 'list', t('In a row')], ['earlier', 'chevronLeft', t('Earlier')], ['later', 'chevronRight', t('Later')]].map(([k, icon, label]) =>
@@ -361,7 +388,7 @@ export default function PlanDial() {
               <button className="pl-btn" onClick={addMenu}><Icon name="plus" />{t('Day')}</button></>
           : p.id === activeId && mode === 'rotation'
             ? <><span className="note">{t('Days run in order now, without dates.')}</span><button className="pl-btn" onClick={start}><Icon name="calendar" />{t('Put on dates')}</button></>
-            : <><span className="note">{coachWeek ? t('A coach runs this week. Starting the program replaces it.') : t('Start it and it runs from this week.')}</span>
+            : <><span className="note">{coachWeek ? t('A coach runs this week. Starting the program replaces it.') : t('Hold its tab or tap it twice to run it.')}</span>
                 <button className="pl-btn" onClick={start} disabled={!sessions.length}><Icon name="play" />{t('Start')}</button></>}
       </div>
     </section>
