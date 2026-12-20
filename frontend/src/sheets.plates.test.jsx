@@ -149,8 +149,7 @@ describe('plate loading editor', () => {
   it('a machine can be made a single stack with its own base weight', () => {
     act(() => barWeightSheet(LEG_PRESS))
     const host = mountTopSheet()
-    // Fork: a lever machine loads per side by default (plates on its horns, lib/plates.js).
-    expect(segButton(host, 'Per side').classList.contains('on')).toBe(true)
+    expect(segButton(host, 'Off').classList.contains('on')).toBe(true)
     act(() => segButton(host, 'Single stack').click())
     expect(S().loadKind[LEG_PRESS]).toEqual(stamped('single'))
     const st = stepperOf(host, 'Base weight (lb)')

@@ -195,9 +195,6 @@ export function loadKindFor(S, cfgOrId) {
   const own = loadKindOf(S?.loadKind?.[cfg.id])
   if (own) return own
   if (usesBar(ex)) return 'pairs'
-  // Fork: a lever machine takes plates on its two horns, no bar (the owner's chest press). Not an
-  // assisted one, whose weight is help, and not one whose own stack is listed (S.stackWeights).
-  if (ex?.eq === 'leverage machine' && !isAssisted(ex) && !stackOf(S, ex.id).length) return 'pairs'
   if (ex?.eq === 'band' || ex?.eq === 'resistance band') return 'none'
   if (SINGLE_EQ.has(ex?.eq) || isBw(cfg)) return 'single'
   return 'none'
@@ -234,6 +231,20 @@ export function rowLoad(kind, weight, base, inv) {
   const stock = kind === 'single' ? (inv || []).map(p => ({ ...p, n: p.n * 2 })) : inv
   const { plates, missing } = plateStack(perSide, stock)
   return { kind, barOnly: false, perSide, plates, missing }
+}
+
+/**
+ * Fork: a lever machine is plate-loaded on two horns (a chest press) or runs on a pin stack (a pec
+ * deck), and the catalogue cannot tell which. Until you say so for the exercise, the workout screen
+ * asks once; true while it should. Not for an assisted machine, whose weight is help, nor one with
+ * its own stack listed (S.stackWeights), nor once S.loadKind holds a choice for it.
+ */
+export function asksLoadKind(S, cfgOrId) {
+  const id = typeof cfgOrId === 'string' ? cfgOrId : cfgOrId?.id
+  const ex = exOf(id)
+  if (ex?.eq !== 'leverage machine' || isAssisted(ex)) return false
+  if (loadKindOf(S?.loadKind?.[id])) return false
+  return !stackOf(S, id).length
 }
 
 // Fork: the weight is built from the plates you put on, left and right (the plate screen of the

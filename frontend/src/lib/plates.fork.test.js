@@ -1,27 +1,33 @@
 // Fork: the weight is built from the plates you put on, left and right, instead of the plates
-// being worked out from a typed weight. A plate-loaded lever machine loads per side with no bar.
+// being worked out from a typed weight. A lever machine is asked once: plates or a pin stack.
 import { describe, expect, test } from 'vitest'
 import { EXDB } from './exercises-data.js'
-import { loadKindFor, platesOfSet, withSetPlates, baseWeightFor } from './plates.js'
+import { loadKindFor, platesOfSet, withSetPlates, baseWeightFor, asksLoadKind } from './plates.js'
 
 const lever = EXDB.find(e => e.eq === 'leverage machine' && !/assist/i.test(e.n)).id
 const assisted = EXDB.find(e => e.eq === 'leverage machine' && /assist/i.test(e.n)).id
+const barbell = EXDB.find(e => e.eq === 'barbell').id
 const INV = [{ w: 20, n: 6 }, { w: 10, n: 6 }, { w: 5, n: 6 }, { w: 2.5, n: 6 }, { w: 1.25, n: 6 }]
 
 describe('lever machines', () => {
-  test('a plate-loaded lever machine loads per side and has no bar', () => {
-    expect(loadKindFor({}, lever)).toBe('pairs')
-    expect(baseWeightFor({}, lever)).toBe(0)
+  test('some take plates, some run on a stack: nothing is assumed, the screen asks once', () => {
+    expect(loadKindFor({}, lever)).toBe('none')
+    expect(asksLoadKind({}, lever)).toBe(true)
+    expect(asksLoadKind({}, { id: lever, sets: 3 })).toBe(true)
   })
-  test('an assisted machine stays off plates: its weight is help, not load', () => {
-    expect(loadKindFor({}, assisted)).toBe('none')
+  test('once answered it is not asked again, either way', () => {
+    expect(asksLoadKind({ loadKind: { [lever]: { kind: 'pairs', _ts: 1 } } }, lever)).toBe(false)
+    expect(asksLoadKind({ loadKind: { [lever]: { kind: 'none', _ts: 1 } } }, lever)).toBe(false)
   })
-  test('a lever machine with its own weight stack listed loads from the stack', () => {
-    const S = { stackWeights: { [lever]: { unit: 'kg', weights: [5, 10, 15], _ts: 1 } } }
-    expect(loadKindFor(S, lever)).toBe('none')
+  test('answered plates: per side with no bar', () => {
+    const S = { loadKind: { [lever]: { kind: 'pairs', _ts: 1 } } }
+    expect(loadKindFor(S, lever)).toBe('pairs')
+    expect(baseWeightFor(S, lever)).toBe(0)
   })
-  test('your own choice still wins', () => {
-    expect(loadKindFor({ loadKind: { [lever]: { kind: 'none', _ts: 1 } } }, lever)).toBe('none')
+  test('not asked for an assisted machine, a listed stack, or anything not a lever machine', () => {
+    expect(asksLoadKind({}, assisted)).toBe(false)
+    expect(asksLoadKind({ stackWeights: { [lever]: { unit: 'kg', weights: [5, 10], _ts: 1 } } }, lever)).toBe(false)
+    expect(asksLoadKind({}, barbell)).toBe(false)
   })
 })
 
