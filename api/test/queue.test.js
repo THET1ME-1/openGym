@@ -66,6 +66,17 @@ test('circle: a week of its own and the weeks before a change keep their days, a
   assert.equal(effectiveRoutineId(S, '2026-09-29'), 'r1'); // back to the week of now
 });
 
+test('circle: days kept for weeks still to come follow a day added to the program, the past ones do not, as in the app', () => {
+  const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const monday = new Date(); monday.setHours(12, 0, 0, 0); monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+  const day = n => { const d = new Date(monday); d.setDate(d.getDate() + n); return iso(d); };
+  const S = { ...base, scheduleMode: 'cycle', activeProgramId: 'p', programs: [{ id: 'p', days: ['r1', 'r2'] }],
+    cycles: { p: { length: 7, start: '2024-01-01', days: [{ id: 'r1', at: 0 }, { id: 'r2', at: 2 }],
+      before: [{ until: day(0), days: [{ id: 'r1', at: 0 }] }, { until: day(14), days: [{ id: 'r1', at: 0 }] }] } } };
+  assert.equal(effectiveRoutineId(S, day(-6)), null); // last week, as it went
+  assert.equal(effectiveRoutineId(S, day(8)), 'r2');  // next week: the day added takes the first free day
+});
+
 test('circle: a week started mid-week is read on its weekdays, as in the app', () => {
   const S = { ...base, scheduleMode: 'cycle', activeProgramId: 'p',
     cycles: { p: { length: 7, start: '2026-09-09', days: [{ id: 'r1', at: 0 }, { id: 'r2', at: 2 }] } } };

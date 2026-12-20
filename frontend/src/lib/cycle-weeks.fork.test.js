@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { activateCycle, moveCycleDay, arrangeCycle, cycleOf, weekOf, cycleIdsOn, addDays, settleCycle } from './cycle.js'
 import { dayState } from './home-calendar.js'
+import { addDayToProgram, setProgramDays, placeCopyNextTo } from './programs.js'
 
 // Fork (owner, 20.12.2026): "if I change the days in the plan, why do they change everywhere, even
 // the workouts already past?" A change to the week asks which weeks it is for, this one only or
@@ -31,6 +32,72 @@ const EDITS = [
   ['earlier', (s, o) => arrangeCycle(s, 'p', 'earlier', o.week, o)],
   ['later', (s, o) => arrangeCycle(s, 'p', 'later', o.week, o)],
 ]
+
+// Changes to the program's days (Plan's "+ Day", "Remove from program", moving and copying a day)
+const DAY_EDITS = [
+  ['a day added', s => { s.routines.push({ id: 'ex', name: 'Extra', ex: [] }); addDayToProgram(s, 'p', 'ex', TODAY) }],
+  ['a day taken out', s => setProgramDays(s, 'p', ['up', 'fl'], TODAY)],
+  ['a day copied next to another', s => { s.routines.push({ id: 'lg2', name: 'Legs 2', ex: [] }); placeCopyNextTo(s, 'lg', 'lg2', TODAY) }],
+]
+
+describe('a change to the program\'s days leaves the days already past alone', () => {
+  for (const [name, edit] of DAY_EDITS) {
+    it(name, () => {
+      const s = running()
+      const past = pastOf(s)
+      edit(s)
+      expect(pastOf(s)).toEqual(past)
+      // Plan writes the week back once as it reads it; the past stays, and the next read is the same
+      settleCycle(s, 'p', TODAY)
+      expect(pastOf(s)).toEqual(past)
+      expect(settleCycle(s, 'p', TODAY)).toBe(false)
+    })
+  }
+
+  it('a day added comes on a day still ahead this week, and on the weeks after', () => {
+    const s = running()
+    s.routines.push({ id: 'ex', name: 'Extra', ex: [] })
+    addDayToProgram(s, 'p', 'ex', TODAY)
+    const thisWeek = range('2026-12-17', 4).map(iso => at(s, iso))
+    expect(thisWeek).toContain('ex')
+    expect(range('2026-12-21', 7).map(iso => at(s, iso))).toContain('ex')
+  })
+
+  it('a day taken out leaves the days ahead, this week and after', () => {
+    const s = running()
+    setProgramDays(s, 'p', ['up', 'fl'], TODAY)
+    expect(range('2026-12-17', 25).map(iso => at(s, iso))).not.toContain('lg')
+    expect(at(s, '2026-12-16')).toBe('lg')   // Wednesday, already past, stays as it went
+  })
+
+  it('a change "this week and after" from a later week still follows a day added now', () => {
+    const s = running()
+    moveCycleDay(s, 'p', 2, 5, '2026-12-28', { week: '2026-12-28', today: TODAY, scope: 'on' })
+    s.routines.push({ id: 'ex', name: 'Extra', ex: [] })
+    addDayToProgram(s, 'p', 'ex', TODAY)
+    expect(range('2026-12-21', 7).map(iso => at(s, iso))).toContain('ex')
+    expect(range('2026-12-28', 7).map(iso => at(s, iso))).toContain('ex')
+  })
+})
+
+describe('switching programs', () => {
+  it('there and back the same day leaves every date as it was', () => {
+    const s = running()
+    s.programs.push({ id: 'q', name: 'Q', days: ['fl'] })
+    const all = kinds(s)
+    activateCycle(s, 'q', TODAY)
+    activateCycle(s, 'p', TODAY)
+    expect(kinds(s)).toEqual(all)
+  })
+
+  it('back another day, the program counts from that day', () => {
+    const s = running()
+    s.programs.push({ id: 'q', name: 'Q', days: ['fl'] })
+    activateCycle(s, 'q', '2026-12-15')
+    activateCycle(s, 'p', TODAY)
+    expect(s.cycles.p.from).toBe(TODAY)
+  })
+})
 
 describe('a change to the week leaves the days already past alone', () => {
   for (const [name, edit] of EDITS) {

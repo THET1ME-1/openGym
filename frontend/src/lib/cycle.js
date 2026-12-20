@@ -139,8 +139,13 @@ export function activateCycle(s, id, today) {
   if (!Array.isArray(s.programs)) s.programs = programsOf(s).map(p => ({ id: p.id, name: p.name, emoji: p.emoji, days: [...p.days] }))
   // Fork (owner, 20.12.2026): a program started counts from that day, the running one keeps its day
   const runs = s.scheduleMode === 'cycle' && s.activeProgramId === id
+  // The program left marks the day (`to`): picked again the same day, it goes on where it was
+  const was = s.scheduleMode === 'cycle' && s.activeProgramId && !runs ? s.activeProgramId : null
+  if (was && programsOf(s).some(p => p.id === was)) edit(s, was, today).to = today
   const c = edit(s, id, today)
-  if (!runs || !c.from) c.from = today
+  const back = !runs && c.from && c.to === today
+  if (!runs && !back) c.from = today
+  delete c.to
   stopPass(s, today)
   s.activeProgramId = id
   s.scheduleMode = 'cycle'

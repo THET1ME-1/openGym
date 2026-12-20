@@ -194,11 +194,20 @@ export function runningCycle(S) {
   // A program this copy holds no days for at all (gone, or not synced yet): the week as saved
   if (!Array.isArray(raw)) return { ...week, ...extras };
   const out = { ...followProgram(week, order), ...extras };
-  // A week of its own from this week on follows the program's days as the week of now does
+  // The weeks still to come follow the program's days as the week of now does: this week from
+  // today on only; a week already past, or days kept for weeks some of which are past, stay
+  const today = isoOf(new Date());
+  const lo = ((between(out.start, today) % WEEK) + WEEK) % WEEK;
+  const d0 = noonOf(today); d0.setDate(d0.getDate() - lo);
+  const first = isoOf(d0);
+  if (out.before) {
+    out.before = out.before.map((b, i) => {
+      const after = i ? extras.before[i - 1].until : null;
+      return after && after >= first ? { until: b.until, days: followProgram({ ...out, days: b.days }, order).days } : b;
+    });
+  }
   if (out.weeks) {
-    const now = noonOf(isoOf(new Date())); now.setDate(now.getDate() - (((between(out.start, isoOf(now)) % WEEK) + WEEK) % WEEK));
-    const first = isoOf(now);
-    out.weeks = Object.fromEntries(Object.entries(out.weeks).map(([k, d]) => [k, k >= first ? followProgram({ ...out, days: d }, order).days : d]));
+    out.weeks = Object.fromEntries(Object.entries(out.weeks).map(([k, d]) => [k, k < first ? d : followProgram({ ...out, days: d }, order, k === first ? lo : 0).days]));
   }
   return out;
 }
@@ -253,16 +262,19 @@ function asWeek(S, c, ref) {
 
 // The saved week kept in step with the program's days: a day taken out leaves, a day added
 // takes the first free day, with every day taken it shares the one with the fewest.
-function followProgram(c, order) {
+// Fork: with `lo` (this week, today's day of it) the days before it stay as they went, a day
+// added goes on a day from `lo` on (frontend lib/cycle-core.js followProgram, the same rules)
+function followProgram(c, order, lo = 0) {
   const left = order.filter(d => d !== 'rest');
-  const kept = c.days.filter(d => { const i = left.indexOf(d.id); if (i < 0) return false; left.splice(i, 1); return true; });
+  const kept = c.days.filter(d => { const i = left.indexOf(d.id); if (i >= 0) left.splice(i, 1); return i >= 0 || d.at < lo; });
   const count = Array(WEEK).fill(0);
   kept.forEach(d => { count[d.at]++; });
+  const open = count.slice(lo);
   for (const id of left) {
-    let at = count.indexOf(0);
-    if (at < 0) at = count.indexOf(Math.min(...count));
-    count[at]++;
-    kept.push({ id, at });
+    let k = open.indexOf(0);
+    if (k < 0) k = open.indexOf(Math.min(...open));
+    open[k]++;
+    kept.push({ id, at: lo + k });
   }
   return { length: WEEK, start: c.start, days: kept.map(d => ({ id: d.id, at: d.at })) };
 }

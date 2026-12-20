@@ -19,6 +19,7 @@ import { DEFAULT_GLYPH } from './glyphs.js'
 import { copyRoutine, deleteRoutine } from './routines.js'
 import { REST, saveRotation, scheduleModeOf, startPass, stopPass } from './rotation.js'
 import { queueOf } from './queue.js'
+import { holdPast } from './cycle-core.js'
 
 const MIGRATED_ID = 'main'
 
@@ -110,6 +111,8 @@ export function setProgramDays(s, id, days, today = todayISO(), now = Date.now()
   ensurePrograms(s, fallbackName)
   const program = find(s, id)
   if (!program) return
+  // Fork: a program running on dates keeps the weeks already past as they went (lib/cycle-core.js)
+  holdPast(s, id, today)
   program.days = [...days]
   if (s.activeProgramId !== id) return
   const running = scheduleModeOf(s) === 'rotation'

@@ -101,16 +101,19 @@ export function defaultCycle(S, days) {
  * day added (made without any weekday) takes the first free day of the week, and with every day
  * taken it shares the one with the fewest.
  */
-export function followProgram(c, days) {
+export function followProgram(c, days, lo = 0) {
   const left = days.filter(d => d !== 'rest')
-  const kept = c.days.filter(d => { const i = left.indexOf(d.id); if (i < 0) return false; left.splice(i, 1); return true })
+  // Fork: with `lo` (this week, today's day of it) the days before it are as they went: they stay,
+  // a day taken out of the program as well, and a day added goes on a day from `lo` on
+  const kept = c.days.filter(d => { const i = left.indexOf(d.id); if (i >= 0) left.splice(i, 1); return i >= 0 || d.at < lo })
   const count = Array(WEEK).fill(0)
   kept.forEach(d => { count[d.at]++ })
+  const open = count.slice(lo)
   for (const id of left) {
-    let at = count.indexOf(0)
-    if (at < 0) at = count.indexOf(Math.min(...count))
-    count[at]++
-    kept.push({ id, at })
+    let k = open.indexOf(0)
+    if (k < 0) k = open.indexOf(Math.min(...open))
+    open[k]++
+    kept.push({ id, at: lo + k })
   }
   return { length: WEEK, start: c.start, days: kept.map(d => ({ id: d.id, at: d.at })) }
 }
@@ -165,16 +168,26 @@ export function circleOf(S, id, ref = isoOf(new Date())) {
   const days = programDays(S, id)
   const stored = S?.cycles?.[id]
   const from = fromOf(S, id)
+  const to = typeof stored?.to === 'string' && ISO.test(stored.to) ? stored.to : null
   const extras = extrasOf(stored, ids)
-  // Fork: a week of its own from this week on follows the program's days as the week of now does
-  // (a day taken out leaves it, a day added takes a free day); one already past stays as it went
+  // Fork: the weeks still to come follow the program's days as the week of now does (a day taken
+  // out leaves them, a day added takes a free day); this week from today on only; a week already
+  // past, or days kept for weeks some of which are past, stay as they went (holdPast keeps those
+  // apart before the program's days change)
   const extend = (c, follow) => {
     const out = { ...c }
     if (from) out.from = from
-    if (extras.before) out.before = extras.before
+    if (to) out.to = to
+    const now = weekStartOf(c, ref), lo = slotOf(c, ref)
+    if (extras.before) {
+      out.before = extras.before.map((b, i) => {
+        const after = i ? extras.before[i - 1].until : null
+        return follow && after && after >= now ? { until: b.until, days: followProgram({ ...c, days: b.days }, days).days } : b
+      })
+    }
     if (extras.weeks) {
-      const now = weekStartOf(c, ref)
-      out.weeks = Object.fromEntries(Object.entries(extras.weeks).map(([k, d]) => [k, follow && k >= now ? followProgram({ ...c, days: d }, days).days : d]))
+      out.weeks = Object.fromEntries(Object.entries(extras.weeks).map(([k, d]) => [k,
+        !follow || k < now ? d : followProgram({ ...c, days: d }, days, k === now ? lo : 0).days]))
     }
     return out
   }
@@ -185,6 +198,30 @@ export function circleOf(S, id, ref = isoOf(new Date())) {
   const known = (id === S?.activeProgramId && Array.isArray(S?.rotation?.sequence))
     || (Array.isArray(S?.programs) ? S.programs : []).some(p => p?.id === id && Array.isArray(p.days))
   return extend(known ? followProgram(saved, days) : saved, known)
+}
+
+const copyDays = days => days.map(d => ({ id: d.id, at: d.at }))
+
+/**
+ * Fork (owner, 20.12.2026): called on the draft `s` just before the running program's days change
+ * (lib/programs.js setProgramDays). The weeks before this one get days of their own (`before`) and
+ * this week its own (`weeks`), so the change reaches only what is still to come: circleOf follows
+ * the program's days from today on and leaves those alone. True when it wrote.
+ */
+export function holdPast(s, id, today) {
+  if (s?.scheduleMode !== 'cycle' || s.activeProgramId !== id) return false
+  const c = circleOf(s, id, today)
+  const now = weekStartOf(c, today)
+  const before = [...(c.before || [])]
+  if (!before.some(b => b.until === now)) {
+    before.push({ until: now, days: copyDays(weekDays({ ...c, weeks: null }, addDays(now, -WEEK))) })
+    before.sort((a, b) => a.until.localeCompare(b.until))
+  }
+  const weeks = { ...(c.weeks || {}) }
+  if (!weeks[now]) weeks[now] = copyDays(weekDays(c, now))
+  if (!s.cycles || typeof s.cycles !== 'object') s.cycles = {}
+  s.cycles[id] = { ...c, before, weeks: Object.fromEntries(Object.keys(weeks).sort().map(k => [k, weeks[k]])) }
+  return true
 }
 
 /** The running program's circle, or null when no circle runs. */
