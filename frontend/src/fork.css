@@ -407,21 +407,34 @@ body.wf-on.resting #app,body.wf-on.no-tabbar.resting #app{padding-bottom:calc(24
 .halo .icn-fill.h{display:none}
 .halo .icn-fill.f{color:color-mix(in oklab,var(--dc) 68%,var(--on-cal))}
 
-/* A day's colour and icon on one sheet (components/DayLookSheet.jsx): the day as it looks on top,
-   the palette in one scrolling row, the icons by group, the one picked in the day's colour */
-.dlook-h{display:flex;align-items:center;gap:12px;margin-bottom:12px}
-.dlook-h .gl{width:52px;height:52px;border-radius:50%;background:var(--dc);color:var(--on-cal);display:grid;place-items:center;font-size:24px;flex:none;transition:background-color .3s var(--ease-h)}
-.dlook-h h3{margin:0;font:500 22px/1.15 Jost,system-ui,sans-serif;letter-spacing:-.01em;min-width:0;overflow-wrap:anywhere}
-.dlook-s{padding:0 2px 8px}
-.dlook .pal{display:flex;flex-wrap:nowrap;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 16px;padding:4px 16px 6px}
+/* A day's colour and icon, a screen of its own (components/DayLookSheet.jsx): the day as it looks
+   on top, the palette in one row, the groups in one row of tabs, a big grid of the group picked */
+.dlook{padding-bottom:24px}
+/* the page pads 8px; the day, the labels and the grid sit 16px in, the two rows run to the edges */
+.dlook>:not(.pg-head){margin-inline:8px}
+.dlook>.pal,.dlook>.dlook-tabs{margin-inline:-8px;padding-inline:16px}
+.dlook-ok{flex:none;min-height:48px;padding:0 20px;border-radius:24px;background:var(--cal);color:var(--on-cal);font-weight:500}
+.dlook-day{display:flex;align-items:center;gap:14px;background:var(--surface);border-radius:28px;padding:14px;margin:4px 0 16px}
+.dlook-day .gl{width:76px;height:76px;border-radius:50%;background:var(--dc);color:var(--on-cal);display:grid;place-items:center;font-size:42px;flex:none;transition:background-color .3s var(--ease-h)}
+.dlook-day b{font:500 22px/1.15 Jost,system-ui,sans-serif;letter-spacing:-.01em;overflow-wrap:anywhere}
+.dlook-s{font-size:14px;color:var(--label-2);padding:0 2px 8px}
+.dlook .pal{display:flex;flex-wrap:nowrap;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -8px 18px;padding:4px 16px 6px}
 .dlook .pal::-webkit-scrollbar{display:none}
 .dlook .pal button{flex:none;width:48px;height:48px;border-radius:50%;background:var(--sw)}
-.dlook .pal button.on{box-shadow:0 0 0 3px var(--bg-el),0 0 0 5px var(--label)}
-.dlook-g{margin-bottom:14px}
-.dlook .glyph-cell.on{background:var(--dc);color:var(--on-cal)}
-.dlook .glyph-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
-.dlook .glyph-cell .icn{font-size:24px}
-@media (max-width:360px){.dlook .glyph-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.dlook .pal button.on{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--label)}
+.dlook-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -8px 14px;padding:0 16px}
+.dlook-tabs::-webkit-scrollbar{display:none}
+.dlook-tabs button{flex:none;min-height:44px;padding:0 16px;border-radius:22px;background:var(--surface);color:var(--label);font-size:15px;font-weight:500;white-space:nowrap;transition:background-color .25s var(--ease-h),color .25s var(--ease-h)}
+.dlook-tabs button small{font-size:13px;color:var(--label-2);margin-inline-start:6px}
+.dlook-tabs button.on{background:var(--label);color:var(--bg)}
+.dlook-tabs button.on small{color:inherit;opacity:.6}
+.dlook-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;animation:dlook-in .3s var(--ease-h)}
+.dlook-cell{aspect-ratio:1;border-radius:24px;background:var(--surface);color:var(--label);display:grid;place-items:center;font-size:36px;transition:background-color .2s var(--ease-h),transform .15s var(--ease-h)}
+.dlook-cell:active{transform:scale(.93)}
+.dlook-cell.on{background:var(--dc);color:var(--on-cal)}
+@keyframes dlook-in{from{opacity:0;transform:translateY(6px)}}
+@media (min-width:520px){.dlook-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){.dlook-grid{animation:none}}
 /* the day's own button on its screen: its colour and icon, the way in to change them */
 .hdr .iconbtn.day-look{background:var(--dc);color:var(--on-cal)}
 .lrow .day-sw{width:28px;height:28px;border-radius:50%;background:var(--dc);color:var(--on-cal);display:grid;place-items:center;font-size:15px;flex:none}
