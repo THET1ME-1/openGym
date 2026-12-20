@@ -2799,4 +2799,7 @@ export default {
   'Hold its tab or tap it twice to run it.': 'Maintenez son onglet ou touchez-le deux fois pour le lancer.',
   'Colour and icon': 'Couleur et icône',
   'Drive': 'Motivation',
+  'Sport': 'Sport',
+  'Food': 'Nourriture',
+  'Characters': 'Personnages',
 }

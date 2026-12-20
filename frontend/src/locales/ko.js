@@ -2799,4 +2799,7 @@ export default {
   'Hold its tab or tap it twice to run it.': '탭을 길게 누르거나 두 번 눌러 시작하세요.',
   'Colour and icon': '색과 아이콘',
   'Drive': '의욕',
+  'Sport': '스포츠',
+  'Food': '음식',
+  'Characters': '캐릭터',
 }

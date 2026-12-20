@@ -2799,4 +2799,7 @@ export default {
   'Hold its tab or tap it twice to run it.': 'Başlatmak için sekmesini basılı tutun ya da iki kez dokunun.',
   'Colour and icon': 'Renk ve simge',
   'Drive': 'Motivasyon',
+  'Sport': 'Spor',
+  'Food': 'Yemek',
+  'Characters': 'Karakterler',
 }

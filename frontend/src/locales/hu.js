@@ -2802,4 +2802,7 @@ export default {
   'Hold its tab or tap it twice to run it.': 'Tartsd nyomva a fülét, vagy koppints rá kétszer az indításhoz.',
   'Colour and icon': 'Szín és ikon',
   'Drive': 'Lendület',
+  'Sport': 'Sport',
+  'Food': 'Étel',
+  'Characters': 'Figurák',
 }

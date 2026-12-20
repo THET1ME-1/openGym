@@ -2796,4 +2796,7 @@ export default {
   'Hold its tab or tap it twice to run it.': 'Утримайте вкладку або натисніть на неї двічі, щоб запустити.',
   'Colour and icon': 'Колір і значок',
   'Drive': 'Настрій',
+  'Sport': 'Спорт',
+  'Food': 'Їжа',
+  'Characters': 'Персонажі',
 }

@@ -2810,4 +2810,7 @@ export default {
   'Hold its tab or tap it twice to run it.': 'กดแท็บค้างไว้หรือแตะสองครั้งเพื่อเริ่ม',
   'Colour and icon': 'สีและไอคอน',
   'Drive': 'แรงใจ',
+  'Sport': 'กีฬา',
+  'Food': 'อาหาร',
+  'Characters': 'ตัวละคร',
 }

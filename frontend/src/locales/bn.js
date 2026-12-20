@@ -2878,4 +2878,7 @@ export default {
   'Hold its tab or tap it twice to run it.': 'চালু করতে ট্যাবটি চেপে ধরুন বা দুবার ট্যাপ করুন।',
   'Colour and icon': 'রং ও আইকন',
   'Drive': 'উদ্দীপনা',
+  'Sport': 'খেলা',
+  'Food': 'খাবার',
+  'Characters': 'চরিত্র',
 }

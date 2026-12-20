@@ -2799,4 +2799,7 @@ export default {
   'Hold its tab or tap it twice to run it.': 'Przytrzymaj kartę lub stuknij ją dwa razy, aby uruchomić.',
   'Colour and icon': 'Kolor i ikona',
   'Drive': 'Motywacja',
+  'Sport': 'Sport',
+  'Food': 'Jedzenie',
+  'Characters': 'Postacie',
 }

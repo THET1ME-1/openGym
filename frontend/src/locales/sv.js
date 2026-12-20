@@ -2846,4 +2846,7 @@ export default {
   'Hold its tab or tap it twice to run it.': 'Håll in fliken eller tryck två gånger för att starta.',
   'Colour and icon': 'Färg och ikon',
   'Drive': 'Driv',
+  'Sport': 'Sport',
+  'Food': 'Mat',
+  'Characters': 'Figurer',
 }

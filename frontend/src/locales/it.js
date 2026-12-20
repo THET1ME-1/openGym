@@ -2799,4 +2799,7 @@ export default {
   'Hold its tab or tap it twice to run it.': 'Tieni premuta la scheda o toccala due volte per avviarlo.',
   'Colour and icon': 'Colore e icona',
   'Drive': 'Grinta',
+  'Sport': 'Sport',
+  'Food': 'Cibo',
+  'Characters': 'Personaggi',
 }

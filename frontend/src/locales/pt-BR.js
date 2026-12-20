@@ -1852,6 +1852,7 @@ export const PT_BR_OVERRIDES = {
   'Your first workout lands here as a bead.': 'Seu primeiro treino aparece aqui como uma conta.',
   'Change the plan for this day': 'Mudar o plano deste dia',
   'Missed': 'Perdido',
+  'Sport': 'Esporte',
 }
 
 export default { ...pt, ...PT_BR_OVERRIDES }

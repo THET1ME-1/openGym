@@ -2799,4 +2799,7 @@ export default {
   'Hold its tab or tap it twice to run it.': 'शुरू करने के लिए टैब दबाकर रखें या दो बार टैप करें।',
   'Colour and icon': 'रंग और आइकन',
   'Drive': 'जोश',
+  'Sport': 'खेल',
+  'Food': 'खाना',
+  'Characters': 'किरदार',
 }

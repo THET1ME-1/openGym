@@ -2803,4 +2803,7 @@ export default {
   'Hold its tab or tap it twice to run it.': 'Удержите вкладку или нажмите на неё дважды, чтобы запустить.',
   'Colour and icon': 'Цвет и значок',
   'Drive': 'Настрой',
+  'Sport': 'Спорт',
+  'Food': 'Еда',
+  'Characters': 'Персонажи',
 }

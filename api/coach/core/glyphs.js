@@ -12,9 +12,12 @@
 // What the picker offers today (fork, 20.12.2026: MingCute's icons, frontend/src/lib/mingcute.js).
 export const ROUTINE_GLYPHS = [
   'mcWeightlifting', 'mcBarbell', 'mcSquats', 'mcAbs', 'mcBody', 'mcFist', 'mcFlexibility', 'mcFoot',
-  'mcRun', 'mcRun2', 'mcTreadmill', 'mcRowing', 'mcBike', 'mcSwimming', 'mcJump', 'mcWalk', 'mcShoe',
-  'mcWarmUp', 'mcWarmUp2', 'mcWarmUp3', 'mcYoga', 'mcLotus', 'mcSleep', 'mcHeartbeat', 'mcHeartbeat2',
-  'mcFire', 'mcFlame', 'mcLightning', 'mcStopwatch', 'mcTrophy', 'mcMedal', 'mcTarget', 'mcMountain', 'mcRocket'
+  'mcRun', 'mcRun2', 'mcTreadmill', 'mcRowing', 'mcBike', 'mcEbike', 'mcSwimming', 'mcPool', 'mcJump', 'mcWalk', 'mcShoe',
+  'mcBasketball', 'mcFootball', 'mcSoccer', 'mcAmFootball', 'mcVolleyball', 'mcBaseball', 'mcPingpong', 'mcBadminton', 'mcSkateboard', 'mcSnowboard', 'mcSurf',
+  'mcWarmUp', 'mcWarmUp2', 'mcWarmUp3', 'mcCooldown', 'mcYoga', 'mcLotus', 'mcSleep', 'mcBed', 'mcHeartbeat', 'mcHeartbeat2', 'mcLungs', 'mcBrain', 'mcDrop', 'mcDroplets', 'mcTeacup', 'mcSun', 'mcLeaf', 'mcWave', 'mcBandage',
+  'mcApple', 'mcEgg', 'mcFriedEgg', 'mcBowl', 'mcGreens', 'mcFish', 'mcCup', 'mcCupcake', 'mcIceCream',
+  'mcFire', 'mcFlame', 'mcLightning', 'mcPower', 'mcBattery', 'mcStopwatch', 'mcTrophy', 'mcMedal', 'mcAward', 'mcTarget', 'mcFlag', 'mcMountain', 'mcRocket', 'mcStar', 'mcSparkles', 'mcDiamond', 'mcThumbUp', 'mcFirework',
+  'mcSkull', 'mcGhost', 'mcCat', 'mcDog', 'mcPaw', 'mcBird', 'mcDragonfly', 'mcPlanet', 'mcSword', 'mcShield'
 ];
 // What a routine may still hold: the keys of the pickers before, and the icons old emoji map onto.
 export const LEGACY_ROUTINE_GLYPHS = [

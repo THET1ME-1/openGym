@@ -14,12 +14,16 @@ export const DEFAULT_GLYPH = 'mcWeightlifting'
 // The picker offers glyphs that describe a TRAINING DAY — the split, the kit, or
 // the kind of session. Grouped, because a wall of loose icons is a hunt — you scan the group first.
 // Fork (owner, 20.12.2026: "too few icons, a different style"): MingCute's filled icons
-// (lib/mingcute.js), 34 of them; the first picker's 20 keys are read as their nearest one (OLD_KEYS).
+// (lib/mingcute.js), 86 of them ("is that all of them?"); the first picker's 20 keys are read as
+// their nearest one (OLD_KEYS).
 export const GLYPH_GROUPS = [
-  { key: 'Strength', items: ['mcWeightlifting', 'mcBarbell', 'mcSquats', 'mcAbs', 'mcBody', 'mcFist', 'mcFlexibility', 'mcFoot'] },
-  { key: 'Cardio',   items: ['mcRun', 'mcRun2', 'mcTreadmill', 'mcRowing', 'mcBike', 'mcSwimming', 'mcJump', 'mcWalk', 'mcShoe'] },
-  { key: 'Recovery', items: ['mcWarmUp', 'mcWarmUp2', 'mcWarmUp3', 'mcYoga', 'mcLotus', 'mcSleep', 'mcHeartbeat', 'mcHeartbeat2'] },
-  { key: 'Drive',    items: ['mcFire', 'mcFlame', 'mcLightning', 'mcStopwatch', 'mcTrophy', 'mcMedal', 'mcTarget', 'mcMountain', 'mcRocket'] },
+  { key: 'Strength',   items: ['mcWeightlifting', 'mcBarbell', 'mcSquats', 'mcAbs', 'mcBody', 'mcFist', 'mcFlexibility', 'mcFoot'] },
+  { key: 'Cardio',     items: ['mcRun', 'mcRun2', 'mcTreadmill', 'mcRowing', 'mcBike', 'mcEbike', 'mcSwimming', 'mcPool', 'mcJump', 'mcWalk', 'mcShoe'] },
+  { key: 'Sport',      items: ['mcBasketball', 'mcFootball', 'mcSoccer', 'mcAmFootball', 'mcVolleyball', 'mcBaseball', 'mcPingpong', 'mcBadminton', 'mcSkateboard', 'mcSnowboard', 'mcSurf'] },
+  { key: 'Recovery',   items: ['mcWarmUp', 'mcWarmUp2', 'mcWarmUp3', 'mcCooldown', 'mcYoga', 'mcLotus', 'mcSleep', 'mcBed', 'mcHeartbeat', 'mcHeartbeat2', 'mcLungs', 'mcBrain', 'mcDrop', 'mcDroplets', 'mcTeacup', 'mcSun', 'mcLeaf', 'mcWave', 'mcBandage'] },
+  { key: 'Food',       items: ['mcApple', 'mcEgg', 'mcFriedEgg', 'mcBowl', 'mcGreens', 'mcFish', 'mcCup', 'mcCupcake', 'mcIceCream'] },
+  { key: 'Drive',      items: ['mcFire', 'mcFlame', 'mcLightning', 'mcPower', 'mcBattery', 'mcStopwatch', 'mcTrophy', 'mcMedal', 'mcAward', 'mcTarget', 'mcFlag', 'mcMountain', 'mcRocket', 'mcStar', 'mcSparkles', 'mcDiamond', 'mcThumbUp', 'mcFirework'] },
+  { key: 'Characters', items: ['mcSkull', 'mcGhost', 'mcCat', 'mcDog', 'mcPaw', 'mcBird', 'mcDragonfly', 'mcPlanet', 'mcSword', 'mcShield'] },
 ]
 export const GLYPHS = GLYPH_GROUPS.flatMap(g => g.items)
 
@@ -30,7 +34,7 @@ const OLD_KEYS = {
   dumbbell: 'mcBarbell', barbell: 'mcBarbell', kettlebell: 'mcWeightlifting', plate: 'mcBarbell', machine: 'mcRowing',
   figureRun: 'mcRun', bike: 'mcBike', swim: 'mcSwimming', boxing: 'mcFist', timer: 'mcStopwatch',
   stretch: 'mcYoga', moon: 'mcSleep', heart: 'mcHeartbeat', flame: 'mcFire', bolt: 'mcLightning',
-  trophy: 'mcTrophy', medal: 'mcMedal', crown: 'mcTrophy', flag: 'mcTarget', star: 'mcMedal', target: 'mcTarget', shield: 'mcFist',
+  trophy: 'mcTrophy', medal: 'mcMedal', crown: 'mcAward', flag: 'mcFlag', star: 'mcStar', target: 'mcTarget', shield: 'mcShield',
 }
 export const OLD_PICKER_KEYS = Object.keys(OLD_KEYS)
 

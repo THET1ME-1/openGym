@@ -2799,4 +2799,7 @@ export default {
   'Hold its tab or tap it twice to run it.': '长按或双击它的标签即可开始。',
   'Colour and icon': '颜色和图标',
   'Drive': '干劲',
+  'Sport': '运动',
+  'Food': '食物',
+  'Characters': '角色',
 }

@@ -2854,4 +2854,7 @@ export default {
   'Hold its tab or tap it twice to run it.': 'اضغط مطولًا على تبويبه أو انقر عليه مرتين لتشغيله.',
   'Colour and icon': 'اللون والأيقونة',
   'Drive': 'الحماس',
+  'Sport': 'رياضة',
+  'Food': 'طعام',
+  'Characters': 'شخصيات',
 }

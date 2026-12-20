@@ -2792,4 +2792,7 @@ export default {
   'Hold its tab or tap it twice to run it.': '長按或點兩下它的分頁即可開始。',
   'Colour and icon': '顏色和圖示',
   'Drive': '幹勁',
+  'Sport': '運動',
+  'Food': '食物',
+  'Characters': '角色',
 }
