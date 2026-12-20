@@ -1616,6 +1616,15 @@ describe('active exercise swap control', () => {
 })
 
 describe('workout focus view', () => {
+  // Fork (approved mockup): the sets are capsules, the one on screen lit, and the set's and the
+  // exercise's actions are one sheet behind More, in sections (the set's first).
+  const activeSet = () => container.querySelector('.focus-dots button.active')?.getAttribute('aria-label')
+  const sheetItems = section => {
+    const o = mocks.menuSheet.mock.calls.at(-1)[0]
+    const groups = (o.sections || [{ items: o.items }]).filter(Boolean)
+    return (section == null ? groups.flatMap(g => g.items) : groups[section].items).filter(Boolean)
+  }
+
   it('shows only the first incomplete set with its prescription and tactile controls', async () => {
     await mount([exercise('plain-bench', [true, false, false], {
       target: { mode: 'reps', reps: 5, repsMin: 3, weight: 60, restSec: 120 },
@@ -1623,32 +1632,29 @@ describe('workout focus view', () => {
 
     expect(container.querySelector('[data-testid="focus-view"]')).toBeTruthy()
     expect(container.querySelectorAll('[data-testid="focus-set"]').length).toBe(1)
-    expect(container.textContent).toContain('2/3')
-    expect(container.textContent).toContain('3–5 Reps')
-    expect(container.textContent).toContain('@ 60 kg')
-    expect(container.textContent).toContain('Rest 120s')
-    expect(buttonNamed('Previous set').disabled).toBe(false)
-    expect(buttonNamed('Next set').disabled).toBe(false)
+    expect(activeSet()).toBe('Set 2')
+    expect(container.querySelector('input[aria-label="Load (kg)"]').value).toBe('60')
+    expect(container.querySelector('input[aria-label="Reps"]').value).toBe('5')
+    expect(buttonNamed('Increase load').disabled).toBe(false)
+    expect(buttonNamed('Increase reps').disabled).toBe(false)
   })
 
-  it('moves with chevrons, dots, and Skip without completing a set', async () => {
+  it('moves between sets with the capsules without completing a set', async () => {
     await mount([exercise('plain-bench', [false, false, false])], 0, { active: { workoutView: 'focus' } })
 
-    await click(buttonNamed('Next set'))
-    expect(container.textContent).toContain('2/3')
+    await click(container.querySelector('button[aria-label="Set 2"]'))
+    expect(activeSet()).toBe('Set 2')
     await click(container.querySelector('button[aria-label="Set 3"]'))
-    expect(container.textContent).toContain('3/3')
-    await click(buttonNamed('Previous set'))
-    expect(container.textContent).toContain('2/3')
-    await click(buttonNamed('Skip set'))
-    expect(container.textContent).toContain('3/3')
+    expect(activeSet()).toBe('Set 3')
+    await click(container.querySelector('button[aria-label="Set 1"]'))
+    expect(activeSet()).toBe('Set 1')
     expect(mocks.S.active.entries[0].sets.every(set => !set.done)).toBe(true)
   })
 
   it('locks later Focus sets while keeping them inspectable', async () => {
     await mount([exercise('plain-bench', [false, false])], 0, { active: { workoutView: 'focus' }, effort: 'rpe' })
 
-    await click(buttonNamed('Next set'))
+    await click(container.querySelector('button[aria-label="Set 2"]'))
 
     expect(container.querySelector('[data-testid="focus-set"]').classList.contains('locked')).toBe(true)
     expect(container.textContent).toContain('Complete set 1 to edit this one.')
@@ -1661,12 +1667,12 @@ describe('workout focus view', () => {
     await mount([exercise('plain-bench', [false]), exercise('plain-row', [false])], 0, { active: { workoutView: 'focus' } })
 
     await click(buttonNamed('More'))
-    const pair = mocks.menuSheet.mock.calls.at(-1)[0].items.find(item => item?.label === 'Make superset with next')
+    const pair = sheetItems().find(item => item?.label === 'Make superset with next')
     expect(pair).toBeTruthy()
     await act(async () => { pair.onClick() })
     await rerender()
     expect(container.querySelector('.focus-superset')).toBeNull()
-    expect(container.querySelector('.focus-card .focus-superset-inline')).toBeTruthy()
+    expect(container.querySelector('.focus-view .focus-superset-inline')).toBeTruthy()
 
     await click(buttonNamed('Unpair'))
     await rerender()
@@ -1710,7 +1716,7 @@ describe('workout focus view', () => {
     expect(container.querySelector('[data-testid="focus-set"]').classList.contains('complete')).toBe(true)
     expect(buttonNamed('Increase load').disabled).toBe(true)
     expect(buttonNamed('Increase reps').disabled).toBe(true)
-    expect(container.querySelectorAll('[data-testid="focus-set"] .stp input:disabled')).toHaveLength(2)
+    expect(container.querySelectorAll('[data-testid="focus-set"] input:disabled')).toHaveLength(2)
     expect(buttonNamed('RPE').disabled).toBe(true)
   })
 
@@ -1746,6 +1752,11 @@ describe('workout focus view', () => {
       exercise('plain-row', [false]),
     ], 0, { active: { workoutView: 'focus' } })
 
+    // Fork: Done ticks one side at a time, left then right ("Done · Left", "Done · Right").
+    await click(buttonNamed('Complete set'))
+    expect(mocks.S.active.entries[0].sets[0].sides.L.done).toBe(true)
+    expect(mocks.S.active.entries[0].sets[0].sides.R.done).toBe(false)
+    await rerender()
     await click(buttonNamed('Complete set'))
 
     const set = mocks.S.active.entries[0].sets[0]
@@ -1786,8 +1797,8 @@ describe('workout focus view', () => {
       }],
     })], 0, { active: { workoutView: 'focus' } })
 
-    await click(buttonNamed('Set menu'))
-    await act(async () => { mocks.menuSheet.mock.calls.at(-1)[0].items[1].onClick() })
+    await click(buttonNamed('More'))
+    await act(async () => { sheetItems(0)[1].onClick() })
     await rerender()
     const left = container.querySelector('[data-focus-side="L"]')
     expect(left.textContent).toContain('Drop 1')
@@ -1795,8 +1806,8 @@ describe('workout focus view', () => {
     expect(mocks.S.active.entries[0].sets[0].sides.L.drops[0].w).toBe(18.5)
     expect(mocks.S.active.entries[0].sets[0].sides.R.drops[0].w).toBe(16)
 
-    await click(buttonNamed('Set menu'))
-    await act(async () => { mocks.menuSheet.mock.calls.at(-1)[0].items[2].onClick() })
+    await click(buttonNamed('More'))
+    await act(async () => { sheetItems(0)[2].onClick() })
     await rerender()
     const burstLeft = container.querySelector('[data-focus-side="L"]')
     expect(burstLeft.textContent).toContain('Drop 1')
@@ -1869,8 +1880,8 @@ describe('workout focus view', () => {
       target: { mode: 'cardio', min: 20, speed: 8 },
       sets: [{ min: 20, speed: 8, done: false }],
     })], 0, { active: { workoutView: 'focus' } })
-    await click(buttonNamed('Set menu'))
-    const rate = mocks.menuSheet.mock.calls.at(-1)[0].items.filter(Boolean).find(item => item.label === 'How hard it felt')
+    await click(buttonNamed('More'))
+    const rate = sheetItems().find(item => item.label === 'How hard it felt')
     expect(rate.sub).toBe('Not rated yet')
     await act(async () => { rate.onClick() })
     const [scale, , onPick, opts] = mocks.effortPickerSheet.mock.calls.at(-1)
@@ -1895,19 +1906,19 @@ describe('workout focus view', () => {
     expect(mocks.S.active.entries[0].sets[0].drops[0].w).toBe(47.5)
     expect(mocks.S.active.entries[0].sets[0].clusters[0].r).toBe(4)
     expect(mocks.S.active.entries[0].sets[0].r).toBe(9)
-    await click(buttonNamed('Set menu'))
-    const labels = mocks.menuSheet.mock.calls.at(-1)[0].items.filter(Boolean).map(item => item.label)
+    await click(buttonNamed('More'))
+    const labels = sheetItems(0).map(item => item.label)
     expect(labels).toEqual(['Mark as warm-up', 'Add drop set', 'Add burst', 'Taken to failure', 'Delete set'])
-    // Taken to failure toggles the mark, and the focus card shows its F.
-    await act(async () => { mocks.menuSheet.mock.calls.at(-1)[0].items.filter(Boolean).find(item => item.label === 'Taken to failure').onClick() })
+    // Taken to failure toggles the mark, and the screen says so.
+    await act(async () => { sheetItems(0).find(item => item.label === 'Taken to failure').onClick() })
     expect(mocks.S.active.entries[0].sets[0].failure).toBe(true)
     await rerender()
-    expect(container.querySelector('.focus-failure').textContent).toBe('F')
+    expect(container.querySelector('.focus-prescription').textContent).toContain('Taken to failure')
   })
 
   it('does not expose a Focus-only set note action', async () => {
     await mount([exercise('plain-bench', [false, false])], 0, { active: { workoutView: 'focus' } })
-    await click(buttonNamed('Next set'))
+    await click(container.querySelector('button[aria-label="Set 2"]'))
     expect(buttonNamed('Set note')).toBeNull()
   })
 
@@ -1920,7 +1931,7 @@ describe('workout focus view', () => {
     await click(buttonNamed('Complete set'))
     expect(mocks.S.active.entries[0].sets[0].done).toBe(true)
     expect(mocks.startRest).toHaveBeenCalledWith(90, expect.any(Number), { forSet: expect.any(Number) })
-    expect(container.textContent).toContain('2/2')
+    expect(activeSet()).toBe('Set 2')
 
     await click(buttonNamed('Complete set'))
     expect(mocks.S.active.entries[0].sets[1].done).toBe(true)
@@ -1985,7 +1996,7 @@ describe('workout focus view', () => {
     await rerender()
 
     expect(container.textContent).toContain('Round 2')
-    expect(container.textContent).toContain('2/2')
+    expect(activeSet()).toBe('Set 2')
   })
 
   it('clears a manually selected set when an uneven superset auto-selects the same entry', async () => {
@@ -2000,7 +2011,7 @@ describe('workout focus view', () => {
     await rerender()
 
     expect(container.textContent).toContain('Round 2')
-    expect(container.textContent).toContain('2/2')
+    expect(activeSet()).toBe('Set 2')
   })
 
   it('omits missing member sets from the superset sequence', async () => {
@@ -2030,7 +2041,7 @@ describe('workout focus view', () => {
     await click(container.querySelector('button[aria-label="Move up"]'))
     await rerender()
 
-    expect(container.textContent).toContain('1/3')
+    expect(activeSet()).toBe('Set 1')
   })
 
   it('clears an inspected set pointer before Focus swaps the exercise', async () => {
@@ -2039,13 +2050,13 @@ describe('workout focus view', () => {
     await click(container.querySelector('button[aria-label="Set 3"]'))
     await click(buttonNamed('More'))
     await act(async () => {
-      mocks.menuSheet.mock.calls.at(-1)[0].items.find(item => item?.label === 'Swap exercise').onClick()
+      sheetItems().find(item => item?.label === 'Swap exercise').onClick()
       mocks.S.active.entries[0] = exercise('plain-row', [true, false, false])
     })
     await rerender()
 
     expect(mocks.swapActiveWorkoutExercise).toHaveBeenCalledWith(0)
-    expect(container.textContent).toContain('2/3')
+    expect(activeSet()).toBe('Set 2')
   })
 
   it('clears an inspected set pointer before the Focus bottom swap button', async () => {
@@ -2059,7 +2070,7 @@ describe('workout focus view', () => {
     await rerender()
 
     expect(mocks.swapActiveWorkoutExercise).toHaveBeenCalledWith(0)
-    expect(container.textContent).toContain('2/3')
+    expect(activeSet()).toBe('Set 2')
   })
 })
 

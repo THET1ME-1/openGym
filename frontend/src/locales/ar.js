@@ -2835,4 +2835,9 @@ export default {
   'All {0}': 'الكل ({0})',
   'best': 'الأفضل',
   'Create “{0}”': 'إنشاء «{0}»',
+  'Both sides': 'كلا الجانبين',
+  'Each arm on its own': 'كل ذراع على حدة',
+  'How is it loaded?': 'كيف يُحمَّل الوزن؟',
+  'With plates': 'بالأقراص',
+  'With a pin stack': 'بمجموعة أوزان بمسمار',
 }

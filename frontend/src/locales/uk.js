@@ -2777,4 +2777,9 @@ export default {
   'All {0}': 'Усі {0}',
   'best': 'найкращий',
   'Create “{0}”': 'Створити «{0}»',
+  'Both sides': 'На обидва боки',
+  'Each arm on its own': 'Кожна рука окремо',
+  'How is it loaded?': 'Як навантажується вага?',
+  'With plates': 'З млинцями',
+  'With a pin stack': 'Зі стопкою',
 }

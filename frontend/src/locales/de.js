@@ -2800,4 +2800,9 @@ export default {
   'All {0}': 'Alle {0}',
   'best': 'Bestwert',
   'Create “{0}”': '„{0}“ erstellen',
+  'Both sides': 'Beide Seiten',
+  'Each arm on its own': 'Jeder Arm einzeln',
+  'How is it loaded?': 'Wie wird es beladen?',
+  'With plates': 'Mit Scheiben',
+  'With a pin stack': 'Mit Steckgewichten',
 }

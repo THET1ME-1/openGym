@@ -1,70 +1,127 @@
-/* One column no wider than the screen (#655): a grid track grows to its widest child's
-   min-content, and a long superset's dots or a long name pushed the whole card off the edge. */
-.focus-view{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
-.focus-superset-inline{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:12px;padding-bottom:12px;border-bottom:var(--hair) solid var(--sep);color:var(--acc);font-size:13px}
-.focus-superset-inline strong{min-width:0;font-weight:600;overflow-wrap:anywhere}
+/* Fork: the workout screen of the approved mockup, on the author's Focus layout (FocusView.jsx).
+   Jost, theme colours only, no outlines, no divider lines, no shadows. From the top: the exercise,
+   last time, the machine drawn, weight × reps, the sets as capsules, and at the thumb Done with the
+   rest in its place after a set.
+   One column no wider than the screen (#655): a grid track grows to its widest child's
+   min-content, and a long superset or a long name pushed the whole card off the edge. */
+.focus-view{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.focus-superset-inline{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:10px 12px;border-radius:24px;background:var(--surface);color:var(--acc);font-size:13px}
+.focus-superset-inline strong{min-width:0;font-weight:500;overflow-wrap:anywhere}
 .focus-superset-inline span{color:var(--label-2)}
 .focus-superset-inline .icn{font-size:14px}
-.focus-superset-inline .btn{min-height:32px;padding-inline:8px;color:var(--acc)}
-.focus-superset-nav{display:flex;margin-left:auto}
-.focus-superset-nav button{display:grid;place-items:center;width:44px;height:44px;color:var(--label-2)}
+.focus-superset-inline .btn{min-height:36px;padding-inline:10px;color:var(--acc)}
+.focus-superset-nav{display:flex;margin-left:auto;gap:4px}
+.focus-superset-nav button{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--surface-2);color:var(--label)}
 .focus-superset-nav button:disabled{opacity:.3}
-.focus-card{padding:16px;border-radius:var(--r-lg);background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--acc-line)}
-.focus-card-header{display:flex;align-items:center;gap:6px;padding-bottom:12px;border-bottom:var(--hair) solid var(--sep)}
-.focus-card-header h2{flex:1;min-width:0;overflow-wrap:anywhere;font-size:20px;line-height:1.2;text-transform:capitalize}
-.focus-warmup{font-size:16px}
-/* The set on screen is taken to failure: the same purple "F" the set rows wear. */
-.focus-failure{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 4px;border-radius:10px;background:var(--purple);color:#fff;font-size:12px;font-weight:700}
-.focus-context{display:grid;gap:5px;margin-top:10px}
-.focus-tags{display:flex;flex-wrap:wrap;gap:5px}
-.focus-note,.focus-last,.focus-guidance{color:var(--label-2);font-size:12px;line-height:1.35}
-.focus-note{padding-left:8px;border-left:var(--hair) solid var(--sep)}
-.focus-note.pinned{color:var(--yellow);display:flex;gap:5px;align-items:flex-start}
+
+.focus-card-header{display:flex;align-items:flex-start;gap:6px;padding:4px 4px 0}
+.focus-card-header h2{flex:1;min-width:0;overflow-wrap:anywhere;margin:0;font-size:25px;line-height:1.12;font-weight:500;letter-spacing:-.015em;text-wrap:pretty}
+.wf-meta{display:flex;flex-wrap:wrap;gap:4px 12px;padding:0 4px;margin-top:-4px}
+.wf-last{display:flex;align-items:center;gap:7px;min-height:32px;font-size:13.5px;color:var(--label-2);text-align:start}
+.wf-last .icn{font-size:15px;color:var(--acc);flex:none}
+.wf-last b{font-weight:400;color:var(--label);word-spacing:2px}
+.focus-guidance{display:flex;align-items:center;gap:6px;min-height:32px;font-size:13.5px;color:var(--acc);text-align:start}
+.focus-guidance .icn{font-size:14px}
+.focus-prescription{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.focus-prescription:empty{display:none}
+.focus-badge{display:inline-flex;align-items:center;gap:6px;max-width:100%;min-height:32px;padding:6px 12px;border-radius:16px;background:var(--surface);color:var(--label);font-size:13.5px;line-height:1.2}
+.focus-badge .icn{font-size:14px;flex:none;color:var(--acc)}
+.focus-badge.plan{white-space:normal}
+.focus-badge.warning{white-space:normal;color:var(--orange)}
+.focus-badge.warning .icn{color:var(--orange)}
+.focus-badge-action{margin-inline-start:4px;color:inherit;font-size:13.5px;font-weight:500;text-decoration:underline;text-underline-offset:2px}
+.wf-notes{display:grid;gap:4px;padding:0 4px}
+.focus-note{color:var(--label-2);font-size:13px;line-height:1.35}
+.focus-note.pinned{color:var(--yellow);display:flex;gap:6px;align-items:flex-start}
 .focus-note .icn{margin-top:1px;flex:none}
-.focus-guidance{display:flex;align-items:center;gap:5px;width:max-content;max-width:100%;text-align:left;color:var(--acc);font-weight:600}
-.focus-guidance .icn{font-size:13px}
-.focus-prescription{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:14px 0}
-.focus-badge{display:inline-flex;align-items:center;gap:5px;max-width:100%;min-height:30px;padding:6px 11px;border-radius:99px;background:var(--surface-2);color:var(--label);font-size:14px;font-weight:500;line-height:1.2;white-space:nowrap}
-.focus-badge .icn{font-size:13px;flex:none}
-.focus-progress{padding-inline:12px;background:var(--acc);color:var(--on-acc);font-weight:600}
-.focus-badge.plan{background:var(--acc-soft);color:var(--acc);white-space:normal}
-.focus-badge.warning{background:rgba(255,159,10,0.14);background:color-mix(in srgb,var(--orange) 14%,transparent);color:var(--orange);white-space:normal}
-.focus-badge .short{color:var(--orange)}
-.focus-badge-action{margin-inline-start:2px;color:inherit;font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:2px}
-.focus-set>.stp-w,.focus-side>.stp-w{margin-top:12px}
-.focus-set.complete .stp .num:disabled,.focus-set.locked .stp .num:disabled,.focus-set.complete .focus-timed strong,.focus-set.locked .focus-timed strong{color:color-mix(in srgb,var(--label) 48%,var(--surface))!important;-webkit-text-fill-color:color-mix(in srgb,var(--label) 48%,var(--surface))!important;opacity:1}
-/* No color-mix() before Safari 16.2; see index.css for why a color falls back this way. */
-@supports not (color: color-mix(in srgb, red 50%, blue)){.focus-set.complete .stp .num:disabled,.focus-set.locked .stp .num:disabled,.focus-set.complete .focus-timed strong,.focus-set.locked .focus-timed strong{color:var(--surface-3)!important;-webkit-text-fill-color:var(--surface-3)!important}}
-.focus-lock-note{margin:-4px 2px 2px;color:var(--label-2);font-size:12px;line-height:1.35}
-.focus-effort{width:100%;margin-top:16px}
-.focus-card>.btn.primary{margin-top:18px;min-height:48px}
-.focus-secondary{display:grid;grid-template-columns:1fr 44px;gap:8px;margin-top:8px}
-.focus-secondary>.iconbtn{width:44px;height:44px;border:1px solid var(--sep);border-radius:8px}
-.focus-skip{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border:1px solid var(--sep);border-radius:8px;color:var(--label)}
-.focus-pager{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px}
-.focus-pager>button{display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--sep);border-radius:50%;color:var(--label)}
-.focus-pager>button:disabled{opacity:.3}
-/* Many sets (a superset with warm-ups is easily nine) squeeze the dots, then wrap. A wrapping
-   row breaks at each item's basis before anything shrinks, so the basis is the 24px floor and
-   the dots grow back to 44px where there is room: with a 44px basis four sets already took two
-   rows on a 320px phone, and nine took three. */
-.focus-dots{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px}
-.focus-dots button{position:relative;flex:1 1 24px;min-width:24px;max-width:44px;height:44px}
-.focus-dots button::after{content:'';position:absolute;left:50%;top:50%;width:6px;height:6px;border-radius:50%;background:var(--label-3);transform:translate(-50%,-50%)}
-.focus-dots button.active::after{width:9px;height:9px;background:var(--acc)}
-.focus-dots button.done::after{box-shadow:0 0 0 2px var(--acc-line)}
-.focus-sides{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.focus-side{min-width:0;padding:10px;border-radius:var(--r);background:var(--surface-2)}
-.focus-side-header{display:flex;align-items:center;justify-content:space-between}
-.focus-side-check{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:var(--label-3)}
-.focus-side-check.done{background:var(--acc);color:var(--on-acc)}
-.focus-timed{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding:12px;border-radius:var(--r);background:var(--surface-2)}
-.focus-timed .btn{width:auto;min-width:120px}
-.focus-extras{display:grid;gap:8px;margin-top:12px}
-.focus-extra{display:grid;grid-template-columns:minmax(56px,auto) 1fr 1fr;align-items:end;gap:8px;padding:8px;border-radius:var(--r-sm);background:var(--surface-2)}
+
+/* what is on the machine */
+.wf-rig{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;min-height:150px;padding:6px 0;border-radius:28px;color:inherit;transition:background .2s cubic-bezier(.2,0,0,1)}
+button.wf-rig:active{background:var(--surface)}
+.wf-rig.empty{display:none}
+.wf-cap.focus-badge{display:block;background:none;min-height:0;padding:0 8px;font-size:13px;color:var(--label-2);white-space:normal;text-align:center}
+.wf-cap .short{color:var(--orange)}
+.wf-ask{padding:14px;border-radius:28px;background:var(--surface)}
+.wf-ask p{margin:0 4px 10px;font-size:15px;font-weight:500}
+.wf-ask>div{display:flex;gap:8px}
+.wf-ask button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 8px 14px;border-radius:22px;background:var(--surface-2);font-size:14px}
+.wf-ask .rig-stack{pointer-events:none;gap:3px}
+.wf-ask .rig-slab{height:12px}
+.wf-ask .rig-slab i{width:70px;height:12px}
+.wf-ask .rig-slab span,.wf-ask .rig-slab em{display:none}
+
+/* weight × reps */
+.wf-set{display:grid;gap:10px}
+.wf-vals{display:flex;align-items:flex-start;justify-content:center;gap:4px}
+.wf-v{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px}
+.wf-v>small{font-size:13px;color:var(--label-2)}
+.wf-step{display:flex;align-items:center;justify-content:center;gap:2px;max-width:100%}
+.wf-rb{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--surface);font-size:18px;color:var(--label)}
+.wf-rb:disabled{opacity:.35}
+.wf-big{min-width:0;width:2.7ch;padding:0;border:0;background:none;color:var(--label);font:500 clamp(40px,13vw,60px)/1 Jost,system-ui,sans-serif;letter-spacing:-.035em;text-align:center;outline:none}
+input.wf-big:focus{border-radius:14px;background:var(--surface)}
+button.wf-big{width:auto;padding:0 4px}
+.wf-big:disabled{color:var(--label);-webkit-text-fill-color:var(--label);opacity:1}
+.wf-set.complete .wf-big,.wf-set.locked .wf-big{color:var(--label-2);-webkit-text-fill-color:var(--label-2)}
+.wf-cardio{display:grid;gap:8px}
+.wf-halves{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wf-half{min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;border-radius:26px;transition:background .3s cubic-bezier(.2,0,0,1),opacity .3s}
+.wf-half.now{background:var(--surface)}
+.wf-half.ok{opacity:.55}
+.wf-half h4{margin:0;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:500;color:var(--label-2)}
+.wf-half h4 .icn{color:var(--acc)}
+.wf-step.sm .wf-rb{width:36px;height:36px;font-size:16px;background:var(--surface-2)}
+.wf-step.sm .wf-big{font-size:clamp(30px,10vw,42px)}
+.wf-hw{font-size:14px;color:var(--label-2)}
+.focus-lock-note{margin:0 4px;color:var(--label-2);font-size:13px;line-height:1.35}
+.focus-effort{width:100%}
+.focus-extras{display:grid;gap:8px}
+.focus-extra{display:grid;grid-template-columns:minmax(56px,auto) 1fr 1fr;align-items:end;gap:8px;padding:8px;border-radius:20px;background:var(--surface)}
 .focus-extra .stp-l{font-size:11px}
-@media (max-width:400px){
-  .focus-sides{grid-template-columns:1fr}
+.focus-extra.side{width:100%;grid-template-columns:1fr;align-items:stretch;gap:6px;background:var(--surface-2)}
+.focus-extra.side>span{font-size:12px;color:var(--label-2);text-align:center}
+.wf-untick{width:52px;height:52px;flex:none;color:var(--acc)}
+
+/* the sets: a capsule each, what is in it; done in the theme colour, the one on screen light;
+   many sets scroll sideways instead of running off the screen */
+.focus-dots{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;min-width:0;margin:0 -8px;padding:0 8px}
+.focus-dots::-webkit-scrollbar{display:none}
+.focus-dots button{flex:1 0 66px;height:52px;border-radius:26px;background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;line-height:1;color:var(--label-2);transition:background .35s cubic-bezier(.05,.7,.1,1),color .35s}
+.focus-dots button small{display:flex;align-items:center;gap:3px;font-size:11px;color:var(--label-3);white-space:nowrap}
+.focus-dots button small .icn{font-size:12px}
+.focus-dots button span{font-size:15px;font-weight:500;white-space:nowrap}
+.focus-dots button.done{background:var(--cal);color:var(--on-cal)}
+.focus-dots button.done small{color:rgba(var(--on-cal-rgb),.7)}
+.focus-dots button.active{background:var(--label);color:var(--bg)}
+.focus-dots button.active small{color:var(--bg);opacity:.65}
+.focus-dots button.add{flex:0 0 52px;border-radius:50%;background:none;font-size:18px;color:var(--label-3)}
+
+/* Done, and the rest in its place */
+.wf-act{display:flex;gap:8px;align-items:center}
+.wf-act .wf-opt{width:64px;height:64px;flex:none}
+.wf-go.hm-go{flex:1;min-width:0;height:64px;border-radius:32px;gap:14px;padding:0 22px 0 8px;font-size:18px;justify-content:flex-start}
+.wf-go.hm-go .pc{width:48px;height:48px;font-size:20px;flex:none}
+.wf-go.hm-go.was{background:var(--surface);color:var(--label)}
+.wf-go.hm-go.was .pc{background:var(--surface-3);color:var(--label)}
+.wf-go.hm-go:disabled{opacity:.45}
+.wf-rest{position:relative;flex:1;min-width:0;height:64px;border-radius:32px;background:var(--surface);display:flex;align-items:center;overflow:hidden;color:var(--label)}
+.wf-fill{position:absolute;inset:0;background:var(--cal);opacity:.24;transform-origin:left;transition:transform 1s linear;pointer-events:none}
+[dir="rtl"] .wf-fill{transform-origin:right}
+.wf-rest>button{position:relative}
+.wf-pm{flex:none;width:46px;height:64px;font-size:15px;color:var(--label-2);display:grid;place-items:center}
+.wf-mid{flex:1;min-width:0;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.wf-mid b{font-size:28px;font-weight:500}
+.wf-mid small{font-size:12px;color:var(--label-2);margin-top:3px}
+.wf-skip{flex:none;width:52px;height:52px;margin-inline-end:6px;border-radius:50%;background:var(--cal);color:var(--on-cal);display:grid;place-items:center;font-size:19px}
+.wf-rest.switch{justify-content:center}
+
+/* a side's own tick beside its name */
+.wf-sidechk{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--surface-2);color:var(--label-3);font-size:16px}
+.wf-sidechk.done{background:var(--cal);color:var(--on-cal)}
+.wf-half h4{gap:8px}
+
+@media (max-width:360px){
+  .wf-halves{gap:6px}
   .focus-extra{grid-template-columns:1fr 1fr}
   .focus-extra>span:first-child{grid-column:1/-1}
 }

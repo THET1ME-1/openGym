@@ -2780,4 +2780,9 @@ export default {
   'All {0}': 'Todos ({0})',
   'best': 'melhor',
   'Create “{0}”': 'Criar “{0}”',
+  'Both sides': 'Ambos os lados',
+  'Each arm on its own': 'Cada braço à parte',
+  'How is it loaded?': 'Como é carregado?',
+  'With plates': 'Com anilhas',
+  'With a pin stack': 'Com bloco de pesos',
 }

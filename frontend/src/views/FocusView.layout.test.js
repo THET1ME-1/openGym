@@ -12,17 +12,15 @@ const rule = sel => css.match(new RegExp(sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$
 describe('Focus mode stays on the screen (#655)', () => {
   it('keeps its one column no wider than the screen', () => {
     expect(rule('.focus-view')).toMatch(/grid-template-columns:minmax\(0,1fr\)/)
-    expect(rule('.focus-pager')).toMatch(/grid-template-columns:44px minmax\(0,1fr\) 44px/)
   })
 
-  it('squeezes and then wraps the set dots', () => {
-    expect(rule('.focus-dots')).toMatch(/flex-wrap:wrap/)
-    const dot = rule('.focus-dots button')
-    // a wrapping row breaks at the basis, before anything shrinks: the basis is the floor, and the
-    // dots grow back to 44px (in Chrome at 320px a 44px basis put four sets on two rows)
-    expect(dot).toMatch(/flex:1 1 24px/)
-    expect(dot).toMatch(/max-width:44px/)
-    expect(dot).not.toMatch(/(^|;)width:44px/)
+  // Fork: the sets are capsules with what is in each ("50 × 8"), as in the approved mockup. Many
+  // of them scroll sideways inside the screen instead of wrapping or pushing the card out.
+  it('keeps many set capsules inside the screen, scrolling sideways', () => {
+    const row = rule('.focus-dots')
+    expect(row).toMatch(/overflow-x:auto/)
+    expect(row).toMatch(/min-width:0/)
+    expect(rule('.focus-dots button')).toMatch(/flex:1 0 66px/)
   })
 
   it('breaks a long exercise or superset name instead of widening the card', () => {

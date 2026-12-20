@@ -2783,4 +2783,9 @@ export default {
   'All {0}': 'Mind ({0})',
   'best': 'legjobb',
   'Create “{0}”': '„{0}” létrehozása',
+  'Both sides': 'Mindkét oldalra',
+  'Each arm on its own': 'Mindkét kar külön',
+  'How is it loaded?': 'Hogyan terheled?',
+  'With plates': 'Tárcsákkal',
+  'With a pin stack': 'Súlyoszloppal',
 }

@@ -66,7 +66,8 @@ describe('Focus workout view', () => {
 
     const summary = container.querySelector('.focus-prescription')
     expect(summary.textContent).not.toContain('Plan:')
-    const plate = summary.querySelector('.focus-badge.plate')
+    // Fork: the plates are drawn on the bar, and the line under the drawing says them.
+    const plate = container.querySelector('.wf-rig .focus-badge.plate')
     expect(plate).toBeTruthy()
     expect(plate.textContent).toContain('25 per side')
     expect(container.querySelector('.plateline')).toBeNull()
@@ -85,7 +86,8 @@ describe('Focus workout view', () => {
     const plan = summary.querySelector('.focus-badge.plan')
     expect(plan).toBeTruthy()
     expect(plan.textContent).toBe('Plan: 3 × 5')
-    expect(summary.textContent).toContain('8 Reps')
+    // Fork: today's reps are the big number on screen, not a badge.
+    expect(container.querySelector('input[aria-label="Reps"]').value).toBe('8')
     expect(summary.textContent).not.toContain('today')
   })
 
@@ -118,7 +120,7 @@ describe('Focus workout view', () => {
     const sets = () => useStore.getState().S.active.entries[0].sets
     expect(sets()).toHaveLength(3)
     expect(sets()[2]).toMatchObject({ w: 95, r: 5, done: false })
-    expect(container.querySelectorAll('.focus-dots button')).toHaveLength(3)
+    expect(container.querySelectorAll('.focus-dots button[aria-label^="Set "]')).toHaveLength(3)
     expect(container.querySelector('.focus-dots button.active').getAttribute('aria-label')).toBe('Set 3')
     pick('Add warm-up set')
     expect(sets()).toHaveLength(4)
@@ -137,13 +139,8 @@ describe('Focus workout view', () => {
       sets: [{ w: 95, r: 5, done: false }],
     })
 
-    act(() => container.querySelector('button[aria-label="Set menu"]').click())
-    const sheet = useUI.getState().sheets.at(-1)
-    sheetContainer = document.createElement('div')
-    document.body.appendChild(sheetContainer)
-    sheetRoot = createRoot(sheetContainer)
-    act(() => sheetRoot.render(sheet.render(() => useUI.getState().closeSheet(sheet.id))))
-    const item = [...sheetContainer.querySelectorAll('.menu-item')]
+    // Fork: the set's options are in the one sheet with the exercise's.
+    const item = [...openMenu().querySelectorAll('.menu-item')]
       .find(el => el.querySelector('.tt')?.textContent === 'Add burst')
     act(() => item.click())
 

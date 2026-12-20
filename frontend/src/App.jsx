@@ -179,6 +179,12 @@ function Shell() {
   const lang = effectiveLang(S, config)
   // Fork: the English name in brackets is off unless switched on (Settings → Units and language)
   useEffect(() => { setLang(lang, S.enParens?.[baseLang(lang)] ?? false, S.enOnly?.[baseLang(lang)] === true) }, [lang, S.enParens, S.enOnly])
+  // Fork: the workout screen of the approved mockup is the Focus layout. Once per profile it becomes
+  // the workout view (S.forkFocus marks it done); Settings → Workout view changes it after that.
+  useEffect(() => {
+    if (!ready || S.forkFocus === 1) return
+    useStore.getState().update(s => { s.workoutView = 'focus'; s.forkFocus = 1 })
+  }, [ready, S.forkFocus])
   // Same shape as the language: a module-level display setting, pushed when it changes (#139).
   useEffect(() => { setWeightDecimals(S.wdec) }, [S.wdec])
   useEffect(() => { document.documentElement.lang = lang }, [langV, lang])

@@ -186,10 +186,51 @@ input[type=range]{accent-color:var(--acc)}
 .wprog i{background:var(--cal)}
 .wprog-row{height:14px}
 .chips.wchips{gap:6px;padding:5px 5px 6px}
-.wchip{min-width:40px;height:40px;padding:0 10px;border-radius:20px;font-size:15px;font-weight:500;background:none;box-shadow:inset 0 0 0 1.5px var(--surface-3)}
+/* filled, no rings (the owner: no outlines anywhere): still to do on the surface, the current one
+   light, done in the theme colour */
+.wchip{min-width:40px;height:40px;padding:0 10px;border-radius:20px;font-size:15px;font-weight:500;background:var(--surface);color:var(--label-2);box-shadow:none}
 .wchip.done{background:var(--cal);color:var(--on-cal);box-shadow:none}
-.wchip.cur{box-shadow:inset 0 0 0 1.5px var(--surface-3),0 0 0 2px var(--bg),0 0 0 4px var(--label);color:var(--label)}
-.wchip.done.cur{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--label)}
+/* part done: the bead half filled from the bottom, the way a glass fills */
+.wchip.partial{background:linear-gradient(to top,var(--cal) 50%,var(--surface) 50%);color:var(--label);box-shadow:none}
+.wchip.cur,.wchip.done.cur,.wchip.partial.cur{background:var(--label);color:var(--bg);box-shadow:none}
+.wf-hdr .hdr.whdr-bar>.hm-rb{width:48px;height:48px;font-size:20px}
+.wf-hdr .wchip{min-width:34px;height:34px;padding:0 8px;font-size:14px}
+.wf-hdr .chips.wchips{gap:4px}
+/* Focus layout head (Workout.jsx, approved mockup): leave, the chain of exercises with a + at
+   its end, the workout's menu; under them the day, the clock and the sets, quiet. */
+.wf-hdr .hdr.whdr-bar{gap:8px;margin:4px 0 6px;align-items:center}
+.wf-chain{flex:1;min-width:0;display:flex;align-items:center;justify-content:center}
+.wf-chain .chips.wchips{flex:0 1 auto;min-width:0;padding:4px 2px}
+.wf-add{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:18px;color:var(--label-3)}
+/* one quiet line: the day shrinks first, the clock, the sets and the weight stay whole, the
+   session's muscle map at its end */
+.wf-day{display:flex;align-items:center;gap:8px;min-height:36px;padding:0 6px 4px;font-size:13px;color:var(--label-2);white-space:nowrap}
+.wf-day>span{flex:none}
+.wf-day>span+span::before{content:'·';margin-inline-end:8px;color:var(--label-3)}
+.wf-day>.whdr-name{flex:0 1 auto;min-width:0;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:400;color:var(--label-2)}
+.wf-day>:last-child:not(span){margin-inline-start:auto;flex:none}
+/* a narrow phone keeps the day's name whole and leaves the weight so far to the finish */
+@media (max-width:380px){.wf-day>[data-session-volume]{display:none}}
+/* the author's menu sheet as tiles (sheets.jsx MenuSheet `tiles`): the workout screen's one sheet
+   for the set and the exercise. Rows of filled buttons by the length of their labels, the chosen
+   one in the theme colour, no hairlines, no ticks */
+.menu-tiles>h3{margin:4px 4px 6px!important;font-size:20px;font-weight:500}
+.menu-tiles .menu-group{margin-top:14px}
+.menu-tiles .menu-sec{padding:0 6px 8px;font-size:14px;font-weight:500}
+.menu-tiles .menu-list,#modal-root .menu-tiles .menu-list{display:flex;flex-direction:row;flex-wrap:wrap;gap:6px;background:none;padding:0;border-radius:0}
+.menu-tiles .menu-group.grouped .menu-item+.menu-item::before{display:none}
+.menu-tiles .menu-list .menu-item{flex:1 1 auto;width:auto;min-height:52px;padding:0 16px;gap:8px;border-radius:26px;background:var(--surface);justify-content:center;text-align:center}
+.menu-tiles .menu-list .menu-item .lrow-i{width:auto;height:auto;background:none;font-size:18px;color:var(--acc)}
+.menu-tiles .menu-list .menu-item .grow{flex:0 1 auto}
+.menu-tiles .menu-item .tt{font-size:14.5px;font-weight:400}
+.menu-tiles .menu-item .ss{display:none}
+.menu-tiles .menu-on{display:none}
+.menu-tiles .menu-list .menu-item:has(.menu-on.is-on){background:var(--cal);color:var(--on-cal)}
+.menu-tiles .menu-list .menu-item:has(.menu-on.is-on) .lrow-i{color:var(--on-cal)}
+.menu-tiles .menu-list .menu-item.danger .tt,.menu-tiles .menu-list .menu-item.danger .lrow-i{color:var(--red)}
+/* the rest counts down in the place of Done on this screen, so the docked bar stays away */
+body.wf-on #timer.rest{display:none}
+body.wf-on.resting #app,body.wf-on.no-tabbar.resting #app{padding-bottom:calc(24px + var(--sab))}
 .exhd>div:first-of-type{font-weight:500!important;letter-spacing:-.01em!important}
 /* the sets: one block, rows apart by space, the number in a bead, the tick a thumb's width */
 .setrow{padding:6px 0}

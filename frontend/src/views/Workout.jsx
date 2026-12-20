@@ -1591,6 +1591,10 @@ function ActiveWorkout() {
         !editing && { icon: 'clipboard', label: t('Add routine'), sub: t('Bring another routine into this session'), onClick: addRoutineToSessionSheet },
       ] },
       { title: t('This workout'), items: [
+        // Fork: the Focus layout has no Finish pill in its head; it is here, and in the Done slot
+        // once every set is ticked.
+        focusMode && { icon: 'flag', label: editing ? t('Save changes') : t('Finish workout'),
+          onClick: () => (editing ? finishWorkout() : finishWorkoutSheet({ onDiscard: discardWorkout })) },
         A.backfill && A.entries.length > 0 && { icon: 'checkCircle', label: t('Mark all sets done'), onClick: markAllDone },
         { icon: 'pencil', label: t('Rename workout'), onClick: renameWorkoutSheet },
         { icon: 'layout', label: t('Layout'), sub: LAYOUT_LABEL[workoutView] || LAYOUT_LABEL.cards, onClick: openLayoutMenu },
@@ -2158,7 +2162,27 @@ function ActiveWorkout() {
     {/* In list mode the whole session scrolls under the header, so the header (name, clock,
         set counter, discard/finish, progress) stays pinned — the one thing you want in view
         while you are somewhere in the middle of a long stack. Cards mode never scrolls far. */}
-    <div className={'whdr' + (listMode ? ' stick' : '')} ref={hdrRef}>
+    {/* Fork: the Focus layout's own head (approved mockup): leave, the chain of exercises, the
+        workout's menu, and a quiet line with the day, the clock and the sets. Finish is in the
+        menu and takes the place of Done once every set is ticked. */}
+    {focusMode ? <div className="whdr wf-hdr" ref={hdrRef}>
+      <SeasonDeco spot="workout-hdr" workout />
+      <div className="hdr whdr-bar">
+        {editing
+          ? <button className="hm-rb" aria-label={t('Close editor')} title={t('Close editor')} onClick={() => exitWorkoutEdit()}><Icon name="xmark" /></button>
+          : <button className="hm-rb" aria-label={t('Minimize')} title={t('Minimize')} onClick={() => nav('/home')}><Icon name="chevronDown" /></button>}
+        <div className="wf-chain">{A.entries.length > 0 && <WorkoutChips entries={A.entries} cur={cur} onPick={pickChip} />}
+          <button className="wf-add" aria-label={t('Add exercise')} onClick={addExercise}><Icon name="plus" /></button></div>
+        <button className="hm-rb" aria-label={t('Workout options')} title={t('Workout options')} onClick={openViewMenu}><Icon name="more" /></button>
+      </div>
+      <div className="wf-day num">
+        <span className="whdr-name">{A.name}</span>
+        <span>{(A.backfill || editing) ? fmtDate(A.d, true) : <Elapsed start={A.start} />}</span>
+        <span>{t('{0} sets', done + '/' + total)}</span>
+        {weighable && <span data-session-volume>{fmtVol(vol, S.unit)}</span>}
+        {sessionMap}
+      </div>
+    </div> : <div className={'whdr' + (listMode ? ' stick' : '')} ref={hdrRef}>
     {/* In season, a corner web under the header's own buttons (components/Seasonal.jsx). */}
     <SeasonDeco spot="workout-hdr" workout />
     {/* ⌄ leaves the screen and keeps the session running (the tab bar's Resume brings it back);
@@ -2185,7 +2209,7 @@ function ActiveWorkout() {
     {/* In the list the chips ride in the pinned header, so any exercise is one tap away from
         anywhere in a long stack. */}
     {listMode && chipRow}
-    </div>
+    </div>}
     {editing && <p className="muted small">{t('Editing a saved workout. Date and duration stay unchanged.')}</p>}
     {A.backfill && <div className="muted small" style={{ marginBottom: 8 }}>{t('Logging a past workout, so no rest timers.')}</div>}
 
@@ -2245,7 +2269,7 @@ function ActiveWorkout() {
     ) : <>
       {/* The chips stand in for "Exercise 2 / 5": the number is on the current chip, and the
           others say what is done and what is waiting (#323). */}
-      {chipRow || <div className="muted small" style={{ marginBottom: 6 }}>{isSuperset ? t('Superset {0} / {1}', unitIdx + 1, units.length) : t('Exercise {0} / {1}', unitIdx + 1, units.length)}</div>}
+      {!focusMode && (chipRow || <div className="muted small" style={{ marginBottom: 6 }}>{isSuperset ? t('Superset {0} / {1}', unitIdx + 1, units.length) : t('Exercise {0} / {1}', unitIdx + 1, units.length)}</div>)}
       <SwipeCards index={unitIdx} count={units.length} revision={A}
         timerKey={timerKey} workKey={workKey}
         onNavigate={navigateUnit} renderPreview={direction => {
@@ -2277,6 +2301,7 @@ function ActiveWorkout() {
         <FocusView entryIdx={cur} unit={unit}
           onSelectEntry={selectFocusEntry} onAdvanceUnit={advanceFocusUnit} pointerEpoch={focusPointerEpoch.current}
           onPairPrev={onPairPrev} onPairNext={onPairNext} onUnpair={() => unpairAt(cur)}
+          onFinish={finishWorkout}
           {...blockProps(cur)} />
       ) : isSuperset ? (
         <div className="ss-card">
@@ -2299,6 +2324,9 @@ function ActiveWorkout() {
       </SwipeCards>
     </>) : <div className="empty"><div className="ico"><Icon name="shuffle" /></div>{t('Freestyle workout. Add your first exercise and off you go.')}</div>}
 
+    {/* Fork: the Focus layout has Prev/Next, Add exercise, the note and Finish in its head, its
+        menu and the Done slot; the exercise buttons (Settings) stay under it when switched on. */}
+    {(!focusMode || !A.entries.length) && <>
     <div style={{ height: 12 }} />
     {/* Fork (views/workout.css): back is a round button, the step to the next exercise is the
         main capsule; adding an exercise and the session note sit side by side under them. */}
@@ -2315,7 +2343,9 @@ function ActiveWorkout() {
         {A.note ? t('Edit session note') : t('Add session note')}
       </Button>
     </div>
+    </>}
     {wc.exerciseButtons && A.entries.length > 0 && <>
+      {focusMode && <div style={{ height: 12 }} />}
       <div style={{ height: 6 }} />
       <div className="row">
         <Button size="sm" icon="chevronUp" aria-label={t('Move up')}
@@ -2333,6 +2363,7 @@ function ActiveWorkout() {
         <Button size="sm" icon="minus" style={{ color: 'var(--red)' }} disabled={working} onClick={removeExerciseSheet}>{t('Remove exercise')}</Button>
       </div>
     </>}
+    {(!focusMode || !A.entries.length) && <>
     <div style={{ height: 10 }} />
     {(() => {
       const exDone = A.entries.filter(e => e.sets.length && e.sets.every(s => s.done)).length
@@ -2341,6 +2372,7 @@ function ActiveWorkout() {
         {editing ? t('Save changes') : allDone ? t('Finish workout') : t('Finish workout early · {0} exercises', exDone + '/' + A.entries.length)}
       </button>
     })()}
+    </>}
     <div className="workout-end-spacer" />
   </WorkoutScrollAnchor>
 }

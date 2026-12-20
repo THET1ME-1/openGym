@@ -2780,4 +2780,9 @@ export default {
   'All {0}': 'Tutti ({0})',
   'best': 'record',
   'Create “{0}”': 'Crea «{0}»',
+  'Both sides': 'Entrambi i lati',
+  'Each arm on its own': 'Un braccio alla volta',
+  'How is it loaded?': 'Come si carica?',
+  'With plates': 'Con dischi',
+  'With a pin stack': 'Con pacco pesi',
 }

@@ -2784,4 +2784,9 @@ export default {
   'All {0}': 'Все {0}',
   'best': 'лучший',
   'Create “{0}”': 'Создать «{0}»',
+  'Both sides': 'На обе стороны',
+  'Each arm on its own': 'Каждая рука отдельно',
+  'How is it loaded?': 'Как грузится вес?',
+  'With plates': 'С блинами',
+  'With a pin stack': 'Со стопкой',
 }

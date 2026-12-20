@@ -2827,4 +2827,9 @@ export default {
   'All {0}': 'Alla {0}',
   'best': 'bästa',
   'Create “{0}”': 'Skapa ”{0}”',
+  'Both sides': 'Båda sidor',
+  'Each arm on its own': 'Varje arm för sig',
+  'How is it loaded?': 'Hur lastas den?',
+  'With plates': 'Med viktskivor',
+  'With a pin stack': 'Med viktmagasin',
 }

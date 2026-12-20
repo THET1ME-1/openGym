@@ -2780,4 +2780,9 @@ export default {
   'All {0}': '全部 {0} 个',
   'best': '最佳',
   'Create “{0}”': '创建“{0}”',
+  'Both sides': '两侧',
+  'Each arm on its own': '每只手臂单独',
+  'How is it loaded?': '怎么加重量？',
+  'With plates': '挂杠铃片',
+  'With a pin stack': '插销配重片',
 }

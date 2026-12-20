@@ -2780,4 +2780,9 @@ export default {
   'All {0}': 'सभी ({0})',
   'best': 'सर्वश्रेष्ठ',
   'Create “{0}”': '“{0}” बनाएँ',
+  'Both sides': 'दोनों तरफ़',
+  'Each arm on its own': 'हर हाथ अलग से',
+  'How is it loaded?': 'वज़न कैसे लगता है?',
+  'With plates': 'प्लेटों से',
+  'With a pin stack': 'पिन स्टैक से',
 }

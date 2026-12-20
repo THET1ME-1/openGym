@@ -2780,4 +2780,9 @@ export default {
   'All {0}': 'Wszystkie ({0})',
   'best': 'rekord',
   'Create “{0}”': 'Utwórz „{0}”',
+  'Both sides': 'Obie strony',
+  'Each arm on its own': 'Każda ręka osobno',
+  'How is it loaded?': 'Jak się ją obciąża?',
+  'With plates': 'Talerzami',
+  'With a pin stack': 'Stosem płyt',
 }

@@ -2780,4 +2780,9 @@ export default {
   'All {0}': 'Tümü ({0})',
   'best': 'en iyi',
   'Create “{0}”': '“{0}” oluştur',
+  'Both sides': 'İki taraf',
+  'Each arm on its own': 'Her kol ayrı',
+  'How is it loaded?': 'Nasıl yüklenir?',
+  'With plates': 'Plakalarla',
+  'With a pin stack': 'Pimli ağırlık bloğuyla',
 }

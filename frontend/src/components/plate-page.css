@@ -1,0 +1,42 @@
+/* Fork: the plate screen (components/PlatePage.jsx) and the Your bars sheet. No outlines:
+   what is picked is filled, the rest sits on the surface. */
+.pp-total{display:flex;align-items:baseline;justify-content:center;gap:6px;margin-top:6px}
+.pp-total b{font-size:clamp(56px,19vw,76px);line-height:.95;font-weight:500;letter-spacing:-.035em}
+.pp-total small{font-size:22px;color:var(--label-2)}
+.pp-sum{margin:6px 0 4px;text-align:center;font-size:14px;color:var(--label-2)}
+.pp .rig{margin:4px 0}
+.pp-sides{display:flex;gap:6px;margin-top:6px}
+.pp-sides button{flex:1 1 0;min-width:0;min-height:48px;border-radius:24px;background:var(--surface);font-size:14.5px;color:var(--label-2);padding:0 6px}
+.pp-sides button.on{background:var(--label);color:var(--bg)}
+/* every plate size in one row, scrolling sideways, as the day strip on Home */
+.pp-strip{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:12px -8px 0;padding:0 8px;scroll-snap-type:x proximity}
+.pp-strip::-webkit-scrollbar{display:none}
+.pp-plate{flex:none;width:60px;height:104px;border-radius:20px;background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;padding-bottom:10px;scroll-snap-align:start;transition:background .15s cubic-bezier(.2,0,0,1),transform .15s}
+.pp-plate:active{background:var(--surface-3);transform:scale(.96)}
+.pp-plate svg{width:40px;height:62px}
+.pp-plate b{font-size:16px;font-weight:500;line-height:1}
+.pp-bh{display:flex;align-items:center;justify-content:space-between;margin:16px 4px 6px}
+.pp-bh span{font-size:14px;color:var(--label-2)}
+.pp-bh button{display:flex;align-items:center;gap:6px;min-height:40px;font-size:14px;color:var(--label-2)}
+.pp-bh button .icn{font-size:16px;color:var(--acc)}
+.pp-bars{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -8px;padding:0 8px}
+.pp-bars::-webkit-scrollbar{display:none}
+.pp-bars button{flex:1 0 44px;min-height:48px;padding:0 4px;border-radius:24px;background:var(--surface);font-size:15px}
+.pp-bars button.on{background:var(--cal);color:var(--on-cal)}
+.pp-bars button.add{flex:0 0 48px;font-size:18px;color:var(--label-2)}
+.pp-go{display:flex;gap:8px;align-items:center}
+.pp-go .pp-clear{width:64px;height:64px;color:var(--label-2)}
+.pp-go .hm-go{flex:1;min-width:0;height:64px;border-radius:32px;gap:12px;padding:0 16px 0 8px;font-size:clamp(15px,4.6vw,18px);white-space:nowrap}
+.pp-go .hm-go .pc{width:48px;height:48px;font-size:20px;flex:none}
+
+.pp-bars-sheet h3{margin:4px 6px 12px;font-size:20px;font-weight:500}
+.pp-blist{display:flex;flex-direction:column;gap:6px}
+.pp-brow{display:flex;align-items:center;gap:8px;min-height:60px;padding:6px;border-radius:30px;background:var(--surface)}
+.pp-brow b{font-size:24px;font-weight:500;margin-inline-start:14px}
+.pp-brow span{font-size:14px;color:var(--label-2)}
+.pp-brow .hm-rb{width:48px;height:48px;font-size:19px;background:var(--surface-2)}
+.pp-brow .hm-rb.del{color:var(--red)}
+.pp-brow input{flex:1;width:0;min-width:0;height:48px;border:0;border-radius:24px;background:var(--surface-2);color:var(--label);font:500 22px Jost,system-ui,sans-serif;text-align:center;outline:none}
+.pp-brow input:focus{background:var(--surface-3)}
+.pp-bact{display:flex;gap:8px;margin-top:10px}
+.pp-bact .btn{flex:1}

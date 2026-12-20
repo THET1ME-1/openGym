@@ -1,4 +1,4 @@
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { useStore } from './store/useStore.js'
 import { useUI } from './store/useUI.js'
 import { EXDB, EXIDX, BODYPARTS, isCardio, isBodyweightEq, allExercises, equipmentOf, byCategory, smOf, searchExercises, similarExercises, exOr, isAssisted, betterWeight, beatsWeight, isCustomEx } from './lib/exercises.js'
@@ -146,11 +146,14 @@ export function askAddDeviceData(extras) {
 // A title is shown as written: most are sentences ("Convert to lb?", "Set 2"), which a default
 // title-casing turned into "Convert To Lb?". An exercise name passes exerciseNameClass as
 // titleClass, which title-cases the lower-case packs and leaves a cased one alone.
-function MenuSheet({ title, titleClass = '', subtitle, items, sections, close }) {
+// Fork: `tiles` lays the same items out as buttons that wrap in rows (the workout screen's one
+// sheet for the set and the exercise, approved mockup); everything else stays a list.
+function MenuSheet({ title, titleClass = '', subtitle, items, sections, close, tiles = false }) {
   const groups = (sections || [{ items }])
     .map(g => ({ title: g.title, items: (g.items || []).filter(Boolean) }))
     .filter(g => g.items.length)
-  return <>
+  const Wrap = tiles ? 'div' : Fragment
+  return <Wrap {...(tiles ? { className: 'menu-tiles' } : {})}>
     {title && <h3 className={titleClass || undefined} style={{ marginBottom: subtitle ? 2 : 10 }}>{title}</h3>}
     {subtitle && <div className="muted small" style={{ marginBottom: 10 }}>{subtitle}</div>}
     {groups.map((g, gi) => <div key={gi} className={'menu-group' + (sections ? ' grouped' : '')}>
@@ -167,7 +170,7 @@ function MenuSheet({ title, titleClass = '', subtitle, items, sections, close })
         </div>)}
       </div>
     </div>)}
-  </>
+  </Wrap>
 }
 export function menuSheet(opts) {
   ui().openSheet(close => <MenuSheet {...opts} close={close} />)

@@ -2791,4 +2791,9 @@ export default {
   'All {0}': 'ทั้งหมด {0}',
   'best': 'ดีที่สุด',
   'Create “{0}”': 'สร้าง “{0}”',
+  'Both sides': 'ทั้งสองข้าง',
+  'Each arm on its own': 'แยกทีละแขน',
+  'How is it loaded?': 'ใส่น้ำหนักอย่างไร?',
+  'With plates': 'ใส่แผ่นน้ำหนัก',
+  'With a pin stack': 'ใช้ชุดเหล็กเสียบหมุด',
 }

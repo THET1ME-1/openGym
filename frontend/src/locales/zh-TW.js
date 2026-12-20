@@ -2773,4 +2773,9 @@ export default {
   'All {0}': '全部 {0} 個',
   'best': '最佳',
   'Create “{0}”': '建立「{0}」',
+  'Both sides': '兩側',
+  'Each arm on its own': '每隻手臂分開',
+  'How is it loaded?': '怎麼加重量？',
+  'With plates': '掛槓片',
+  'With a pin stack': '插銷配重片',
 }

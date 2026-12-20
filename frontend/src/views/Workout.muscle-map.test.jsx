@@ -61,8 +61,9 @@ describe('Workout muscle map (#670)', () => {
       render()
       expect(headerMap()).toBeTruthy()
       expect(headerMap().getAttribute('aria-label')).toBe('What this session hits')
-      // it rides at the end of the exercise chips, not in the crowded header bar
-      expect(headerMap().closest('.wchips-row')).toBeTruthy()
+      // it rides at the end of the exercise chips, not in the crowded header bar; in the fork's
+      // Focus head the chain is in the bar, so the map ends the line of the day under it
+      expect(headerMap().closest(view === 'focus' ? '.wf-day' : '.wchips-row')).toBeTruthy()
       expect(container.querySelector('.whdr-bar [data-session-map]')).toBeNull()
     })
   }

@@ -2780,4 +2780,9 @@ export default {
   'All {0}': '전체 {0}개',
   'best': '최고',
   'Create “{0}”': '‘{0}’ 만들기',
+  'Both sides': '양쪽',
+  'Each arm on its own': '팔마다 따로',
+  'How is it loaded?': '무게는 어떻게 거나요?',
+  'With plates': '원판으로',
+  'With a pin stack': '핀 스택으로',
 }

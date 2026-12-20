@@ -2780,4 +2780,9 @@ export default {
   'All {0}': 'Todos ({0})',
   'best': 'mejor',
   'Create “{0}”': 'Crear «{0}»',
+  'Both sides': 'Ambos lados',
+  'Each arm on its own': 'Cada brazo por separado',
+  'How is it loaded?': '¿Cómo se carga?',
+  'With plates': 'Con discos',
+  'With a pin stack': 'Con pila de placas',
 }

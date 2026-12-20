@@ -2859,4 +2859,9 @@ export default {
   'All {0}': 'সব ({0})',
   'best': 'সেরা',
   'Create “{0}”': '“{0}” তৈরি করুন',
+  'Both sides': 'দুই দিকেই',
+  'Each arm on its own': 'প্রতিটি হাত আলাদা',
+  'How is it loaded?': 'ওজন কীভাবে লাগানো হয়?',
+  'With plates': 'প্লেট দিয়ে',
+  'With a pin stack': 'পিন স্ট্যাক দিয়ে',
 }

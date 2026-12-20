@@ -236,6 +236,31 @@ export function makeSideSet(row = {}) {
   return syncSideAggregate(next)
 }
 
+// Fork: "Each arm on its own" switched inside a session (the workout screen's options). On, every
+// set still to do splits into left and right, each side doing the reps that were planned for the
+// set, since that is how you count a one-arm set ("12 each arm"); its row total is both sides. Off,
+// each set still to do is one set again, at the heavier side and the reps of one arm. A set with
+// a side already ticked, and every set done, stay as they are.
+export function withEntrySides(entry, on) {
+  const e = objectOf(entry)
+  const sets = Array.isArray(e.sets) ? e.sets : []
+  const touched = s => s?.done === true || (isSideSet(s) && (s.sides.L.done === true || s.sides.R.done === true))
+  const next = sets.map(s => {
+    if (touched(s)) return s
+    if (on && !isSideSet(s)) return makeSideSet({ ...s, r: (Number(s?.r) || 0) * 2 })
+    if (!on && isSideSet(s)) {
+      const { sides, ...rest } = syncSideAggregate(s)
+      delete rest.type
+      return { ...rest, w: Math.max(Number(sides.L.w) || 0, Number(sides.R.w) || 0), r: Math.max(Number(sides.L.r) || 0, Number(sides.R.r) || 0), done: false }
+    }
+    return s
+  })
+  const target = { ...(e.target || {}) }
+  if (on) target.side = true; else delete target.side
+  if (!on && !e.target?.side && next.every((s, i) => s === sets[i])) return e
+  return { ...e, target, sets: next }
+}
+
 // Recompute the row's scalar mirror from its two sides. No-op (returns a shallow copy) for a row
 // that is not per-side, so callers can pipe every edit through it unconditionally.
 export function syncSideAggregate(row) {
