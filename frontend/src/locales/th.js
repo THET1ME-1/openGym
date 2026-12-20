@@ -2813,4 +2813,10 @@ export default {
   'Sport': 'กีฬา',
   'Food': 'อาหาร',
   'Characters': 'ตัวละคร',
+  'Own colour': 'สีของฉัน',
+  'Save colour': 'บันทึกสี',
+  'Remove from my colours': 'เอาออกจากสีของฉัน',
+  'Colour code': 'รหัสสี',
+  'Hue': 'เฉดสี',
+  'Saturation and brightness': 'ความอิ่มสีและความสว่าง',
 }

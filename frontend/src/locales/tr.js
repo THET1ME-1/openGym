@@ -2802,4 +2802,10 @@ export default {
   'Sport': 'Spor',
   'Food': 'Yemek',
   'Characters': 'Karakterler',
+  'Own colour': 'Kendi rengin',
+  'Save colour': 'Rengi kaydet',
+  'Remove from my colours': 'Renklerimden çıkar',
+  'Colour code': 'Renk kodu',
+  'Hue': 'Ton',
+  'Saturation and brightness': 'Doygunluk ve parlaklık',
 }

@@ -2802,4 +2802,10 @@ export default {
   'Sport': '스포츠',
   'Food': '음식',
   'Characters': '캐릭터',
+  'Own colour': '나만의 색',
+  'Save colour': '색 저장',
+  'Remove from my colours': '내 색에서 빼기',
+  'Colour code': '색 코드',
+  'Hue': '색조',
+  'Saturation and brightness': '채도와 밝기',
 }

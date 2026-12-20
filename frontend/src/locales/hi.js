@@ -2802,4 +2802,10 @@ export default {
   'Sport': 'खेल',
   'Food': 'खाना',
   'Characters': 'किरदार',
+  'Own colour': 'अपना रंग',
+  'Save colour': 'रंग सहेजें',
+  'Remove from my colours': 'मेरे रंगों से हटाएँ',
+  'Colour code': 'रंग कोड',
+  'Hue': 'रंगत',
+  'Saturation and brightness': 'गहराई और चमक',
 }

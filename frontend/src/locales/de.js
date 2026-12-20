@@ -2822,4 +2822,10 @@ export default {
   'Sport': 'Sport',
   'Food': 'Essen',
   'Characters': 'Figuren',
+  'Own colour': 'Eigene Farbe',
+  'Save colour': 'Farbe speichern',
+  'Remove from my colours': 'Aus meinen Farben entfernen',
+  'Colour code': 'Farbcode',
+  'Hue': 'Farbton',
+  'Saturation and brightness': 'Sättigung und Helligkeit',
 }

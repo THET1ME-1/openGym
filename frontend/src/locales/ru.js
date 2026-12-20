@@ -2806,4 +2806,10 @@ export default {
   'Sport': 'Спорт',
   'Food': 'Еда',
   'Characters': 'Персонажи',
+  'Own colour': 'Свой цвет',
+  'Save colour': 'Сохранить цвет',
+  'Remove from my colours': 'Убрать из моих цветов',
+  'Colour code': 'Код цвета',
+  'Hue': 'Оттенок',
+  'Saturation and brightness': 'Насыщенность и яркость',
 }

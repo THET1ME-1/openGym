@@ -2849,4 +2849,10 @@ export default {
   'Sport': 'Sport',
   'Food': 'Mat',
   'Characters': 'Figurer',
+  'Own colour': 'Egen färg',
+  'Save colour': 'Spara färg',
+  'Remove from my colours': 'Ta bort från mina färger',
+  'Colour code': 'Färgkod',
+  'Hue': 'Nyans',
+  'Saturation and brightness': 'Mättnad och ljusstyrka',
 }

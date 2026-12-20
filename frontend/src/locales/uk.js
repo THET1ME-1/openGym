@@ -2799,4 +2799,10 @@ export default {
   'Sport': 'Спорт',
   'Food': 'Їжа',
   'Characters': 'Персонажі',
+  'Own colour': 'Свій колір',
+  'Save colour': 'Зберегти колір',
+  'Remove from my colours': 'Прибрати з моїх кольорів',
+  'Colour code': 'Код кольору',
+  'Hue': 'Відтінок',
+  'Saturation and brightness': 'Насиченість і яскравість',
 }

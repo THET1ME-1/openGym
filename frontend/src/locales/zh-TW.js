@@ -2795,4 +2795,10 @@ export default {
   'Sport': '運動',
   'Food': '食物',
   'Characters': '角色',
+  'Own colour': '自訂顏色',
+  'Save colour': '儲存顏色',
+  'Remove from my colours': '從我的顏色移除',
+  'Colour code': '顏色代碼',
+  'Hue': '色相',
+  'Saturation and brightness': '飽和度和亮度',
 }

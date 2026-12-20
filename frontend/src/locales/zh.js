@@ -2802,4 +2802,10 @@ export default {
   'Sport': '运动',
   'Food': '食物',
   'Characters': '角色',
+  'Own colour': '自定义颜色',
+  'Save colour': '保存颜色',
+  'Remove from my colours': '从我的颜色中移除',
+  'Colour code': '颜色代码',
+  'Hue': '色相',
+  'Saturation and brightness': '饱和度和亮度',
 }

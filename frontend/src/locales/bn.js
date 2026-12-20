@@ -2881,4 +2881,10 @@ export default {
   'Sport': 'খেলা',
   'Food': 'খাবার',
   'Characters': 'চরিত্র',
+  'Own colour': 'নিজের রং',
+  'Save colour': 'রং সংরক্ষণ',
+  'Remove from my colours': 'আমার রং থেকে সরান',
+  'Colour code': 'রঙের কোড',
+  'Hue': 'আভা',
+  'Saturation and brightness': 'গাঢ়ত্ব ও উজ্জ্বলতা',
 }

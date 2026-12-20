@@ -2805,4 +2805,10 @@ export default {
   'Sport': 'Sport',
   'Food': 'Étel',
   'Characters': 'Figurák',
+  'Own colour': 'Saját szín',
+  'Save colour': 'Szín mentése',
+  'Remove from my colours': 'Törlés a színeim közül',
+  'Colour code': 'Színkód',
+  'Hue': 'Árnyalat',
+  'Saturation and brightness': 'Telítettség és fényerő',
 }

@@ -39,9 +39,10 @@ describe('setRoutineColor', () => {
     expect(s.routines.find(r => r.id === 'b').color).toBe(DAY_PALETTE[3])
   })
 
-  it('refuses a colour from outside the palette', () => {
+  // Owner, 20.12.2026: any colour of a full picker; only ever a plain #rrggbb (day-colors.fork.test.js)
+  it('refuses what is not a colour', () => {
     const s = S()
-    setRoutineColor(s, 'b', '#123456')
+    setRoutineColor(s, 'b', 'url(x)')
     expect(s.routines.find(r => r.id === 'b').color).toBeUndefined()
   })
 })

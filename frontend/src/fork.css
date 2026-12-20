@@ -434,7 +434,35 @@ body.wf-on.resting #app,body.wf-on.no-tabbar.resting #app{padding-bottom:calc(24
 .dlook-cell.on{background:var(--dc);color:var(--on-cal)}
 @keyframes dlook-in{from{opacity:0;transform:translateY(6px)}}
 @media (min-width:520px){.dlook-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+/* the colours saved after the palette, a little apart; the own colour as a ring of every hue */
+.dlook .pal .pal-gap{flex:none;width:6px}
+.dlook .pal .pal-own{background:conic-gradient(from 90deg,#ff5a5a,#ffd25a,#7ee07e,#5ac8ff,#9a7bff,#ff6fc0,#ff5a5a);display:grid;place-items:center;color:#111;font-size:20px}
+.dlook .pal .pal-own .icn{background:var(--bg);color:var(--label);border-radius:50%;width:30px;height:30px;padding:6px}
+.dlook-own{background:var(--surface);border-radius:28px;padding:14px;margin-bottom:18px;display:flex;flex-direction:column;gap:12px}
+.cp{display:flex;flex-direction:column;gap:14px}
+.cp-sv{position:relative;height:190px;border-radius:20px;touch-action:none;cursor:crosshair;
+  background:linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,hsl(calc(var(--h) * 1deg) 100% 50%))}
+.cp-hue{position:relative;height:32px;border-radius:16px;touch-action:none;cursor:pointer;
+  background:linear-gradient(to right,#f00,#ff0 17%,#0f0 33%,#0ff 50%,#00f 67%,#f0f 83%,#f00)}
+.cp-sv i,.cp-hue i{position:absolute;width:28px;height:28px;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;
+  background:var(--dc);box-shadow:0 0 0 3px #fff,0 0 0 4.5px rgba(0,0,0,.35)}
+.cp-hue i{top:50%;background:hsl(calc(var(--h) * 1deg) 100% 50%)}
+.cp-hex{display:flex;align-items:center;gap:12px}
+.cp-hex span{font-size:14px;font-weight:500;color:var(--label-2)}
+.cp-hex .input{flex:1;font-size:16px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em;text-transform:lowercase}
+.dlook-save{align-self:flex-start;min-height:44px;padding:0 18px 0 12px;border-radius:22px;background:var(--surface-2);color:var(--label);display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:500}
+.dlook-save .icn{font-size:18px}
+
+/* The ink on a day's colour (fork, 20.12.2026: a day may take any colour, a dark one too): dark on
+   a light colour, light on a dark one. Worked out where the colour is set and inherited from there;
+   where a browser cannot, the theme's ink stays. */
+[style*="--dc"]{--dc-ink:oklch(from var(--dc) clamp(.17,calc((.68 - l) * 100),.98) calc(c * .3) h)}
+.program-day .lrow-i,.lrow-i.day-bead,.hist-row .hist-gx,.dlook-day .gl,.dlook-cell.on,.hdr .iconbtn.day-look,.lrow .day-sw,
+.k-today,.hm-card .gl,.hm-go,.hm-ri .gx,.dps .dr .c,.wk-play,.pl-dt .g,.pl-card .gl,.pl-loose .gx{color:var(--dc-ink,var(--on-cal))}
+/* the start bead of the tab bar wears a day's colour only on a training day; on a day off it keeps its own */
+#tabbar button.start[style*="--dc"] .bead,:root[data-theme="light"] #tabbar button.start[style*="--dc"] .bead,
+#tabbar button.start.rec[style*="--dc"] .bead{color:var(--dc-ink,var(--on-cal))}
 @media (prefers-reduced-motion:reduce){.dlook-grid{animation:none}}
 /* the day's own button on its screen: its colour and icon, the way in to change them */
-.hdr .iconbtn.day-look{background:var(--dc);color:var(--on-cal)}
-.lrow .day-sw{width:28px;height:28px;border-radius:50%;background:var(--dc);color:var(--on-cal);display:grid;place-items:center;font-size:15px;flex:none}
+.hdr .iconbtn.day-look{background:var(--dc);color:var(--dc-ink,var(--on-cal))}
+.lrow .day-sw{width:28px;height:28px;border-radius:50%;background:var(--dc);color:var(--dc-ink,var(--on-cal));display:grid;place-items:center;font-size:15px;flex:none}

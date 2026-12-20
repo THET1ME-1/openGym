@@ -1853,6 +1853,7 @@ export const PT_BR_OVERRIDES = {
   'Change the plan for this day': 'Mudar o plano deste dia',
   'Missed': 'Perdido',
   'Sport': 'Esporte',
+  'Save colour': 'Salvar cor',
 }
 
 export default { ...pt, ...PT_BR_OVERRIDES }

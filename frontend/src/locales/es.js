@@ -2802,4 +2802,10 @@ export default {
   'Sport': 'Deporte',
   'Food': 'Comida',
   'Characters': 'Personajes',
+  'Own colour': 'Color propio',
+  'Save colour': 'Guardar color',
+  'Remove from my colours': 'Quitar de mis colores',
+  'Colour code': 'Código de color',
+  'Hue': 'Tono',
+  'Saturation and brightness': 'Saturación y brillo',
 }

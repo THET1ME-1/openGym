@@ -2857,4 +2857,10 @@ export default {
   'Sport': 'رياضة',
   'Food': 'طعام',
   'Characters': 'شخصيات',
+  'Own colour': 'لون خاص',
+  'Save colour': 'حفظ اللون',
+  'Remove from my colours': 'إزالة من ألواني',
+  'Colour code': 'رمز اللون',
+  'Hue': 'درجة اللون',
+  'Saturation and brightness': 'التشبع والسطوع',
 }
