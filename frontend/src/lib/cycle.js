@@ -64,10 +64,26 @@ export function arrangeCycle(s, id, kind, today) {
 /** Runs program `id` on its week: the loop of the program before stops, its order is kept. */
 export function activateCycle(s, id, today) {
   if (!Array.isArray(s.programs)) s.programs = programsOf(s).map(p => ({ id: p.id, name: p.name, emoji: p.emoji, days: [...p.days] }))
-  edit(s, id, today)
+  // Fork (owner, 20.12.2026): a program started counts from that day, the running one keeps its day
+  const runs = s.scheduleMode === 'cycle' && s.activeProgramId === id
+  const c = edit(s, id, today)
+  if (!runs || !c.from) c.from = today
   stopPass(s, today)
   s.activeProgramId = id
   s.scheduleMode = 'cycle'
+}
+
+/**
+ * Fork: a program already on dates when the start day came in (20.12.2026) counts from the first
+ * day of this week: its week went onto dates on 19.12.2026, nothing was due on a date before.
+ * True when it wrote one.
+ */
+export function datePrograms(s, today) {
+  const id = s?.activeProgramId
+  if (!id || s.scheduleMode !== 'cycle' || s.cycles?.[id]?.from) return false
+  const c = edit(s, id, today)
+  c.from = addDays(today, -slotOf(c, today))
+  return true
 }
 
 /**

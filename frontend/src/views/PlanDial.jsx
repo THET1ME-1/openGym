@@ -283,7 +283,7 @@ export default function PlanDial() {
     <input ref={fileRef} type="file" accept=".json,application/json" hidden onChange={pickFile} />
     <div className="pl-chips" role="tablist" aria-label={t('Programs')}>
       {programs.map(x => <button key={x.id} role="tab" aria-selected={x.id === p.id} className={'pl-chip' + (x.id === p.id ? ' on' : '')} onClick={() => setShownId(x.id)}>
-        <span className="st">{[...new Set(x.days.filter(d => d !== REST && routineOf(d)))].slice(0, 3).map(d => <i key={d} style={{ '--dc': routineColor(S, d) }} />)}</span>
+        <span className="pl-dots">{[...new Set(x.days.filter(d => d !== REST && routineOf(d)))].slice(0, 3).map(d => <i key={d} style={{ '--dc': routineColor(S, d) }} />)}</span>
         {x.name}{x.active && <span className="run" aria-label={t('Running now')} />}
       </button>)}
       <button className="pl-chip add" onClick={newProgram} aria-label={t('New program')}><Icon name="plus" /></button>

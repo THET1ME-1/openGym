@@ -8,12 +8,14 @@
 .pl-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -8px;padding:0 8px 2px}
 .pl-chips::-webkit-scrollbar{display:none}
 .pl-chip{flex:none;display:flex;align-items:center;gap:8px;min-height:48px;padding:0 14px 0 8px;border-radius:24px;background:var(--surface);color:var(--label);font-size:14.5px;font-weight:500;white-space:nowrap;transition:background-color .3s var(--ease-h),color .3s var(--ease-h)}
-.pl-chip .st{display:flex}
-.pl-chip .st i{width:16px;height:16px;border-radius:50%;background:var(--dc);display:block;box-shadow:0 0 0 2px var(--surface);margin-inline-start:-6px}
-.pl-chip .st i:first-child{margin-inline-start:0}
+/* .pl-dots, its own name: .st (stats.css, size containment) squeezed the dots to slivers, and
+   .sw is the switch of Settings (a grey 52×32 pad) */
+.pl-dots{display:flex;flex:none}
+.pl-dots i{flex:none;width:16px;height:16px;border-radius:50%;background:var(--dc);display:block;box-shadow:0 0 0 2px var(--surface);margin-inline-start:-6px}
+.pl-dots i:first-child{margin-inline-start:0}
 .pl-chip.on{background:var(--cal);color:var(--on-cal)}
-.pl-chip.on .st i{box-shadow:0 0 0 2px var(--cal)}
-.pl-chip .run{width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.8}
+.pl-chip.on .pl-dots i{box-shadow:0 0 0 2px var(--cal)}
+.pl-chip .run{flex:none;width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.8}
 .pl-chip.add{padding:0 14px;color:var(--label-2);font-size:20px}
 
 /* the dial block */

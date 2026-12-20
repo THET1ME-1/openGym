@@ -1,7 +1,8 @@
 // The circle (fork change): a program run by dates instead of by order. Its days sit on the days
 // of a round of `length` days that started on `start`, and the round repeats:
 //
-//   S.cycles = { [programId]: { length: 7, start: 'YYYY-MM-DD', days: [{ id: routineId, at: 0..6 }] } }
+//   S.cycles = { [programId]: { length: 7, start: 'YYYY-MM-DD', days: [{ id: routineId, at: 0..6 }], from?: 'YYYY-MM-DD' } }
+//   (`from`, fork 20.12.2026: the first day of the week the program was started in)
 //   (written as a week since 19.12.2026; a circle of 3..28 days saved before is read as a week, asWeek)
 //   S.scheduleMode = 'cycle'   the active program's circle is the plan (lib/rotation.js scheduleModeOf)
 //
@@ -113,17 +114,28 @@ export function followProgram(c, days) {
   return { length: WEEK, start: c.start, days: kept.map(d => ({ id: d.id, at: d.at })) }
 }
 
+/**
+ * The first day of the week program `id` was started in (fork, owner 20.12.2026), or null. The
+ * week repeats back into the past as well, but nothing before this day was ever due.
+ */
+export const fromOf = (S, id) => {
+  const from = S?.cycles?.[id]?.from
+  return typeof from === 'string' && ISO.test(from) ? from : null
+}
+
 /** Program `id`'s week: the saved one as a week, following its days, or the default. */
 export function circleOf(S, id, ref) {
   const ids = (Array.isArray(S?.routines) ? S.routines : []).map(r => r.id)
   const days = programDays(S, id)
+  const from = fromOf(S, id)
+  const withFrom = c => (from ? { ...c, from } : c)
   const raw = cleanCycle(S?.cycles?.[id], ids)
-  if (!raw) return defaultCycle(S, days)
+  if (!raw) return withFrom(defaultCycle(S, days))
   const saved = asWeek(raw, S, ref)
   // A program this copy holds no days for at all (gone, or not synced yet): the week as saved
   const known = (id === S?.activeProgramId && Array.isArray(S?.rotation?.sequence))
     || (Array.isArray(S?.programs) ? S.programs : []).some(p => p?.id === id && Array.isArray(p.days))
-  return known ? followProgram(saved, days) : saved
+  return withFrom(known ? followProgram(saved, days) : saved)
 }
 
 /** The running program's circle, or null when no circle runs. */
@@ -161,9 +173,12 @@ export function weekOf(S, c, iso, today = isoOf(new Date()), log = true) {
   }
   const left = entries.map(e => e.id)
   done.forEach(id => { const i = left.indexOf(id); if (i >= 0) left.splice(i, 1) })
+  // Fork: a running program puts nothing on the days before the week it was started in
+  const from = log ? c.from : null
   let k = 0
   for (const e of entries) {
     const day = week[e.at]
+    if (from && day.iso < from) continue
     if (day.items.some(x => x.state === 'done') || k >= left.length) continue
     // Fork: a week drawn without the log (a program shown and not running) is its plan as it
     // stands: nothing in it was due, so nothing in it is missed.

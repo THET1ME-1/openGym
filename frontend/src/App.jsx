@@ -5,7 +5,7 @@ import { useStore } from './store/useStore.js'
 import { useUI } from './store/useUI.js'
 import { bindUI } from './components/ui.jsx'
 import { setWeightDecimals, todayISO } from './lib/format.js'
-import { programOnDates } from './lib/cycle.js'
+import { programOnDates, datePrograms } from './lib/cycle.js'
 import { withGymupPictures } from './lib/gymup-pictures.js'
 import { applyTintFallback } from './lib/accent.js'
 import { ACCENTS } from './lib/format.js'
@@ -194,6 +194,12 @@ function Shell() {
     if (!ready || S.forkCycle === 1) return
     useStore.getState().update(s => { programOnDates(s, todayISO()); s.forkCycle = 1 })
   }, [ready, S.forkCycle])
+  // Fork: the running program learns the day it counts from (lib/cycle.js datePrograms), so the
+  // month on Home stops marking missed the dates before it ran
+  useEffect(() => {
+    if (!ready || S.scheduleMode !== 'cycle' || !S.activeProgramId || S.cycles?.[S.activeProgramId]?.from) return
+    useStore.getState().update(s => { datePrograms(s, todayISO()) })
+  }, [ready, S.scheduleMode, S.activeProgramId, S.cycles])
   // Fork: the owner's exercises from GymUp get the catalogue picture of what they are
   // (lib/gymup-pictures.js); a photo of their own, a picture picked or "No picture" stays.
   useEffect(() => {
