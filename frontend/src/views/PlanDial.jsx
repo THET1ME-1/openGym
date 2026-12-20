@@ -8,7 +8,7 @@ import { exCount, fmtDate, todayISO, uid } from '../lib/format.js'
 import { exerciseNameFor } from '../lib/i18n-core.js'
 import { exOr } from '../lib/exercises.js'
 import { glyphOf, DEFAULT_GLYPH } from '../lib/glyphs.js'
-import { programsOf, looseDays, addProgram, addDayToProgram, moveDayToProgram, setProgramDays, duplicateProgram, placeCopyNextTo } from '../lib/programs.js'
+import { programsOf, looseDays, addProgram, addDayToProgram, activateProgram, moveDayToProgram, setProgramDays, duplicateProgram, placeCopyNextTo } from '../lib/programs.js'
 import { REST, scheduleModeOf } from '../lib/rotation.js'
 import { queueOf } from '../lib/queue.js'
 import { effectiveRoutineIds, workoutDay } from '../lib/history.js'
@@ -38,7 +38,7 @@ const repsOf = e => (e.reps ? (e.repsMin && e.repsMin !== e.reps ? `${e.repsMin}
 const Halo = ({ name }) => <span className="i2 halo"><Icon name={name} className="h" /><Icon name={name} className="f" /></span>
 
 /* ---------------- the dial ---------------- */
-function Dial({ S, p, today, update, running }) {
+function Dial({ S, p, today, running, shift, setShift, onMove }) {
   const c = cycleOf(S, p.id, today)
   const L = c.length
   const box = useRef(null)
@@ -46,10 +46,13 @@ function Dial({ S, p, today, update, running }) {
   const [D, setD] = useState(null)
   const [drag, setDrag] = useState(null)      // { index, deg, slot }
   const [sel, setSel] = useState(null)
-  // Which week the dial shows: 0 the one holding today, 1 the next, -1 the one before. Every
-  // date on the dial is read from `ref`, a day of that week; today's hand shows on this one only.
-  const [shift, setShift] = useState(0)
+  // Which week the dial shows (the page holds it, its tools change that week): 0 the one holding
+  // today, 1 the next, -1 the one before. Every date on the dial is read from `ref`, a day of that
+  // week; today's hand shows on this one only.
   const ref = addDays(today, shift * L)
+  // Fork (owner, 20.12.2026): of a running program, a day already past is as it went: it does not
+  // move, and nothing moves onto it
+  const fixed = iso => running && iso < today
   const start = useRef(null)
   useLayoutEffect(() => {
     const el = box.current?.parentElement
@@ -81,7 +84,7 @@ function Dial({ S, p, today, update, running }) {
     return { deg, slot: Math.round(deg / (360 / L)) % L }
   }
   // A planned or a missed day moves (its day of the program's week); a workout done is a fact and only picks
-  const down = (e, b) => { start.current = { x: e.clientX, y: e.clientY, index: b.entry, key: b.key, moved: false }; e.currentTarget.setPointerCapture?.(e.pointerId) }
+  const down = (e, b) => { start.current = { x: e.clientX, y: e.clientY, index: fixed(b.iso) ? null : b.entry, key: b.key, moved: false }; e.currentTarget.setPointerCapture?.(e.pointerId) }
   const move = e => {
     const s = start.current
     if (!s || s.index == null) return
@@ -94,7 +97,7 @@ function Dial({ S, p, today, update, running }) {
     const s = start.current
     start.current = null
     if (!s) return
-    if (s.moved && drag) update(st => moveCycleDay(st, p.id, s.index, drag.slot, ref))
+    if (s.moved && drag) { if (!fixed(slotDate(c, drag.slot, ref))) onMove(s.index, drag.slot) }
     else setSel(s.key)
     setDrag(null)
   }
@@ -147,7 +150,12 @@ function Dial({ S, p, today, update, running }) {
       return <button key={b.key} className={cls} style={{ '--dc': r ? routineColor(S, r.id) : 'var(--surface-3)', transform: `translate(${x}px,${y}px)${dragging ? ' scale(1.08)' : ''}` }}
         onPointerDown={e => down(e, b)}
         aria-label={[r ? r.name : t('Workout'), fmtDate(b.iso, true), b.state === 'done' ? t('Done') : b.state === 'missed' ? t('Missed') : t('Drag it to another day')].join(', ')}
-        onKeyDown={e => { if (b.entry != null && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); update(st => moveCycleDay(st, p.id, b.entry, b.at + (e.key === 'ArrowRight' ? 1 : -1), ref)) } }}>
+        onKeyDown={e => {
+          if (b.entry == null || fixed(b.iso) || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return
+          e.preventDefault()
+          const to = (b.at + (e.key === 'ArrowRight' ? 1 : -1) + L) % L
+          if (!fixed(slotDate(c, to, ref))) onMove(b.entry, to)
+        }}>
         {b.state === 'done' || isNext ? <Icon name={glyph} /> : <Halo name={glyph} />}
         <small>{+b.iso.slice(8)}</small>
       </button>
@@ -172,6 +180,8 @@ export default function PlanDial() {
   const programs = programsOf(S, fallback)
   const activeId = programs.find(p => p.active)?.id || null
   const [shownId, setShownId] = useState(null)
+  // The week on the dial, 0 the one holding today (its tools change that week)
+  const [shift, setShift] = useState(0)
   const p = programs.find(x => x.id === shownId) || programs.find(x => x.active) || programs[0]
   const fileRef = useRef(null)
   const mode = scheduleModeOf(S)
@@ -213,6 +223,47 @@ export default function PlanDial() {
     if (coachWeek) confirmSheet({ title: t('Start this program'), message: t('A coach runs this week. Starting the program replaces it.'), confirmText: t('Start'), onConfirm: go })
     else go()
   }
+  // Fork (owner, 20.12.2026: "make a normal choice of the program"): the chip picked is the program
+  // that runs, Home and the reminders follow it at once. A program with no days yet only shows;
+  // a coach's week asks first; with days in order (Settings) the program runs in order. Undo puts
+  // back the program before, as it was.
+  const choose = x => {
+    setShownId(x.id)
+    setShift(0)
+    const has = x.days.some(d => d !== REST && routineOf(d))
+    if (x.id === activeId || !has) return
+    const keys = ['scheduleMode', 'activeProgramId', 'rotation', 'queue', 'cycles', 'programs', 'dayPlan']
+    const was = JSON.parse(JSON.stringify(Object.fromEntries(keys.filter(k => S[k] !== undefined).map(k => [k, S[k]]))))
+    const inOrder = S.scheduleMode === 'rotation' && !coachWeek
+    const go = () => {
+      update(s => { if (inOrder) activateProgram(s, x.id, today, Date.now(), fallback); else activateCycle(s, x.id, today) })
+      useUI.getState().toast(t('“{0}” runs now.', x.name), { action: t('Undo'), onAction: () => update(s => { keys.forEach(k => { if (k in was) s[k] = was[k]; else delete s[k] }) }) })
+    }
+    if (coachWeek) confirmSheet({ title: t('Start this program'), message: t('A coach runs this week. Starting the program replaces it.'), confirmText: t('Start'), onConfirm: go })
+    else go()
+  }
+  // Fork (owner, 20.12.2026): a change to the week of a running program asks which weeks it is
+  // for, the one on the dial only or that one and every one after it; the weeks already past and
+  // this week's days already past stay as they went (lib/cycle.js changeWeek)
+  const ref = addDays(today, shift * WEEK)
+  const askWeeks = apply => {
+    if (!running) { update(s => apply(s, null)); return }
+    const c0 = cycleOf(S, p.id, today)
+    const first = slotDate(c0, 0, ref), last = slotDate(c0, WEEK - 1, ref)
+    const opts = scope => ({ week: ref, today, scope })
+    // the toast of a program just picked would sit over the sheet's first choice
+    useUI.getState().dismissToast()
+    menuSheet({
+      title: t('Which weeks to change?'),
+      subtitle: t('Weeks already past stay as they went.'),
+      items: [
+        { icon: 'calendar', label: t('Only this week'), sub: fmtDate(first) + ' – ' + fmtDate(last), onClick: () => update(s => apply(s, opts('week'))) },
+        { icon: 'repeat', label: t('This week and all after it'), sub: t('From {0} on', fmtDate(first < today ? today : first)), onClick: () => update(s => apply(s, opts('on'))) },
+      ],
+    })
+  }
+  const moveDay = (index, slot) => askWeeks((s, o) => moveCycleDay(s, p.id, index, slot, ref, o || undefined))
+  const arrange = kind => askWeeks((s, o) => arrangeCycle(s, p.id, kind, ref, o || undefined))
   const newDay = () => {
     const n = p.days.filter(d => d !== REST).length
     const routine = { id: uid(), name: t('Day {0}', n + 1), emoji: p.emoji || DEFAULT_GLYPH, ex: [] }
@@ -282,7 +333,7 @@ export default function PlanDial() {
   return <div className="home narrow pl">
     <input ref={fileRef} type="file" accept=".json,application/json" hidden onChange={pickFile} />
     <div className="pl-chips" role="tablist" aria-label={t('Programs')}>
-      {programs.map(x => <button key={x.id} role="tab" aria-selected={x.id === p.id} className={'pl-chip' + (x.id === p.id ? ' on' : '')} onClick={() => setShownId(x.id)}>
+      {programs.map(x => <button key={x.id} role="tab" aria-selected={x.id === p.id} className={'pl-chip' + (x.id === p.id ? ' on' : '')} onClick={() => choose(x)}>
         <span className="pl-dots">{[...new Set(x.days.filter(d => d !== REST && routineOf(d)))].slice(0, 3).map(d => <i key={d} style={{ '--dc': routineColor(S, d) }} />)}</span>
         {x.name}{x.active && <span className="run" aria-label={t('Running now')} />}
       </button>)}
@@ -296,11 +347,13 @@ export default function PlanDial() {
       </div>
       {sessions.length > 0 ? <>
         <div className="pl-lenhint">{tn('{0} workout', '{0} workouts', c.days.length)} · {tn('{0} day of rest', '{0} days of rest', Math.max(0, WEEK - new Set(c.days.map(d => d.at)).size))}</div>
-        <Dial key={p.id} S={S} p={p} today={today} update={update} running={running} />
-        <div className="pl-tools">
-          {[['even', 'target', t('Evenly')], ['row', 'list', t('In a row')], ['earlier', 'chevronLeft', t('Earlier')], ['later', 'chevronRight', t('Later')]].map(([k, icon, label]) =>
-            <button key={k} onClick={() => update(s => arrangeCycle(s, p.id, k, today))}><Icon name={icon} />{label}</button>)}
-        </div>
+        <Dial key={p.id} S={S} p={p} today={today} running={running} shift={shift} setShift={setShift} onMove={moveDay} />
+        {running && slotDate(c, WEEK - 1, ref) < today
+          ? <div className="pl-over">{t('This week is over and stays as it went.')}</div>
+          : <div className="pl-tools">
+              {[['even', 'target', t('Evenly')], ['row', 'list', t('In a row')], ['earlier', 'chevronLeft', t('Earlier')], ['later', 'chevronRight', t('Later')]].map(([k, icon, label]) =>
+                <button key={k} onClick={() => arrange(k)}><Icon name={icon} />{label}</button>)}
+            </div>}
       </> : <div className="pl-none">{t('No days yet. Add the first one and give it its exercises.')}</div>}
       <div className="pl-foot">
         {running

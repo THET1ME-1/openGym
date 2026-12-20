@@ -84,6 +84,8 @@
 .pl-tools button{min-height:56px;border-radius:20px;background:rgba(var(--on-cal-rgb),.08);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12.5px;font-weight:500;color:var(--on-cal);transition:transform .15s var(--ease-h)}
 .pl-tools button:active{transform:scale(.96)}
 .pl-tools .icn{font-size:19px}
+/* a week already over in place of the tools: it stays as it went */
+.pl-over{min-height:56px;margin-top:6px;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 12px;border-radius:20px;background:rgba(var(--on-cal-rgb),.05);font-size:13.5px;color:rgba(var(--on-cal-rgb),.68)}
 .pl-foot{display:flex;align-items:center;gap:8px;margin-top:10px;padding:0 4px}
 .pl-foot .note{flex:1;font-size:13.5px;line-height:1.3;color:rgba(var(--on-cal-rgb),.72)}
 .pl-btn{min-height:44px;border-radius:22px;padding:0 16px;display:inline-flex;align-items:center;gap:8px;font-size:14.5px;font-weight:500;background:var(--on-cal);color:var(--cal);flex:none}

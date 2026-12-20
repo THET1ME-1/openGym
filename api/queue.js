@@ -160,11 +160,13 @@ function cycleIdOn(S, iso) {
     done.push(...ids);
   }
   if (logged[at]) return logged[at][0] || null;
-  const entries = c.days.map((d, index) => ({ ...d, index })).sort((a, b) => a.at - b.at || a.index - b.index);
+  // Fork (20.12.2026): this week's own days (weekDays), and nothing before the day it started
+  const entries = weekDays(c, startIso).map((d, index) => ({ ...d, index })).sort((a, b) => a.at - b.at || a.index - b.index);
   const left = entries.map(e => e.id);
   done.forEach(id => { const i = left.indexOf(id); if (i >= 0) left.splice(i, 1); });
   let k = 0;
   for (const e of entries) {
+    if (c.from && isoOf(new Date(start.getFullYear(), start.getMonth(), start.getDate() + e.at, 12)) < c.from) continue;
     if (logged[e.at] || k >= left.length) continue;
     const id = left[k++];
     if (e.at === at) return id;
@@ -185,11 +187,43 @@ export function runningCycle(S) {
   const saved = S.cycles?.[S.activeProgramId];
   const length = Number(saved?.length);
   const usable = saved && Number.isInteger(length) && length >= 3 && length <= 28 && /^\d{4}-\d{2}-\d{2}$/.test(saved.start || '') && Array.isArray(saved.days);
-  if (!usable) return defaultCycle(S, order);
+  const extras = cycleExtras(saved, known);
+  if (!usable) return { ...defaultCycle(S, order), ...extras };
   const days = saved.days.filter(d => d && typeof d.id === 'string' && Number.isInteger(d.at) && d.at >= 0 && d.at < length && known.has(d.id));
   const week = asWeek(S, { length, start: saved.start, days }, isoOf(new Date()));
   // A program this copy holds no days for at all (gone, or not synced yet): the week as saved
-  return Array.isArray(raw) ? followProgram(week, order) : week;
+  if (!Array.isArray(raw)) return { ...week, ...extras };
+  const out = { ...followProgram(week, order), ...extras };
+  // A week of its own from this week on follows the program's days as the week of now does
+  if (out.weeks) {
+    const now = noonOf(isoOf(new Date())); now.setDate(now.getDate() - (((between(out.start, isoOf(now)) % WEEK) + WEEK) % WEEK));
+    const first = isoOf(now);
+    out.weeks = Object.fromEntries(Object.entries(out.weeks).map(([k, d]) => [k, k >= first ? followProgram({ ...out, days: d }, order).days : d]));
+  }
+  return out;
+}
+
+// Fork (frontend lib/cycle-core.js extrasOf, the same rules): `from` the day the program was
+// started, `before` [{ until, days }] the days of the weeks starting before `until`, `weeks` a week
+// of its own by its first day. weekDays picks the days of the week starting on `first`.
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+function cycleExtras(saved, known) {
+  const clean = days => days.filter(d => d && typeof d.id === 'string' && Number.isInteger(d.at) && d.at >= 0 && d.at < WEEK && known.has(d.id)).map(d => ({ id: d.id, at: d.at }));
+  const out = {};
+  if (typeof saved?.from === 'string' && ISO_DAY.test(saved.from)) out.from = saved.from;
+  const before = (Array.isArray(saved?.before) ? saved.before : [])
+    .filter(b => b && typeof b.until === 'string' && ISO_DAY.test(b.until) && Array.isArray(b.days))
+    .map(b => ({ until: b.until, days: clean(b.days) }))
+    .sort((a, b) => a.until.localeCompare(b.until));
+  if (before.length) out.before = before;
+  const keys = saved?.weeks && typeof saved.weeks === 'object' ? Object.keys(saved.weeks).filter(k => ISO_DAY.test(k) && Array.isArray(saved.weeks[k])).sort() : [];
+  if (keys.length) out.weeks = Object.fromEntries(keys.map(k => [k, clean(saved.weeks[k])]));
+  return out;
+}
+function weekDays(c, first) {
+  if (c.weeks?.[first]) return c.weeks[first];
+  const b = (c.before || []).find(x => first < x.until);
+  return b ? b.days : c.days;
 }
 
 // The circle is always a week since 19.12.2026, from a fixed first day of a week (frontend

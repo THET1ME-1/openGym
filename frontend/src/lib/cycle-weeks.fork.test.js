@@ -1,0 +1,119 @@
+import { describe, expect, it } from 'vitest'
+import { activateCycle, moveCycleDay, arrangeCycle, cycleOf, weekOf, cycleIdsOn, addDays, settleCycle } from './cycle.js'
+import { dayState } from './home-calendar.js'
+
+// Fork (owner, 20.12.2026): "if I change the days in the plan, why do they change everywhere, even
+// the workouts already past?" A change to the week asks which weeks it is for, this one only or
+// this one and every one after it; the days already past stay as they went.
+const TODAY = '2026-12-17' // Thursday; this week runs Monday 14 to Sunday 20 December
+const S = (over = {}) => ({
+  routines: [{ id: 'up', name: 'Upper', ex: [] }, { id: 'lg', name: 'Legs', ex: [] }, { id: 'fl', name: 'Full', ex: [] }],
+  programs: [{ id: 'p', name: 'P', days: ['up', 'lg', 'fl'] }],
+  activeProgramId: 'p', week: {}, dayPlan: {}, workouts: [], queue: null, rotation: null, scheduleMode: null,
+  ...over,
+})
+// Up Mon, Legs Wed, Full Fri; started three weeks ago, Legs done on Wednesday 2 December
+const running = () => {
+  const s = S({ workouts: [{ id: 'w', d: '2026-12-02', routineIds: ['lg'], entries: [] }] })
+  activateCycle(s, 'p', '2026-11-30')
+  return s
+}
+const range = (from, n) => Array.from({ length: n }, (_, i) => addDays(from, i))
+const kinds = s => range('2026-11-30', 42).map(iso => [iso, dayState(s, iso, TODAY).kind, (cycleIdsOn(s, iso, TODAY) || []).join()])
+const pastOf = s => kinds(s).filter(([iso]) => iso < TODAY)
+const nextWeekOf = s => kinds(s).filter(([iso]) => iso >= '2026-12-21' && iso <= '2026-12-27')
+const at = (s, iso) => (cycleIdsOn(s, iso, TODAY) || []).join()
+
+const EDITS = [
+  ['move Full from Friday to Saturday', (s, o) => moveCycleDay(s, 'p', 2, 5, o.week, o)],
+  ['evenly', (s, o) => arrangeCycle(s, 'p', 'even', o.week, o)],
+  ['in a row', (s, o) => arrangeCycle(s, 'p', 'row', o.week, o)],
+  ['earlier', (s, o) => arrangeCycle(s, 'p', 'earlier', o.week, o)],
+  ['later', (s, o) => arrangeCycle(s, 'p', 'later', o.week, o)],
+]
+
+describe('a change to the week leaves the days already past alone', () => {
+  for (const [name, edit] of EDITS) {
+    for (const scope of ['week', 'on']) {
+      it(`${name}, ${scope === 'week' ? 'this week only' : 'this week and after'}`, () => {
+        const s = running()
+        const past = pastOf(s), next = nextWeekOf(s)
+        edit(s, { week: TODAY, today: TODAY, scope })
+        expect(pastOf(s)).toEqual(past)
+        if (scope === 'week') expect(nextWeekOf(s)).toEqual(next)
+        // what is stored reads back the same, so Plan does not write it again on open
+        expect(settleCycle(s, 'p', TODAY)).toBe(false)
+      })
+    }
+  }
+
+  it('this week only: the day moves this week, the weeks after keep it', () => {
+    const s = running()
+    moveCycleDay(s, 'p', 2, 5, TODAY, { week: TODAY, today: TODAY, scope: 'week' })
+    expect(at(s, '2026-12-18')).toBe('')
+    expect(at(s, '2026-12-19')).toBe('fl')
+    expect(at(s, '2026-12-25')).toBe('fl')
+    expect(at(s, '2026-12-26')).toBe('')
+  })
+
+  it('this week and after: the day moves this week and on, weeks before keep it', () => {
+    const s = running()
+    moveCycleDay(s, 'p', 2, 5, TODAY, { week: TODAY, today: TODAY, scope: 'on' })
+    expect(at(s, '2026-12-19')).toBe('fl')
+    expect(at(s, '2026-12-26')).toBe('fl')
+    expect(at(s, '2027-01-09')).toBe('fl')
+    expect(at(s, '2026-12-11')).toBe('fl')
+    expect(at(s, '2026-12-12')).toBe('')
+  })
+
+  it('a change for a later week starts with that week', () => {
+    const s = running()
+    moveCycleDay(s, 'p', 0, 1, '2026-12-28', { week: '2026-12-28', today: TODAY, scope: 'on' })
+    expect(at(s, '2026-12-21')).toBe('up')
+    expect(at(s, '2026-12-29')).toBe('up')
+    expect(at(s, '2027-01-05')).toBe('up')
+  })
+
+  it('a day already past does not move, and nothing moves onto one', () => {
+    const s = running()
+    const before = JSON.stringify(s.cycles)
+    moveCycleDay(s, 'p', 0, 4, TODAY, { week: TODAY, today: TODAY, scope: 'on' })   // Monday's Upper
+    moveCycleDay(s, 'p', 2, 1, TODAY, { week: TODAY, today: TODAY, scope: 'on' })   // Full onto Tuesday
+    expect(JSON.stringify(s.cycles)).toBe(before)
+  })
+
+  it('a week already over is as it went', () => {
+    const s = running()
+    const before = JSON.stringify(s.cycles)
+    arrangeCycle(s, 'p', 'later', '2026-12-08', { week: '2026-12-08', today: TODAY, scope: 'on' })
+    expect(JSON.stringify(s.cycles)).toBe(before)
+  })
+
+  it('two changes in a row: each keeps what came before it', () => {
+    const s = running()
+    moveCycleDay(s, 'p', 2, 5, TODAY, { week: TODAY, today: TODAY, scope: 'on' })
+    moveCycleDay(s, 'p', 0, 1, '2027-01-04', { week: '2027-01-04', today: TODAY, scope: 'on' })
+    expect(at(s, '2026-12-11')).toBe('fl')
+    expect(at(s, '2026-12-19')).toBe('fl')
+    expect(at(s, '2026-12-21')).toBe('up')
+    expect(at(s, '2027-01-05')).toBe('up')
+    expect(at(s, '2027-01-09')).toBe('fl')
+  })
+
+  it('this week only, then "this and after" from that week: the weeks after take that week as it is', () => {
+    const s = running()
+    moveCycleDay(s, 'p', 1, 3, '2026-12-21', { week: '2026-12-21', today: TODAY, scope: 'week' })
+    expect(at(s, '2026-12-24')).toBe('lg')
+    arrangeCycle(s, 'p', 'later', '2026-12-21', { week: '2026-12-21', today: TODAY, scope: 'on' })
+    expect([at(s, '2026-12-22'), at(s, '2026-12-25'), at(s, '2026-12-26')]).toEqual(['up', 'lg', 'fl'])
+    expect([at(s, '2026-12-29'), at(s, '2027-01-01'), at(s, '2027-01-02')]).toEqual(['up', 'lg', 'fl'])
+  })
+
+  it('the dial reads the week of its own date', () => {
+    const s = running()
+    moveCycleDay(s, 'p', 2, 5, TODAY, { week: TODAY, today: TODAY, scope: 'week' })
+    const c = cycleOf(s, 'p', TODAY)
+    expect(weekOf(s, c, TODAY, TODAY)[5].items.map(x => x.id)).toEqual(['fl'])
+    expect(weekOf(s, c, '2026-12-21', TODAY)[4].items.map(x => x.id)).toEqual(['fl'])
+  })
+})

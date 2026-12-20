@@ -2789,4 +2789,11 @@ export default {
   'One stack of plates': 'एक ढेर में प्लेटें',
   'No plates': 'बिना प्लेटों के',
   '{0} of {1}': '{1} में से {0}',
+  '“{0}” runs now.': 'अब “{0}” चल रहा है।',
+  'Which weeks to change?': 'कौन से हफ़्ते बदलें?',
+  'Weeks already past stay as they went.': 'बीते हुए हफ़्ते वैसे ही रहेंगे जैसे थे।',
+  'Only this week': 'सिर्फ़ यह हफ़्ता',
+  'This week and all after it': 'यह और आगे के सभी',
+  'From {0} on': '{0} से आगे',
+  'This week is over and stays as it went.': 'यह हफ़्ता बीत गया, वैसा ही रहेगा जैसा था।',
 }

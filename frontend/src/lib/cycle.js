@@ -2,7 +2,7 @@
 // default a program gets before it has one, and every change Plan's dial makes. Changes take the
 // draft `s` of an update(); they always write the whole week of that program, normalised first.
 
-import { WEEK, addDays, circleOf, slotOf, slotDate, cycleIdsOn, daysBetween, weekOf } from './cycle-core.js'
+import { WEEK, addDays, circleOf, slotOf, slotDate, cycleIdsOn, daysBetween, weekOf, weekDays, weekStartOf } from './cycle-core.js'
 import { programsOf } from './programs.js'
 import { stopPass, scheduleModeOf } from './rotation.js'
 import { queueOf } from './queue.js'
@@ -35,30 +35,103 @@ export function settleCycle(s, id, today) {
   return true
 }
 
-/** Day number `index` of the week onto day `at`; a day already there takes its place. */
-export function moveCycleDay(s, id, index, at, today) {
-  const c = edit(s, id, today)
-  const day = c.days[index]
-  if (!day) return
+const copyDays = days => days.map(d => ({ id: d.id, at: d.at }))
+const sameDays = (a, b) => JSON.stringify(a) === JSON.stringify(b)
+
+// Day `index` onto day `at`, a day already there takes its place. Days before `lo` (the days of
+// this week already past) neither move nor take a day. The days, changed, or null for no change.
+function movedDays(days, index, at, lo = 0) {
+  const out = copyDays(days)
+  const day = out[index]
   const to = ((at % WEEK) + WEEK) % WEEK
-  const other = c.days.find((d, i) => i !== index && d.at === to)
+  if (!day || day.at < lo || to < lo || day.at === to) return null
+  const other = out.find((d, i) => i !== index && d.at === to)
   if (other) other.at = day.at
   day.at = to
+  return out
 }
 
-/** 'even' spreads the days over the week from the first, 'row' day after day, 'earlier'/'later' shift all by one. */
-export function arrangeCycle(s, id, kind, today) {
-  const c = edit(s, id, today)
-  const n = c.days.length
-  if (!n) return
-  const order = [...c.days].sort((a, b) => a.at - b.at)
-  const first = order[0].at
-  if (kind === 'even') order.forEach((d, i) => { d.at = (first + Math.floor(i * WEEK / n)) % WEEK })
-  if (kind === 'row') order.forEach((d, i) => { d.at = (first + i) % WEEK })
+// 'even' spreads the days over the week from the first, 'row' day after day, 'earlier'/'later'
+// shift all by one, round the week. With `lo`, only the days from `lo` on, within those days.
+function arrangedDays(days, kind, lo = 0) {
+  const out = copyDays(days)
+  const span = WEEK - lo
+  const open = out.filter(d => d.at >= lo)
+  const n = open.length
+  if (!n) return null
+  const order = [...open].sort((a, b) => a.at - b.at)
+  const first = order[0].at - lo
+  if (kind === 'even') order.forEach((d, i) => { d.at = lo + (first + Math.floor(i * span / n)) % span })
+  if (kind === 'row') order.forEach((d, i) => { d.at = lo + (first + i) % span })
   if (kind === 'earlier' || kind === 'later') {
     const step = kind === 'later' ? 1 : -1
-    c.days.forEach(d => { d.at = (d.at + step + WEEK) % WEEK })
+    open.forEach(d => { d.at = lo + ((d.at - lo + step + span) % span) })
   }
+  return sameDays(out, days) ? null : out
+}
+
+/**
+ * Fork (owner, 20.12.2026): a change to the week of the date `week`, for `scope` 'week' (that week
+ * only) or 'on' (that week and every one after it). The weeks before it keep their days
+ * (`before`), and so do the days of this week already past: a week already over is not changed.
+ * `change(days, lo)` gives the changed days of a week, days before `lo` kept, or null.
+ */
+function changeWeek(s, id, { week, today, scope }, change, strict = false) {
+  const now = cycleOf(s, id, today)
+  const first = weekStartOf(now, week), thisWeek = weekStartOf(now, today)
+  if (first < thisWeek) return false
+  const lo = first === thisWeek ? slotOf(now, today) : 0
+  const base = weekDays(now, first)
+  const one = change(base, lo)
+  // A day moved from or onto a day already past is no change at all (`strict`); a week with no
+  // day left to arrange keeps its days, the weeks after it still change
+  if (strict && !one) return false
+  if (scope === 'week') {
+    if (!one) return false
+    const c = edit(s, id, today)
+    c.weeks = { ...(c.weeks || {}), [first]: one }
+    return true
+  }
+  const all = change(base, 0) || (one ? copyDays(base) : null)
+  if (!all) return false
+  const mine = one || copyDays(base)
+  const c = edit(s, id, today)
+  // The weeks before `first` keep what they had: the earlier weeks up to it, the week before it
+  // for the weeks between
+  const before = (c.before || []).filter(b => b.until <= first)
+  const prev = weekDays({ ...c, weeks: null }, addDays(first, -WEEK))
+  if (!before.length || before[before.length - 1].until < first) {
+    if (before.length && sameDays(before[before.length - 1].days, prev)) before[before.length - 1].until = first
+    else before.push({ until: first, days: copyDays(prev) })
+  }
+  c.before = before
+  c.days = all
+  const weeks = Object.fromEntries(Object.entries(c.weeks || {}).filter(([k]) => k < first))
+  // This week's days already past stay as they went, the change runs on from today
+  if (lo > 0 && !sameDays(mine, all)) weeks[first] = mine
+  if (Object.keys(weeks).length) c.weeks = weeks
+  else delete c.weeks
+  return true
+}
+
+/**
+ * Day number `index` of the week onto day `at`; a day already there takes its place. With `opts`
+ * ({ week, today, scope }, fork) the change is for the weeks `scope` says, the past kept; without
+ * it, for the week as a whole (a program not running).
+ */
+export function moveCycleDay(s, id, index, at, today, opts) {
+  if (opts) return changeWeek(s, id, opts, (days, lo) => movedDays(days, index, at, lo), true)
+  const c = edit(s, id, today)
+  const days = movedDays(c.days, index, at)
+  if (days) c.days = days
+}
+
+/** 'even' spreads the days over the week from the first, 'row' day after day, 'earlier'/'later' shift all by one. `opts` as in moveCycleDay. */
+export function arrangeCycle(s, id, kind, today, opts) {
+  if (opts) return changeWeek(s, id, opts, (days, lo) => arrangedDays(days, kind, lo))
+  const c = edit(s, id, today)
+  const days = arrangedDays(c.days, kind)
+  if (days) c.days = days
 }
 
 /** Runs program `id` on its week: the loop of the program before stops, its order is kept. */

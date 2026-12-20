@@ -2844,4 +2844,11 @@ export default {
   'One stack of plates': 'أقراص في كومة واحدة',
   'No plates': 'بلا أقراص',
   '{0} of {1}': '{0} من {1}',
+  '“{0}” runs now.': 'يعمل الآن «{0}».',
+  'Which weeks to change?': 'أي الأسابيع تريد تغييرها؟',
+  'Weeks already past stay as they went.': 'تبقى الأسابيع الماضية كما كانت.',
+  'Only this week': 'هذا الأسبوع فقط',
+  'This week and all after it': 'هذا الأسبوع وكل ما بعده',
+  'From {0} on': 'من {0} فصاعدًا',
+  'This week is over and stays as it went.': 'انتهى هذا الأسبوع ويبقى كما كان.',
 }

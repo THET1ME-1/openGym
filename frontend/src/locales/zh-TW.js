@@ -2782,4 +2782,11 @@ export default {
   'One stack of plates': '單疊掛片',
   'No plates': '不掛片',
   '{0} of {1}': '{0}/{1}',
+  '“{0}” runs now.': '現在進行「{0}」。',
+  'Which weeks to change?': '要改哪些週？',
+  'Weeks already past stay as they went.': '已過去的週保持原樣。',
+  'Only this week': '僅本週',
+  'This week and all after it': '本週及之後所有週',
+  'From {0} on': '從{0}起',
+  'This week is over and stays as it went.': '本週已過去，保持原樣。',
 }

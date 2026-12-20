@@ -2,7 +2,8 @@
 // of a round of `length` days that started on `start`, and the round repeats:
 //
 //   S.cycles = { [programId]: { length: 7, start: 'YYYY-MM-DD', days: [{ id: routineId, at: 0..6 }], from?: 'YYYY-MM-DD' } }
-//   (`from`, fork 20.12.2026: the first day of the week the program was started in)
+//   (fork 20.12.2026: `from` the day the program was started; `before` and `weeks`, the weeks
+//   that are not the week of now, see extrasOf)
 //   (written as a week since 19.12.2026; a circle of 3..28 days saved before is read as a week, asWeek)
 //   S.scheduleMode = 'cycle'   the active program's circle is the plan (lib/rotation.js scheduleModeOf)
 //
@@ -123,19 +124,67 @@ export const fromOf = (S, id) => {
   return typeof from === 'string' && ISO.test(from) ? from : null
 }
 
+// Days of one week as stored: known routines on a day of the week, or null when not a list
+const cleanDays = (days, routineIds) => (Array.isArray(days)
+  ? days.filter(d => d && typeof d.id === 'string' && Number.isInteger(d.at) && d.at >= 0 && d.at < WEEK && (!routineIds || routineIds.includes(d.id)))
+    .map(d => ({ id: d.id, at: d.at }))
+  : null)
+
+/**
+ * The weeks of a program that are not its week of now (fork, owner 20.12.2026: a change to the
+ * week never rewrites the weeks already past, and can be for one week only):
+ *   before: [{ until, days }]  the days of every week starting before `until` (a first day of a
+ *                              week), oldest first; the weeks from the last `until` on are `days`
+ *   weeks:  { [first day]: days }  one week of its own
+ */
+function extrasOf(saved, routineIds) {
+  const out = {}
+  const before = (Array.isArray(saved?.before) ? saved.before : [])
+    .filter(b => b && typeof b.until === 'string' && ISO.test(b.until) && Array.isArray(b.days))
+    .map(b => ({ until: b.until, days: cleanDays(b.days, routineIds) }))
+    .sort((a, b) => a.until.localeCompare(b.until))
+  if (before.length) out.before = before
+  const weeks = saved?.weeks && typeof saved.weeks === 'object' ? Object.keys(saved.weeks).filter(k => ISO.test(k) && Array.isArray(saved.weeks[k])).sort() : []
+  if (weeks.length) out.weeks = Object.fromEntries(weeks.map(k => [k, cleanDays(saved.weeks[k], routineIds)]))
+  return out
+}
+
+/** The days of the week starting on `first` (a first day of a week): its own, an earlier week's, or now's. */
+export function weekDays(c, first) {
+  if (c.weeks?.[first]) return c.weeks[first]
+  const b = (c.before || []).find(x => first < x.until)
+  return b ? b.days : c.days
+}
+
+/** The first day of the week holding `iso`. */
+export const weekStartOf = (c, iso) => addDays(iso, -slotOf(c, iso))
+
 /** Program `id`'s week: the saved one as a week, following its days, or the default. */
-export function circleOf(S, id, ref) {
+export function circleOf(S, id, ref = isoOf(new Date())) {
   const ids = (Array.isArray(S?.routines) ? S.routines : []).map(r => r.id)
   const days = programDays(S, id)
+  const stored = S?.cycles?.[id]
   const from = fromOf(S, id)
-  const withFrom = c => (from ? { ...c, from } : c)
-  const raw = cleanCycle(S?.cycles?.[id], ids)
-  if (!raw) return withFrom(defaultCycle(S, days))
+  const extras = extrasOf(stored, ids)
+  // Fork: a week of its own from this week on follows the program's days as the week of now does
+  // (a day taken out leaves it, a day added takes a free day); one already past stays as it went
+  const extend = (c, follow) => {
+    const out = { ...c }
+    if (from) out.from = from
+    if (extras.before) out.before = extras.before
+    if (extras.weeks) {
+      const now = weekStartOf(c, ref)
+      out.weeks = Object.fromEntries(Object.entries(extras.weeks).map(([k, d]) => [k, follow && k >= now ? followProgram({ ...c, days: d }, days).days : d]))
+    }
+    return out
+  }
+  const raw = cleanCycle(stored, ids)
+  if (!raw) return extend(defaultCycle(S, days), false)
   const saved = asWeek(raw, S, ref)
   // A program this copy holds no days for at all (gone, or not synced yet): the week as saved
   const known = (id === S?.activeProgramId && Array.isArray(S?.rotation?.sequence))
     || (Array.isArray(S?.programs) ? S.programs : []).some(p => p?.id === id && Array.isArray(p.days))
-  return withFrom(known ? followProgram(saved, days) : saved)
+  return extend(known ? followProgram(saved, days) : saved, known)
 }
 
 /** The running program's circle, or null when no circle runs. */
@@ -159,7 +208,8 @@ const routinesOfWorkout = w => (Array.isArray(w?.routineIds) && w.routineIds.len
 export function weekOf(S, c, iso, today = isoOf(new Date()), log = true) {
   const start = addDays(iso, -slotOf(c, iso))
   const week = Array.from({ length: WEEK }, (_, at) => ({ at, iso: addDays(start, at), items: [] }))
-  const entries = c.days.map((d, index) => ({ ...d, index })).sort((a, b) => a.at - b.at || a.index - b.index)
+  // Fork: the days of this week, which can differ from the week of now (weekDays)
+  const entries = weekDays(c, start).map((d, index) => ({ ...d, index })).sort((a, b) => a.at - b.at || a.index - b.index)
   const done = []
   if (log) {
     for (const w of Array.isArray(S?.workouts) ? S.workouts : []) {

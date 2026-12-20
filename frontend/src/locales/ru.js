@@ -2793,4 +2793,11 @@ export default {
   'One stack of plates': 'Блины в одну стопку',
   'No plates': 'Без блинов',
   '{0} of {1}': '{0} из {1}',
+  '“{0}” runs now.': 'Теперь идёт «{0}».',
+  'Which weeks to change?': 'Какие недели поменять?',
+  'Weeks already past stay as they went.': 'Прошедшие недели останутся как были.',
+  'Only this week': 'Только эта неделя',
+  'This week and all after it': 'Эта и все следующие',
+  'From {0} on': 'С {0} и дальше',
+  'This week is over and stays as it went.': 'Неделя прошла и останется как была.',
 }

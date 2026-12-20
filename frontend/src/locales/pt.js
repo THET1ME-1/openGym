@@ -2789,4 +2789,11 @@ export default {
   'One stack of plates': 'Anilhas em uma só pilha',
   'No plates': 'Sem anilhas',
   '{0} of {1}': '{0} de {1}',
+  '“{0}” runs now.': 'Agora está ativo “{0}”.',
+  'Which weeks to change?': 'Que semanas mudar?',
+  'Weeks already past stay as they went.': 'As semanas passadas ficam como foram.',
+  'Only this week': 'Só esta semana',
+  'This week and all after it': 'Esta e todas as seguintes',
+  'From {0} on': 'A partir de {0}',
+  'This week is over and stays as it went.': 'Esta semana já passou e fica como foi.',
 }

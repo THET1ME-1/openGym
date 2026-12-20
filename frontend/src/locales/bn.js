@@ -2868,4 +2868,11 @@ export default {
   'One stack of plates': 'এক স্তূপে প্লেট',
   'No plates': 'প্লেট ছাড়া',
   '{0} of {1}': '{1}টির মধ্যে {0}',
+  '“{0}” runs now.': 'এখন “{0}” চলছে।',
+  'Which weeks to change?': 'কোন সপ্তাহগুলো বদলাবেন?',
+  'Weeks already past stay as they went.': 'পেরিয়ে যাওয়া সপ্তাহগুলো যেমন ছিল তেমনই থাকবে।',
+  'Only this week': 'শুধু এই সপ্তাহ',
+  'This week and all after it': 'এই সপ্তাহ ও পরের সবগুলো',
+  'From {0} on': '{0} থেকে',
+  'This week is over and stays as it went.': 'এই সপ্তাহ শেষ, যেমন ছিল তেমনই থাকবে।',
 }

@@ -2789,4 +2789,11 @@ export default {
   'One stack of plates': 'Plakalar tek yığında',
   'No plates': 'Plakasız',
   '{0} of {1}': '{0}/{1}',
+  '“{0}” runs now.': 'Şimdi “{0}” sürüyor.',
+  'Which weeks to change?': 'Hangi haftalar değişsin?',
+  'Weeks already past stay as they went.': 'Geçmiş haftalar olduğu gibi kalır.',
+  'Only this week': 'Yalnızca bu hafta',
+  'This week and all after it': 'Bu ve sonraki tüm haftalar',
+  'From {0} on': '{0} itibarıyla',
+  'This week is over and stays as it went.': 'Bu hafta geçti ve olduğu gibi kalır.',
 }

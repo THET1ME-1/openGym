@@ -6,7 +6,9 @@ import React, { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createRoot } from 'react-dom/client'
 import { useStore } from '../store/useStore.js'
+import { useUI } from '../store/useUI.js'
 import { todayISO } from '../lib/format.js'
+import { menuSheet } from '../sheets.jsx'
 import PlanDial from './PlanDial.jsx'
 
 const nav = vi.fn()
@@ -57,11 +59,40 @@ describe('Plan — the dial', () => {
     expect(host.querySelector('[aria-label="One day longer"]')).toBe(null)
   })
 
-  it('a day moves a day on with the arrow keys, and the round is saved', () => {
+  // Fork (owner, 20.12.2026): a change to the week of the running program asks which weeks it is
+  // for. The tests change next week, which has no day already past whatever today is.
+  const pickWeeks = n => act(() => { const items = menuSheet.mock.calls.at(-1)[0].items; items[n].onClick() })
+
+  it('a day moves a day on with the arrow keys, for this week and the ones after', () => {
     setS()
     mount()
+    act(() => host.querySelector('[aria-label="Next week"]').click())
+    menuSheet.mockClear()
     act(() => host.querySelectorAll('.pl-bead')[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })))
+    expect(menuSheet.mock.calls.at(-1)[0].items.map(x => x.label)).toEqual(['Only this week', 'This week and all after it'])
+    pickWeeks(1)
     expect(S().cycles.p1.days.find(d => d.id === 'lg').at).toBe(3)
+    // the weeks before keep the day where it was
+    expect(S().cycles.p1.before.at(-1).days.find(d => d.id === 'lg').at).toBe(2)
+  })
+
+  it('only this week: that week has the day moved, the week of now keeps it', () => {
+    setS()
+    mount()
+    act(() => host.querySelector('[aria-label="Next week"]').click())
+    act(() => host.querySelectorAll('.pl-bead')[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })))
+    pickWeeks(0)
+    expect(S().cycles.p1.days.find(d => d.id === 'lg').at).toBe(2)
+    const [week] = Object.values(S().cycles.p1.weeks)
+    expect(week.find(d => d.id === 'lg').at).toBe(3)
+  })
+
+  it('a week already over is as it went: no tools, a line saying so', () => {
+    setS()
+    mount()
+    act(() => host.querySelector('[aria-label="Previous week"]').click())
+    expect(button('Later')).toBe(undefined)
+    expect(host.querySelector('.pl-over').textContent).toBe('This week is over and stays as it went.')
   })
 
   it('the next week and the one before are a tap away, the same weekdays on them; the name brings back this one', () => {
@@ -105,22 +136,47 @@ describe('Plan — the dial', () => {
   it('evenly, in a row, earlier and later lay the round out', () => {
     setS()
     mount()
-    act(() => button('In a row').click())
+    act(() => host.querySelector('[aria-label="Next week"]').click())
+    act(() => button('In a row').click()); pickWeeks(1)
     expect(S().cycles.p1.days.map(d => d.at)).toEqual([0, 1, 2])
-    act(() => button('Later').click())
+    act(() => button('Later').click()); pickWeeks(1)
     expect(S().cycles.p1.days.map(d => d.at)).toEqual([1, 2, 3])
-    act(() => button('Evenly').click())
+    act(() => button('Evenly').click()); pickWeeks(1)
     expect(S().cycles.p1.days.map(d => d.at)).toEqual([1, 3, 5])
   })
 
-  it('another program is shown from its chip and started on its dates', () => {
+  it('the chip picked is the program that runs, and Undo puts the one before back', () => {
     setS()
     mount()
     act(() => host.querySelectorAll('.pl-chip')[1].click())
     expect(host.querySelector('.pl-dh b').textContent).toBe('Home')
-    act(() => button('Start').click())
     expect(S().activeProgramId).toBe('p2')
     expect(S().scheduleMode).toBe('cycle')
+    expect(S().cycles.p2.from).toBe(todayISO())
+    expect(host.querySelector('.pl-dh span').textContent).toBe('Running now')
+    expect(useUI.getState().toastMsg).toBe('“Home” runs now.')
+    act(() => useUI.getState().toastAction.run())
+    expect(S().activeProgramId).toBe('p1')
+    expect(S().cycles.p2).toBe(undefined)
+  })
+
+  it('a program not running (a copy just made) changes as a whole, nothing asked', () => {
+    setS({ activeProgramId: 'p2' })
+    mount()
+    act(() => host.querySelector('.pl-chip.add').click())
+    act(() => menuSheet.mock.calls.at(-1)[0].items[1].onClick())   // Copy of this one: shown, not running
+    expect(host.querySelector('.pl-dh span').textContent).toBe('Not running')
+    menuSheet.mockClear()
+    act(() => button('Later').click())
+    expect(menuSheet).not.toHaveBeenCalled()
+  })
+
+  it('a program with no days yet only shows from its chip', () => {
+    setS({ programs: [...programs, { id: 'p3', name: 'Empty', days: [] }] })
+    mount()
+    act(() => host.querySelectorAll('.pl-chip')[2].click())
+    expect(host.querySelector('.pl-dh b').textContent).toBe('Empty')
+    expect(S().activeProgramId).toBe('p1')
   })
 
   it('a program running in order offers to put it on dates', () => {

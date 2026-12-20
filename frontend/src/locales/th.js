@@ -2800,4 +2800,11 @@ export default {
   'One stack of plates': 'แผ่นน้ำหนักกองเดียว',
   'No plates': 'ไม่ใช้แผ่นน้ำหนัก',
   '{0} of {1}': '{0} จาก {1}',
+  '“{0}” runs now.': 'ตอนนี้ใช้ “{0}”',
+  'Which weeks to change?': 'จะเปลี่ยนสัปดาห์ไหน?',
+  'Weeks already past stay as they went.': 'สัปดาห์ที่ผ่านไปแล้วยังคงเหมือนเดิม',
+  'Only this week': 'เฉพาะสัปดาห์นี้',
+  'This week and all after it': 'สัปดาห์นี้และทุกสัปดาห์ถัดไป',
+  'From {0} on': 'ตั้งแต่ {0}',
+  'This week is over and stays as it went.': 'สัปดาห์นี้ผ่านไปแล้วและยังคงเหมือนเดิม',
 }

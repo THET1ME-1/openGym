@@ -44,6 +44,28 @@ test('circle: the week as it went, as in the app: another order once moves the r
   assert.equal(effectiveRoutineId(S, '2026-09-14'), 'r1'); // the next week: the plan again
 });
 
+// Fork (20.12.2026), mirrored in frontend lib/cycle-from.fork.test.js and cycle-weeks.fork.test.js
+test('circle: a program started on a Thursday puts nothing before that day and begins with its first day, as in the app', () => {
+  const S = { ...base, scheduleMode: 'cycle', activeProgramId: 'p', programs: [{ id: 'p', days: ['r1', 'r2', 'r3'] }],
+    cycles: { p: { length: 7, start: '2024-01-01', days: [{ id: 'r1', at: 0 }, { id: 'r2', at: 2 }, { id: 'r3', at: 4 }], from: '2026-09-10' } } };
+  assert.equal(effectiveRoutineId(S, '2026-09-07'), null); // Monday, before the start
+  assert.equal(effectiveRoutineId(S, '2026-09-11'), 'r1'); // Friday: the program's first day
+  assert.equal(effectiveRoutineId(S, '2026-09-14'), 'r1'); // the next week as planned
+  assert.equal(effectiveRoutineId(S, '2026-09-16'), 'r2');
+});
+
+test('circle: a week of its own and the weeks before a change keep their days, as in the app', () => {
+  const S = { ...base, scheduleMode: 'cycle', activeProgramId: 'p', programs: [{ id: 'p', days: ['r1', 'r2'] }],
+    cycles: { p: { length: 7, start: '2024-01-01', days: [{ id: 'r1', at: 1 }, { id: 'r2', at: 3 }],
+      before: [{ until: '2026-09-14', days: [{ id: 'r1', at: 0 }, { id: 'r2', at: 2 }] }],
+      weeks: { '2026-09-21': [{ id: 'r1', at: 5 }, { id: 'r2', at: 6 }] } } } };
+  assert.equal(effectiveRoutineId(S, '2026-09-07'), 'r1'); // Monday, a week before the change
+  assert.equal(effectiveRoutineId(S, '2026-09-15'), 'r1'); // Tuesday, from the change on
+  assert.equal(effectiveRoutineId(S, '2026-09-22'), null); // the week of its own
+  assert.equal(effectiveRoutineId(S, '2026-09-26'), 'r1');
+  assert.equal(effectiveRoutineId(S, '2026-09-29'), 'r1'); // back to the week of now
+});
+
 test('circle: a week started mid-week is read on its weekdays, as in the app', () => {
   const S = { ...base, scheduleMode: 'cycle', activeProgramId: 'p',
     cycles: { p: { length: 7, start: '2026-09-09', days: [{ id: 'r1', at: 0 }, { id: 'r2', at: 2 }] } } };

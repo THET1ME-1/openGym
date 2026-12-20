@@ -2786,4 +2786,11 @@ export default {
   'One stack of plates': 'Млинці в одну стопку',
   'No plates': 'Без млинців',
   '{0} of {1}': '{0} з {1}',
+  '“{0}” runs now.': 'Тепер іде «{0}».',
+  'Which weeks to change?': 'Які тижні змінити?',
+  'Weeks already past stay as they went.': 'Минулі тижні залишаться як були.',
+  'Only this week': 'Лише цей тиждень',
+  'This week and all after it': 'Цей і всі наступні',
+  'From {0} on': 'З {0} і далі',
+  'This week is over and stays as it went.': 'Тиждень минув і залишиться як був.',
 }

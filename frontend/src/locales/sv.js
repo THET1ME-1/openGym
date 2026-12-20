@@ -2836,4 +2836,11 @@ export default {
   'One stack of plates': 'Viktskivor i en stapel',
   'No plates': 'Utan viktskivor',
   '{0} of {1}': '{0} av {1}',
+  '“{0}” runs now.': '”{0}” körs nu.',
+  'Which weeks to change?': 'Vilka veckor ska ändras?',
+  'Weeks already past stay as they went.': 'Veckor som har gått förblir som de var.',
+  'Only this week': 'Bara den här veckan',
+  'This week and all after it': 'Den här och alla efter',
+  'From {0} on': 'Från {0}',
+  'This week is over and stays as it went.': 'Veckan har gått och förblir som den var.',
 }

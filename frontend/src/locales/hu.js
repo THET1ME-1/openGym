@@ -2792,4 +2792,11 @@ export default {
   'One stack of plates': 'Tárcsák egy halomban',
   'No plates': 'Tárcsák nélkül',
   '{0} of {1}': '{0}/{1}',
+  '“{0}” runs now.': 'Most a(z) „{0}” fut.',
+  'Which weeks to change?': 'Mely heteket módosítsuk?',
+  'Weeks already past stay as they went.': 'A már elmúlt hetek változatlanok maradnak.',
+  'Only this week': 'Csak ez a hét',
+  'This week and all after it': 'Ez és az összes következő',
+  'From {0} on': '{0}-tól',
+  'This week is over and stays as it went.': 'Ez a hét elmúlt, és úgy marad, ahogy volt.',
 }

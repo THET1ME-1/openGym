@@ -2789,4 +2789,11 @@ export default {
   'One stack of plates': 'Disques sur une seule pile',
   'No plates': 'Sans disques',
   '{0} of {1}': '{0} sur {1}',
+  '“{0}” runs now.': '« {0} » est en cours.',
+  'Which weeks to change?': 'Quelles semaines modifier ?',
+  'Weeks already past stay as they went.': 'Les semaines passées restent telles quelles.',
+  'Only this week': 'Cette semaine seulement',
+  'This week and all after it': 'Celle-ci et toutes les suivantes',
+  'From {0} on': 'À partir du {0}',
+  'This week is over and stays as it went.': 'Cette semaine est passée et reste telle quelle.',
 }

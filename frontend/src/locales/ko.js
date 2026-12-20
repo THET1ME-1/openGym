@@ -2789,4 +2789,11 @@ export default {
   'One stack of plates': '한 줄로 원판',
   'No plates': '원판 없음',
   '{0} of {1}': '{1}개 중 {0}',
+  '“{0}” runs now.': '이제 “{0}” 진행 중',
+  'Which weeks to change?': '어떤 주를 바꿀까요?',
+  'Weeks already past stay as they went.': '지난 주는 그대로 남습니다.',
+  'Only this week': '이번 주만',
+  'This week and all after it': '이번 주와 이후 모두',
+  'From {0} on': '{0}부터',
+  'This week is over and stays as it went.': '지난 주라 그대로 남습니다.',
 }

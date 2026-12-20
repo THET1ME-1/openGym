@@ -2789,4 +2789,11 @@ export default {
   'One stack of plates': '单侧叠片',
   'No plates': '不挂片',
   '{0} of {1}': '{0}/{1}',
+  '“{0}” runs now.': '现在进行“{0}”。',
+  'Which weeks to change?': '要改哪些周？',
+  'Weeks already past stay as they went.': '已过去的周保持原样。',
+  'Only this week': '仅本周',
+  'This week and all after it': '本周及之后所有周',
+  'From {0} on': '从{0}起',
+  'This week is over and stays as it went.': '本周已过去，保持原样。',
 }

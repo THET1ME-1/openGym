@@ -2809,4 +2809,11 @@ export default {
   'One stack of plates': 'Scheiben auf einem Stapel',
   'No plates': 'Ohne Scheiben',
   '{0} of {1}': '{0} von {1}',
+  '“{0}” runs now.': '„{0}“ läuft jetzt.',
+  'Which weeks to change?': 'Welche Wochen ändern?',
+  'Weeks already past stay as they went.': 'Vergangene Wochen bleiben, wie sie waren.',
+  'Only this week': 'Nur diese Woche',
+  'This week and all after it': 'Diese und alle folgenden',
+  'From {0} on': 'Ab {0}',
+  'This week is over and stays as it went.': 'Diese Woche ist vorbei und bleibt, wie sie war.',
 }

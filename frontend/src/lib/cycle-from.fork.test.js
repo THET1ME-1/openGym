@@ -40,6 +40,13 @@ describe('a program counts from the week it was started', () => {
     expect(dayState(s, '2026-12-09', TODAY).kind).toBe('done')
   })
 
+  it('started on a Thursday, its first day comes on Friday (as api/queue.js reads it)', () => {
+    const s = S()
+    activateCycle(s, 'p', TODAY)
+    expect(cycleIdsOn(s, '2026-12-18', TODAY)).toEqual(['up'])
+    expect(cycleIdsOn(s, '2026-12-21', TODAY)).toEqual(['up'])
+  })
+
   it('the weeks ahead keep the plan', () => {
     const s = S()
     activateCycle(s, 'p', TODAY)
