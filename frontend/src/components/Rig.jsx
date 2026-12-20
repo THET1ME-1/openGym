@@ -4,7 +4,7 @@
 //   <Rig>   a bar or a lever machine side on, plates from the collar outwards, heaviest nearest
 //           the middle, their height and width by weight (a 20 or 25 is the tallest).
 //   <Stack> a pin-loaded machine: light slabs on top, the pin lifts its slab and all above it.
-import { fmtNum } from '../lib/format.js'
+import { fmtNum, fmtPlate } from '../lib/format.js'
 import { t } from '../lib/i18n.js'
 import './rig.css'
 
@@ -12,10 +12,19 @@ import './rig.css'
 const KG_PER_LB = 0.45359237
 const kgOf = (p, unit) => (unit === 'lb' ? p * KG_PER_LB : p)
 const DIAM = [[20, 1], [15, 0.86], [10, 0.7], [5, 0.5], [2.5, 0.42], [2, 0.4], [1.5, 0.37], [1.25, 0.35], [1, 0.33]]
-const WIDTH = [[25, 22], [20, 20], [15, 18], [10, 16], [5, 13], [2.5, 11], [1.5, 10], [1, 9]]
+// The owner's pick (variant 4 of the comparison sheet): a plate is a wide slab with its weight on it.
+const WIDTH = [[25, 30], [20, 27], [15, 24], [10, 22], [5, 18], [2.5, 15], [1.5, 14], [1, 12]]
 const pick = (table, kg, last) => (table.find(([at]) => kg >= at - 0.01) || [0, last])[1]
 export const plateDiam = (p, unit) => pick(DIAM, kgOf(p, unit), 0.3)
-export const plateWidth = (p, unit) => pick(WIDTH, kgOf(p, unit), 8)
+export const plateWidth = (p, unit) => pick(WIDTH, kgOf(p, unit), 11)
+/** A plate drawn: a slab with slightly rounded corners, its weight written on it when it is wide
+ *  enough to read. */
+export function Plate({ x, y, w, h, p, className = 'rig-plate', ...rest }) {
+  return <g className={className} {...rest}>
+    <rect x={x} y={y} width={w} height={h} rx={Math.min(6, w / 3)} />
+    {w >= 17 && <text className="rig-num" x={x + w / 2} y={y + h / 2}>{fmtPlate(p)}</text>}
+  </g>
+}
 
 const W = 332, SLEEVE = 112, GAP = 3
 const cap = (cls, x, y, w, h, { key, ...extra } = {}) => <rect key={key} className={cls} x={x} y={y} width={w} height={h} rx={Math.min(w, h) / 2} {...extra} />
@@ -38,11 +47,10 @@ export function Rig({ kind = 'bar', L = [], R = [], unit = 'kg', H = 150, sel = 
       const x0 = side === 'L' ? x - w : x
       x += side === 'L' ? -(w + GAP) : w + GAP
       const isNew = !!mark && (mark[0] === side || mark[0] === 'both') && mark[1] === i
-      return cap('rig-plate' + (isNew ? ' new' : '') + (onRemove ? ' tap' : ''), x0, cy - ph / 2, w, ph, {
-        key: side + i,
-        style: { '--from': (side === 'L' ? -16 : 16) + 'px' },
-        ...(onRemove ? { role: 'button', 'aria-label': t('Remove') + ' ' + fmtNum(p) + ' ' + unit, onClick: e => { e.stopPropagation(); onRemove(side, i) } } : {}),
-      })
+      return <Plate key={side + i} x={x0} y={cy - ph / 2} w={w} h={ph} p={p}
+        className={'rig-plate' + (isNew ? ' new' : '') + (onRemove ? ' tap' : '')}
+        style={{ '--from': (side === 'L' ? -16 : 16) + 'px' }}
+        {...(onRemove ? { role: 'button', 'aria-label': t('Remove') + ' ' + fmtNum(p) + ' ' + unit, onClick: e => { e.stopPropagation(); onRemove(side, i) } } : {})} />
     })
   }
   const zone = side => onPick

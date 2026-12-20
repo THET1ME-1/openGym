@@ -83,7 +83,7 @@ function PlatePage({ entryIdx, setIdx, onSave, hint, close }) {
     <div className="pp-strip">
       {sizes.map(p => <button key={p} type="button" className="pp-plate" aria-label={t('Add') + ' ' + fmtPlate(p) + ' ' + unit} onClick={() => put(p)}>
         <svg viewBox="0 0 40 62" aria-hidden="true"><rect className="rig-plate" x={20 - plateWidth(p, unit) * 0.35} y={31 - 29 * plateDiam(p, unit)}
-          width={plateWidth(p, unit) * 0.7} height={58 * plateDiam(p, unit)} rx={plateWidth(p, unit) * 0.35} /></svg>
+          width={plateWidth(p, unit) * 0.7} height={58 * plateDiam(p, unit)} rx={Math.min(4, plateWidth(p, unit) * 0.2)} /></svg>
         <b className="num">{fmtPlate(p)}</b>
       </button>)}
     </div>

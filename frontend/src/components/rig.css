@@ -5,6 +5,8 @@
 .rig-axle{fill:var(--surface-3)}
 .rig-plate{fill:var(--acc);transition:fill .3s cubic-bezier(.2,0,0,1)}
 .rig-plate.new{fill:var(--label);animation:rig-in .45s cubic-bezier(.05,.7,.1,1)}
+.rig-num{fill:var(--on-acc);font:600 11px Jost,system-ui,sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.rig-plate.new .rig-num{fill:var(--bg)}
 .rig-plate.tap{cursor:pointer}
 .rig-zone{fill:transparent;cursor:pointer;transition:fill .25s cubic-bezier(.2,0,0,1)}
 .rig-zone.sel{fill:var(--surface)}
