@@ -210,18 +210,32 @@ input[type=range]{accent-color:var(--acc)}
 /* Focus layout head (Workout.jsx, approved mockup): leave, the chain of exercises with a + at
    its end, the workout's menu; under them the day, the clock and the sets, quiet. */
 .wf-hdr .hdr.whdr-bar{gap:8px;margin:4px 0 6px;align-items:center}
-.wf-chain{flex:1;min-width:0;display:flex;align-items:center;justify-content:center}
-.wf-chain .chips.wchips{flex:0 1 auto;min-width:0;padding:4px 2px}
-.wf-add{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:18px;color:var(--label-3)}
-/* one quiet line: the day shrinks first, the clock, the sets and the weight stay whole, the
-   session's muscle map at its end */
-.wf-day{display:flex;align-items:center;gap:8px;min-height:36px;padding:0 6px 4px;font-size:13px;color:var(--label-2);white-space:nowrap}
-.wf-day>span{flex:none}
-.wf-day>span+span::before{content:'·';margin-inline-end:8px;color:var(--label-3)}
-.wf-day>.whdr-name{flex:0 1 auto;min-width:0;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:400;color:var(--label-2)}
-.wf-day>:last-child:not(span){margin-inline-start:auto;flex:none}
-/* a narrow phone keeps the day's name whole and leaves the weight so far to the finish */
-@media (max-width:380px){.wf-day>[data-session-volume]{display:none}}
+/* The exercises as named tabs under the head (the owner's pick, idea A of "Ряд упражнений"):
+   a short name over two lines at most and "1 из 3"; done in the theme colour, started with a
+   strip filling along its foot, the current one light. The row scrolls, the tabs never shrink. */
+.wf-chain{display:flex;align-items:stretch;gap:6px;margin:0 -16px;padding:0 16px}
+.wtabs{display:flex;gap:6px;flex:0 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}
+.wtabs::-webkit-scrollbar{display:none}
+.wtab{flex:none;max-width:124px;min-height:54px;padding:7px 12px 8px;border-radius:16px;background:var(--surface);color:var(--label-2);font:13.5px/1.15 Jost,system-ui,sans-serif;text-align:start;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;gap:4px;transition:background .3s cubic-bezier(.2,0,0,1),color .3s}
+.wtab b{font-weight:500;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.wtab b .icn{font-size:12px;margin-inline-end:3px;vertical-align:-1px}
+.wtab small{font-size:11.5px;opacity:.75}
+.wtab-fill{position:absolute;inset:auto auto 0 0;height:4px;background:var(--cal)}
+.wtab.done{background:var(--cal);color:var(--on-cal)}
+.wtab.cur{background:var(--label);color:var(--bg)}
+.wtab::first-letter{text-transform:uppercase}
+.wf-add{flex:none;width:44px;min-height:54px;border-radius:16px;background:var(--surface);display:grid;place-items:center;font-size:18px;color:var(--label-3)}
+/* the day between ⌄ and ⋯: its name, under it the clock, the sets and the weight; the session's
+   muscle map at the end */
+.wf-day{flex:1;min-width:0;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--label-2);white-space:nowrap}
+.wf-day-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;line-height:1.25}
+.wf-day .whdr-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:500;color:var(--label)}
+.wf-day-l{display:flex;gap:6px;overflow:hidden}
+.wf-day-l>span{flex:none}
+.wf-day-l>span+span::before{content:'·';margin-inline-end:6px;color:var(--label-3)}
+.wf-day>:last-child:not(.wf-day-t){flex:none}
+/* a narrow phone leaves the weight so far to the finish */
+@media (max-width:380px){.wf-day [data-session-volume]{display:none}}
 /* the author's menu sheet as tiles (sheets.jsx MenuSheet `tiles`): the workout screen's one sheet
    for the set and the exercise. Rows of filled buttons by the length of their labels, the chosen
    one in the theme colour, no hairlines, no ticks */

@@ -2791,4 +2791,5 @@ export default {
   'Plates, left and right': 'Tárcsák bal és jobb oldalon',
   'One stack of plates': 'Tárcsák egy halomban',
   'No plates': 'Tárcsák nélkül',
+  '{0} of {1}': '{0}/{1}',
 }

@@ -2788,4 +2788,5 @@ export default {
   'Plates, left and right': 'Anilhas à esquerda e à direita',
   'One stack of plates': 'Anilhas em uma só pilha',
   'No plates': 'Sem anilhas',
+  '{0} of {1}': '{0} de {1}',
 }

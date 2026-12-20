@@ -2799,4 +2799,5 @@ export default {
   'Plates, left and right': 'แผ่นน้ำหนักซ้ายและขวา',
   'One stack of plates': 'แผ่นน้ำหนักกองเดียว',
   'No plates': 'ไม่ใช้แผ่นน้ำหนัก',
+  '{0} of {1}': '{0} จาก {1}',
 }

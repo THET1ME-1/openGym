@@ -2792,4 +2792,5 @@ export default {
   'Plates, left and right': 'Блины слева и справа',
   'One stack of plates': 'Блины в одну стопку',
   'No plates': 'Без блинов',
+  '{0} of {1}': '{0} из {1}',
 }

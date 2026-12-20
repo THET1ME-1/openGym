@@ -2835,4 +2835,5 @@ export default {
   'Plates, left and right': 'Viktskivor till vänster och höger',
   'One stack of plates': 'Viktskivor i en stapel',
   'No plates': 'Utan viktskivor',
+  '{0} of {1}': '{0} av {1}',
 }

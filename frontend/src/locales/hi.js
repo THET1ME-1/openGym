@@ -2788,4 +2788,5 @@ export default {
   'Plates, left and right': 'बाएँ और दाएँ प्लेटें',
   'One stack of plates': 'एक ढेर में प्लेटें',
   'No plates': 'बिना प्लेटों के',
+  '{0} of {1}': '{1} में से {0}',
 }

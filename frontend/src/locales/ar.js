@@ -2843,4 +2843,5 @@ export default {
   'Plates, left and right': 'أقراص يسارًا ويمينًا',
   'One stack of plates': 'أقراص في كومة واحدة',
   'No plates': 'بلا أقراص',
+  '{0} of {1}': '{0} من {1}',
 }

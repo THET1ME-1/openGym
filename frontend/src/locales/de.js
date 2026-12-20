@@ -2808,4 +2808,5 @@ export default {
   'Plates, left and right': 'Scheiben links und rechts',
   'One stack of plates': 'Scheiben auf einem Stapel',
   'No plates': 'Ohne Scheiben',
+  '{0} of {1}': '{0} von {1}',
 }

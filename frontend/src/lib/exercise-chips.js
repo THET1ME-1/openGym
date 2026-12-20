@@ -17,6 +17,18 @@ export function entryProgress(entry) {
   return sets.some(touched) ? 'partial' : 'todo'
 }
 
+/** Fork: the work sets of one unit (a superset adds its members), for the named tabs' "1 из 3":
+ *  { done, total }. A warm-up, ticked or not, is not counted. */
+export function unitSetCount(entries, unit) {
+  let done = 0, total = 0
+  for (const idx of unit || []) for (const s of entries?.[idx]?.sets || []) {
+    if (isWarmupRow(s)) continue
+    total++
+    if (s.done) done++
+  }
+  return { done, total }
+}
+
 /** One chip per unit: { key, unit, n, state, current }. A superset is done when all of its
  *  members are, and started when any of them is. `cur` is the session's marker (s.active.cur). */
 export function exerciseChips(entries, cur) {

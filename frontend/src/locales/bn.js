@@ -2867,4 +2867,5 @@ export default {
   'Plates, left and right': 'বাঁ ও ডানে প্লেট',
   'One stack of plates': 'এক স্তূপে প্লেট',
   'No plates': 'প্লেট ছাড়া',
+  '{0} of {1}': '{1}টির মধ্যে {0}',
 }

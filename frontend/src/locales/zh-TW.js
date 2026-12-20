@@ -2781,4 +2781,5 @@ export default {
   'Plates, left and right': '左右掛片',
   'One stack of plates': '單疊掛片',
   'No plates': '不掛片',
+  '{0} of {1}': '{0}/{1}',
 }

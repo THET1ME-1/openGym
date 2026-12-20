@@ -2788,4 +2788,5 @@ export default {
   'Plates, left and right': 'Disques à gauche et à droite',
   'One stack of plates': 'Disques sur une seule pile',
   'No plates': 'Sans disques',
+  '{0} of {1}': '{0} sur {1}',
 }

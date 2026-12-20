@@ -2788,4 +2788,5 @@ export default {
   'Plates, left and right': 'Plakalar sağda ve solda',
   'One stack of plates': 'Plakalar tek yığında',
   'No plates': 'Plakasız',
+  '{0} of {1}': '{0}/{1}',
 }

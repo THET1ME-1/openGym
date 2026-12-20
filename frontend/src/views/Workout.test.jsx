@@ -2705,7 +2705,7 @@ describe('list layout: only what is left to do (Discord request, #241)', () => {
     await mount([exercise('bench', [true]), exercise('row', [false])], 1, { active: { workoutView: 'list', collapseCompleted: true } })
     await flushFrame()
     mocks.scrollCalls.length = 0
-    await click(container.querySelectorAll('.wchip')[0])
+    await click(container.querySelectorAll('.wchip, .wtab')[0])
     expect(units()[0].querySelector('.wl-summary')).toBeNull()
     await flushFrame()
     expect(mocks.scrollCalls.at(-1).node.dataset.unitKey).toBe('0')
@@ -2714,7 +2714,7 @@ describe('list layout: only what is left to do (Discord request, #241)', () => {
 })
 
 describe('exercise chips at the top of the workout (#323)', () => {
-  const chips = () => [...container.querySelectorAll('.wchip')]
+  const chips = () => [...container.querySelectorAll('.wchip, .wtab')]
   const chip = n => chips()[n - 1]
   const session = () => [exercise('bench', [true, true]), exercise('fly', [true, false], { sg: 'pair' }), exercise('row', [false], { sg: 'pair' }), exercise('squat', [false])]
 

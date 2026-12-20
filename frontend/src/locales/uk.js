@@ -2785,4 +2785,5 @@ export default {
   'Plates, left and right': 'Млинці зліва і справа',
   'One stack of plates': 'Млинці в одну стопку',
   'No plates': 'Без млинців',
+  '{0} of {1}': '{0} з {1}',
 }

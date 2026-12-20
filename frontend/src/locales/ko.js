@@ -2788,4 +2788,5 @@ export default {
   'Plates, left and right': '좌우에 원판',
   'One stack of plates': '한 줄로 원판',
   'No plates': '원판 없음',
+  '{0} of {1}': '{1}개 중 {0}',
 }

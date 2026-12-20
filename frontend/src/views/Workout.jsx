@@ -2173,17 +2173,24 @@ function ActiveWorkout() {
         {editing
           ? <button className="hm-rb" aria-label={t('Close editor')} title={t('Close editor')} onClick={() => exitWorkoutEdit()}><Icon name="xmark" /></button>
           : <button className="hm-rb" aria-label={t('Minimize')} title={t('Minimize')} onClick={() => nav('/home')}><Icon name="chevronDown" /></button>}
-        <div className="wf-chain">{A.entries.length > 0 && <WorkoutChips entries={A.entries} cur={cur} onPick={pickChip} />}
-          <button className="wf-add" aria-label={t('Add exercise')} onClick={addExercise}><Icon name="plus" /></button></div>
+        {/* the day between the two keys, on two lines: its name, then the clock, sets and weight;
+            the session's muscle map beside them */}
+        <div className="wf-day num">
+          <div className="wf-day-t">
+            <span className="whdr-name">{A.name}</span>
+            <span className="wf-day-l">
+              <span>{(A.backfill || editing) ? fmtDate(A.d, true) : <Elapsed start={A.start} />}</span>
+              <span>{t('{0} sets', done + '/' + total)}</span>
+              {weighable && <span data-session-volume>{fmtVol(vol, S.unit)}</span>}
+            </span>
+          </div>
+          {sessionMap}
+        </div>
         <button className="hm-rb" aria-label={t('Workout options')} title={t('Workout options')} onClick={openViewMenu}><Icon name="more" /></button>
       </div>
-      <div className="wf-day num">
-        <span className="whdr-name">{A.name}</span>
-        <span>{(A.backfill || editing) ? fmtDate(A.d, true) : <Elapsed start={A.start} />}</span>
-        <span>{t('{0} sets', done + '/' + total)}</span>
-        {weighable && <span data-session-volume>{fmtVol(vol, S.unit)}</span>}
-        {sessionMap}
-      </div>
+      {/* the exercises as named tabs (the owner's pick, idea A), "+" at the end of the row */}
+      <div className="wf-chain">{A.entries.length > 0 && <WorkoutChips named entries={A.entries} cur={cur} onPick={pickChip} />}
+        <button className="wf-add" aria-label={t('Add exercise')} onClick={addExercise}><Icon name="plus" /></button></div>
     </div> : <div className={'whdr' + (listMode ? ' stick' : '')} ref={hdrRef}>
     {/* In season, a corner web under the header's own buttons (components/Seasonal.jsx). */}
     <SeasonDeco spot="workout-hdr" workout />

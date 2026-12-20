@@ -2788,4 +2788,5 @@ export default {
   'Plates, left and right': 'Talerze z lewej i prawej',
   'One stack of plates': 'Talerze na jednym stosie',
   'No plates': 'Bez talerzy',
+  '{0} of {1}': '{0} z {1}',
 }
