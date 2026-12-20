@@ -24,7 +24,7 @@ Design a complete plan from `coachProfile` (their intake answers) and, if presen
     {
       "id": "r1",
       "name": "<routine name>",
-      "emoji": "<one icon: figureStrength, arm, abs, legs, pullup, dumbbell, barbell, kettlebell, plate, machine, figureRun, bike, swim, boxing, timer, stretch, moon, heart, flame or bolt>",
+      "emoji": "<one icon: mcWeightlifting, mcBarbell, mcSquats, mcAbs, mcBody, mcFist, mcFlexibility, mcFoot, mcRun, mcRun2, mcTreadmill, mcRowing, mcBike, mcSwimming, mcJump, mcWalk, mcShoe, mcWarmUp, mcWarmUp2, mcWarmUp3, mcYoga, mcLotus, mcSleep, mcHeartbeat, mcHeartbeat2, mcFire, mcFlame, mcLightning, mcStopwatch, mcTrophy, mcMedal, mcTarget, mcMountain or mcRocket>",
       "prog": "linear",
       "why": "<1-2 sentences: what this day is for>",
       "ex": [

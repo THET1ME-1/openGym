@@ -81,11 +81,14 @@ describe('routine glyphs', () => {
     expect([...ROUTINE_GLYPHS].sort()).toEqual([...GLYPHS].sort())
     ROUTINE_GLYPHS.forEach(g => expect(ICON_NAMES).toContain(g))
   })
-  it('the server keeps every icon key a routine can hold, and the app shows each as itself', () => {
+  // Fork (20.12.2026): the picker is MingCute's; a key of the pickers before is kept as it is and
+  // shown as its nearest icon of the picker
+  it('the server keeps every icon key a routine can hold, and the app shows each as an icon of the picker', () => {
     expect([...ROUTINE_GLYPHS, ...LEGACY_ROUTINE_GLYPHS].sort()).toEqual([...KNOWN_GLYPHS].sort())
     KNOWN_GLYPHS.forEach(g => {
       expect(glyphStr(g)).toBe(g)
-      expect(glyphOf(g)).toBe(g)
+      expect(GLYPHS).toContain(glyphOf(g))
     })
+    GLYPHS.forEach(g => expect(glyphOf(g)).toBe(g))
   })
 })

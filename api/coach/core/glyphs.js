@@ -9,15 +9,22 @@
 // The keys are the app's (frontend/src/lib/glyphs.js); coach-parity.test.js holds the two lists
 // together, so a round trip through a plan never resets an icon the app shows.
 
-// What the picker offers today.
+// What the picker offers today (fork, 20.12.2026: MingCute's icons, frontend/src/lib/mingcute.js).
 export const ROUTINE_GLYPHS = [
+  'mcWeightlifting', 'mcBarbell', 'mcSquats', 'mcAbs', 'mcBody', 'mcFist', 'mcFlexibility', 'mcFoot',
+  'mcRun', 'mcRun2', 'mcTreadmill', 'mcRowing', 'mcBike', 'mcSwimming', 'mcJump', 'mcWalk', 'mcShoe',
+  'mcWarmUp', 'mcWarmUp2', 'mcWarmUp3', 'mcYoga', 'mcLotus', 'mcSleep', 'mcHeartbeat', 'mcHeartbeat2',
+  'mcFire', 'mcFlame', 'mcLightning', 'mcStopwatch', 'mcTrophy', 'mcMedal', 'mcTarget', 'mcMountain', 'mcRocket'
+];
+// What a routine may still hold: the keys of the pickers before, and the icons old emoji map onto.
+export const LEGACY_ROUTINE_GLYPHS = [
   'figureStrength', 'arm', 'abs', 'legs', 'pullup',
   'dumbbell', 'barbell', 'kettlebell', 'plate', 'machine',
   'figureRun', 'bike', 'swim', 'boxing', 'timer',
-  'stretch', 'moon', 'heart', 'flame', 'bolt'
+  'stretch', 'moon', 'heart', 'flame', 'bolt',
+  'trophy', 'medal', 'crown', 'flag', 'star', 'target', 'shield'
 ];
-// What a routine may still hold: the first picker's keys, and the icons old emoji map onto.
-export const LEGACY_ROUTINE_GLYPHS = ['trophy', 'medal', 'crown', 'flag', 'star', 'target', 'shield'];
+// The first picker's key, kept as the default: the app shows it as MingCute's weightlifter
 export const DEFAULT_GLYPH = 'figureStrength';
 
 const KNOWN = new Set([...ROUTINE_GLYPHS, ...LEGACY_ROUTINE_GLYPHS]);

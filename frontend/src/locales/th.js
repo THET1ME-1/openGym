@@ -2809,4 +2809,5 @@ export default {
   'This week is over and stays as it went.': 'สัปดาห์นี้ผ่านไปแล้วและยังคงเหมือนเดิม',
   'Hold its tab or tap it twice to run it.': 'กดแท็บค้างไว้หรือแตะสองครั้งเพื่อเริ่ม',
   'Colour and icon': 'สีและไอคอน',
+  'Drive': 'แรงใจ',
 }

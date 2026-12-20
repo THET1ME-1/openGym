@@ -2853,4 +2853,5 @@ export default {
   'This week is over and stays as it went.': 'انتهى هذا الأسبوع ويبقى كما كان.',
   'Hold its tab or tap it twice to run it.': 'اضغط مطولًا على تبويبه أو انقر عليه مرتين لتشغيله.',
   'Colour and icon': 'اللون والأيقونة',
+  'Drive': 'الحماس',
 }

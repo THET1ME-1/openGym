@@ -44,6 +44,12 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## Training day icons
+
+The icons a training day can carry (`frontend/src/lib/mingcute.js`) are the filled icons of
+[**MingCute Icon**](https://github.com/Richard9394/MingCute) by MingCute Design, used unchanged
+under the **Apache License 2.0** (https://www.apache.org/licenses/LICENSE-2.0).
+
 ## Exercise media (stills and animations)
 
 The exercise stills and animations in `catalogue/media/` (and inside the published container

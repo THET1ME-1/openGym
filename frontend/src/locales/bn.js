@@ -2877,4 +2877,5 @@ export default {
   'This week is over and stays as it went.': 'এই সপ্তাহ শেষ, যেমন ছিল তেমনই থাকবে।',
   'Hold its tab or tap it twice to run it.': 'চালু করতে ট্যাবটি চেপে ধরুন বা দুবার ট্যাপ করুন।',
   'Colour and icon': 'রং ও আইকন',
+  'Drive': 'উদ্দীপনা',
 }

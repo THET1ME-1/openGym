@@ -2798,4 +2798,5 @@ export default {
   'This week is over and stays as it went.': 'Questa settimana è passata e resta com’era.',
   'Hold its tab or tap it twice to run it.': 'Tieni premuta la scheda o toccala due volte per avviarlo.',
   'Colour and icon': 'Colore e icona',
+  'Drive': 'Grinta',
 }

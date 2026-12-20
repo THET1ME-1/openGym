@@ -1,4 +1,5 @@
 import { memo } from 'react'
+import { MC } from '../lib/mingcute.js'
 
 // openGym icon set — hand-drawn on a 24×24 grid, stroke-based, single weight.
 //
@@ -190,16 +191,22 @@ const P = {
   chat: <path d="M5.6 4.8h12.8a2.2 2.2 0 0 1 2.2 2.2v8a2.2 2.2 0 0 1-2.2 2.2H11l-4.4 3.4v-3.4h-1a2.2 2.2 0 0 1-2.2-2.2V7a2.2 2.2 0 0 1 2.2-2.2Z" />,
 }
 
-export const ICON_NAMES = Object.keys(P)
+export const ICON_NAMES = [...Object.keys(P), ...Object.keys(MC)]
 
 /**
  * <Icon name="flame" />           — inherits font-size via `1em` sizing
  * <Icon name="flame" size={28} /> — explicit pixel size
  */
 function Icon({ name, size, className = '', style, ...rest }) {
+  const s = size ? { width: size, height: size } : null
+  // Fork: a training day's icon from MingCute (lib/mingcute.js), filled shapes in currentColor
+  const mc = MC[name]
+  if (mc) {
+    return <svg className={'icn icn-fill ' + className} data-icon={name} viewBox="0 0 24 24" aria-hidden="true" focusable="false"
+      style={s ? { ...s, ...style } : style} {...rest} dangerouslySetInnerHTML={{ __html: mc }} />
+  }
   const d = P[name]
   if (!d) return null
-  const s = size ? { width: size, height: size } : null
   return (
     <svg
       className={'icn ' + className}
