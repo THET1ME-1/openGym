@@ -2785,4 +2785,7 @@ export default {
   'How is it loaded?': 'Come si carica?',
   'With plates': 'Con dischi',
   'With a pin stack': 'Con pacco pesi',
+  'Plates, left and right': 'Dischi a sinistra e a destra',
+  'One stack of plates': 'Dischi su un’unica pila',
+  'No plates': 'Senza dischi',
 }

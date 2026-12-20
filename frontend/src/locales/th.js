@@ -2796,4 +2796,7 @@ export default {
   'How is it loaded?': 'ใส่น้ำหนักอย่างไร?',
   'With plates': 'ใส่แผ่นน้ำหนัก',
   'With a pin stack': 'ใช้ชุดเหล็กเสียบหมุด',
+  'Plates, left and right': 'แผ่นน้ำหนักซ้ายและขวา',
+  'One stack of plates': 'แผ่นน้ำหนักกองเดียว',
+  'No plates': 'ไม่ใช้แผ่นน้ำหนัก',
 }

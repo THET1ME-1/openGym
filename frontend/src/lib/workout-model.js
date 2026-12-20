@@ -241,6 +241,24 @@ export function makeSideSet(row = {}) {
 // set, since that is how you count a one-arm set ("12 each arm"); its row total is both sides. Off,
 // each set still to do is one set again, at the heavier side and the reps of one arm. A set with
 // a side already ticked, and every set done, stay as they are.
+// The same switch on an exercise's config (a session's target, a routine's exercise). A per-side
+// config's reps are the total over both sides (lib/history.js isPerSide), so asking each arm for
+// what one did before doubles the reps (and the range), and off halves them back. A hold is done
+// once per side whatever its seconds, so only the flag changes for it.
+export function withConfigSides(cfg, on) {
+  const c = objectOf(cfg)
+  if (!!c.side === !!on) return cfg
+  const next = { ...c }
+  if (on) next.side = true; else delete next.side
+  if (c.mode !== 'time' && c.mode !== 'cardio') {
+    for (const k of ['reps', 'repsMin', 'repsMax']) {
+      const n = Number(c[k])
+      if (Number.isFinite(n) && n > 0) next[k] = on ? n * 2 : Math.max(1, Math.round(n / 2))
+    }
+  }
+  return next
+}
+
 export function withEntrySides(entry, on) {
   const e = objectOf(entry)
   const sets = Array.isArray(e.sets) ? e.sets : []
@@ -255,10 +273,8 @@ export function withEntrySides(entry, on) {
     }
     return s
   })
-  const target = { ...(e.target || {}) }
-  if (on) target.side = true; else delete target.side
   if (!on && !e.target?.side && next.every((s, i) => s === sets[i])) return e
-  return { ...e, target, sets: next }
+  return { ...e, target: withConfigSides(e.target || {}, on), sets: next }
 }
 
 // Recompute the row's scalar mirror from its two sides. No-op (returns a shallow copy) for a row

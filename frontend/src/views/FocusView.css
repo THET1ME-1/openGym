@@ -45,10 +45,13 @@ button.wf-rig:active{background:var(--surface)}
 .wf-ask p{margin:0 4px 10px;font-size:15px;font-weight:500}
 .wf-ask>div{display:flex;gap:8px}
 .wf-ask button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 8px 14px;border-radius:22px;background:var(--surface-2);font-size:14px}
+/* both pictures in the same box, so the two answers stand level */
+.wf-askpic{display:flex;align-items:center;justify-content:center;width:100%;height:76px}
+.wf-askpic .rig{width:100%;max-height:76px}
 .wf-ask .rig-stack{pointer-events:none;gap:3px}
-.wf-ask .rig-slab{height:12px}
-.wf-ask .rig-slab i{width:70px;height:12px}
-.wf-ask .rig-slab span,.wf-ask .rig-slab em{display:none}
+.wf-ask .rig-slab{height:11px;gap:0}
+.wf-ask .rig-slab i{width:76px;height:11px}
+.wf-ask .rig-slab>span,.wf-ask .rig-slab em{display:none}
 
 /* weight × reps */
 .wf-set{display:grid;gap:10px}
@@ -58,7 +61,14 @@ button.wf-rig:active{background:var(--surface)}
 .wf-step{display:flex;align-items:center;justify-content:center;gap:2px;max-width:100%}
 .wf-rb{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--surface);font-size:18px;color:var(--label)}
 .wf-rb:disabled{opacity:.35}
-.wf-big{min-width:0;width:2.7ch;padding:0;border:0;background:none;color:var(--label);font:500 clamp(40px,13vw,60px)/1 Jost,system-ui,sans-serif;letter-spacing:-.035em;text-align:center;outline:none}
+.wf-big{min-width:0;padding:0;border:0;background:none;color:var(--label);font:500 clamp(40px,13vw,60px)/1 Jost,system-ui,sans-serif;letter-spacing:-.035em;text-align:center;outline:none}
+.wf-big.wide{font-size:clamp(44px,15vw,64px)}
+/* weight and reps a row each when both are stepped: the number has the width between − and + */
+.wf-vals.rows{flex-direction:column;align-items:stretch;gap:8px}
+.wf-vals.rows .wf-v{flex-direction:row;justify-content:center;align-items:center;gap:8px}
+.wf-vals.rows .wf-v>small{width:4.5em;text-align:start}
+.wf-vals.rows .wf-step{gap:10px}
+.wf-vals.rows .wf-rb{width:52px;height:52px;font-size:20px}
 input.wf-big:focus{border-radius:14px;background:var(--surface)}
 button.wf-big{width:auto;padding:0 4px}
 .wf-big:disabled{color:var(--label);-webkit-text-fill-color:var(--label);opacity:1}

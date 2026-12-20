@@ -2778,4 +2778,7 @@ export default {
   'How is it loaded?': '怎麼加重量？',
   'With plates': '掛槓片',
   'With a pin stack': '插銷配重片',
+  'Plates, left and right': '左右掛片',
+  'One stack of plates': '單疊掛片',
+  'No plates': '不掛片',
 }

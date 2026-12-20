@@ -2864,4 +2864,7 @@ export default {
   'How is it loaded?': 'ওজন কীভাবে লাগানো হয়?',
   'With plates': 'প্লেট দিয়ে',
   'With a pin stack': 'পিন স্ট্যাক দিয়ে',
+  'Plates, left and right': 'বাঁ ও ডানে প্লেট',
+  'One stack of plates': 'এক স্তূপে প্লেট',
+  'No plates': 'প্লেট ছাড়া',
 }

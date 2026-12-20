@@ -2785,4 +2785,7 @@ export default {
   'How is it loaded?': '怎么加重量？',
   'With plates': '挂杠铃片',
   'With a pin stack': '插销配重片',
+  'Plates, left and right': '左右挂片',
+  'One stack of plates': '单侧叠片',
+  'No plates': '不挂片',
 }

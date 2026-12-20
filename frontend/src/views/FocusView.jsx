@@ -4,25 +4,28 @@ import { useUI } from '../store/useUI.js'
 import { exOr } from '../lib/exercises.js'
 import { clampIncline, hasIncline, inclineFits, INCLINE_MAX, INCLINE_STEP } from '../lib/incline.js'
 import { exerciseNameClass, exerciseNameFor, t } from '../lib/i18n.js'
-import { fmtDate, fmtNum } from '../lib/format.js'
+import { fmtDate, fmtNum, fmtPlate } from '../lib/format.js'
 import { EFFORT, effortOf, modeOf } from '../lib/history.js'
-import { lastEntryFor, pinnedNoteFor, setsRepsOf } from '../lib/history.js'
+import { lastEntryFor, pinnedNoteFor, setsRepsOf, setSpanAt } from '../lib/history.js'
+import { ownExerciseRest, ownSetRest } from '../lib/supersetFlow.js'
+import { durationSheet } from '../components/DurationWheel.jsx'
+import { REST_MAX, fmtRest, restWheelValue } from '../lib/duration.js'
 import { effortColor, rirOf } from '../lib/effort.js'
 import { progressionGuidance } from '../lib/progression-copy.js'
 import {
   addCluster, addDrop, addSideCluster, addSideDrop, clustersOf, dropsOf,
   isFailureSet, isSideSet, isWarmupRow, nextBurstReps, toggleFailure, nextDropWeight, setClusterAt,
-  setDropAt, setSideClusterAt, setSideDropAt, setSideField, withEntrySides,
+  setDropAt, setSideClusterAt, setSideDropAt, setSideField, withEntrySides, withConfigSides,
 } from '../lib/workout-model.js'
 import { weightIncrement, stepWeight } from '../lib/progression.js'
 import { speedUnitOf, toSpeed, fromSpeed } from '../lib/speed.js'
 import { effortPickerSheet, exerciseDetailSheet, exerciseHistorySheet, exerciseNoteSheet, menuSheet, barWeightSheet } from '../sheets.jsx'
-import { asksLoadKind, baseWeightFor, inventoryFor, loadKindFor, platesOfSet, withLoadKind } from '../lib/plates.js'
+import { asksLoadKind, baseWeightFor, loadKindFor, platesAtHand, platesOfSet, withLoadKind } from '../lib/plates.js'
 import { usesBar } from '../lib/bar.js'
 import { canHaveStack, ownedWeightsFor, stackOf, stepOwned } from '../lib/dumbbells.js'
 import { adjustRestSheet } from '../components/RestTimer.jsx'
 import { Rig, Stack, stackWindow } from '../components/Rig.jsx'
-import { platePage } from '../components/PlatePage.jsx'
+import { platePage, saveExerciseBar } from '../components/PlatePage.jsx'
 import Icon from '../components/Icon.jsx'
 import { Button, Stepper } from '../components/ui.jsx'
 import './FocusView.css'
@@ -104,6 +107,7 @@ function BigStep({ value, onChange, step = 1, onStep, decimal = true, disabled, 
   return <div className={'wf-step' + (small ? ' sm' : '')}>
     <button type="button" className="wf-rb" aria-label={aria ? `Decrease ${aria}` : t('Decrease')} disabled={disabled} onClick={() => go(-1)}><Icon name="minus" /></button>
     <input className="wf-big num" aria-label={label} inputMode={decimal ? 'decimal' : 'numeric'} disabled={disabled}
+      style={{ width: Math.max(2, String(draft ?? fmtNum(Number(value) || 0)).length) + 0.4 + 'ch' }}
       value={draft ?? fmtNum(Number(value) || 0)} onFocus={e => { setDraft(fmtNum(Number(value) || 0)); e.target.select() }}
       onChange={e => setDraft(e.target.value)} onBlur={commit} onKeyDown={e => { if (e.key === 'Enter') e.target.blur() }} />
     <button type="button" className="wf-rb" aria-label={aria ? `Increase ${aria}` : t('Increase')} disabled={disabled} onClick={() => go(1)}><Icon name="plus" /></button>
@@ -138,7 +142,7 @@ function RestInline() {
 export default function FocusView({
   entryIdx, unit, onToggle, onToggleSide, onField, onMutateSet, onStartTimed,
   onAddSet, onAddWarmup, onRemoveSetAt, onCopySetAt, onProgressionSettings, onSwap, onSwapBackup, onRemoveExercise,
-  onNoProg, onRest, routineUpdate, onMoveUp, onMoveDown, canMoveUp, canMoveDown,
+  onNoProg, onRest, routineUpdate, onMoveUp, onMoveDown, canMoveUp, canMoveDown, editing,
   busy, onSelectEntry, onAdvanceUnit, onFinish, onPairPrev, onPairNext, onUnpair, pointerEpoch,
 }) {
   const S = useStore(state => state.S)
@@ -175,7 +179,10 @@ export default function FocusView({
   const bar = usesBar(ex)
   const base = baseWeightFor(S, ex)
   const asks = mode !== 'cardio' && asksLoadKind(S, cfg)
-  const plates = mode === 'reps' && !side ? platesOfSet(set, kind, base, inventoryFor(S)) : null
+  // The plates of this weight last time, if they were put on (set.pl): the set opens with them.
+  const sumPl = p => [...(p?.L || []), ...(p?.R || [])].reduce((t0, x) => t0 + x, 0)
+  const hint = last?.sets?.find(s => s?.pl && Math.abs(base + sumPl(s.pl) - (set.w || 0)) < 0.001)?.pl || null
+  const plates = mode === 'reps' && !side ? platesOfSet(set.pl || !hint ? set : { ...set, pl: hint }, kind, base, platesAtHand(S)) : null
   const stacked = mode !== 'cardio' && !plates && !asks && kind === 'none' && canHaveStack(ex)
   // The machine stays in view in the workout: the inline rest replaces the docked bar here.
   useEffect(() => {
@@ -235,13 +242,16 @@ export default function FocusView({
   const openEffort = () => effortPickerSheet(effort, effortValue, value => onField(setIdx, effortField, value))
   const setLoad = k => update(s => { s.loadKind = withLoadKind(s.loadKind, entry.id, k) })
   // Plates put on for this set go on every set still to do after it too, the way a weight does.
-  const openPlates = () => platePage(entryIdx, setIdx, fn => {
+  const openPlates = () => platePage(entryIdx, setIdx, (fn, barW) => {
+    if (barW != null && barW !== base) saveExerciseBar(entry.id, barW)
     const sets = useStore.getState().S.active?.entries?.[entryIdx]?.sets || []
     sets.forEach((row, i) => { if (i === setIdx || (i > setIdx && !row.done && !isSideSet(row))) onMutateSet(i, fn) })
-  })
+  }, hint)
+  // A slab of the stack: for one arm at a time, both arms still to do take it, the way one
+  // stack is set for the whole set.
   const setWeight = v => {
     if (!side) return onField(setIdx, 'w', v)
-    onMutateSet(setIdx, row => setSideField(row, nextSide || 'L', 'w', v))
+    onMutateSet(setIdx, row => ['L', 'R'].reduce((r, k) => (r.sides[k].done ? r : setSideField(r, k, 'w', v)), row))
   }
   const addRow = add => () => { add(); clearPointer(entryIdx) }
   const allDone = S.active.entries.length > 0 && S.active.entries.every(e => e.sets.length && e.sets.every(s => s.done))
@@ -251,6 +261,35 @@ export default function FocusView({
   // the set first (what you change between sets), then how it is loaded, then the exercise. The
   // author's menu sheet, laid out as tiles.
   const backups = (entry.target?.subs || []).map(id => exOr(id)).filter(b => b && b.id !== entry.id)
+  // The exercise's own rest for this session (as Workout.jsx openExerciseRest keeps it): a time,
+  // no timer, or null for the default. The menu's Update routine offers to keep it.
+  const ownRest = ownExerciseRest(entry.target)
+  const setExerciseRest = sec => update(s => {
+    const e = s.active?.entries?.[entryIdx]
+    if (!e || e.id !== entry.id) return
+    const { restSec: _sec, restOff: _off, ...target } = e.target || {}
+    e.target = sec == null ? target : sec > 0 ? { ...target, restSec: sec } : { ...target, restOff: true }
+  })
+  // This set's own rest (#609), on the first row of its span like the list's set menu does.
+  const setOwnSetRest = sec => update(s => {
+    const e = s.active?.entries?.[entryIdx]
+    const row = e && e.id === entry.id ? e.sets[setSpanAt(e.sets, setIdx)[0]] : null
+    if (!row) return
+    if (sec == null) delete row.restSec
+    else row.restSec = Math.max(0, Math.min(REST_MAX, Math.round(sec)))
+  })
+  const openSetRest = () => menuSheet({
+    title: t('Rest after this set'),
+    tiles: true,
+    items: [
+      { icon: 'timer', label: t('Default ({0})', fmtRest(S.restSec)), on: ownSetRest(set) == null, onClick: () => setOwnSetRest(null) },
+      { icon: 'pause', label: t('No timer'), on: ownSetRest(set) === 0, onClick: () => setOwnSetRest(0) },
+      { icon: 'clock', label: t('Pick a time'), on: ownSetRest(set) > 0, onClick: () => durationSheet({
+        title: t('Rest after this set'), value: ownSetRest(set) > 0 ? ownSetRest(set) : S.restSec, max: REST_MAX, off: t('No timer'),
+        onDone: v => setOwnSetRest(v > 0 ? v : 0),
+      }) },
+    ],
+  })
   const sidesOn = !!entry.target?.side
   const openOptions = () => menuSheet({
     title: exerciseNameFor(ex),
@@ -266,22 +305,43 @@ export default function FocusView({
         !isWarmupRow(set) && mode !== 'cardio' && { icon: 'gauge', label: t('Taken to failure'), sub: t('Nothing left in the tank'), on: isFailureSet(set), onClick: () => onMutateSet(setIdx, toggleFailure) },
         // Cardio rates in RPE from here, as in the list's set menu (Workout.jsx): no column to spare.
         !isWarmupRow(set) && mode === 'cardio' && { icon: 'gauge', label: t('How hard it felt'), sub: set.rpe != null ? t(EFFORT.rpe.hd) + ' ' + fmtNum(set.rpe) : t('Not rated yet'), onClick: () => effortPickerSheet('rpe', set.rpe ?? null, value => onField(setIdx, 'rpe', value), { cardio: true }) },
+        // Just this set's rest, this session (#609): a long one before the top set, none after a light one.
+        !editing && { icon: 'timer', label: t('Rest after this set'), sub: ownSetRest(set) == null ? t('Default ({0})', fmtRest(S.restSec)) : ownSetRest(set) === 0 ? t('No timer') : fmtRest(ownSetRest(set)), onClick: openSetRest },
+        onCopySetAt && { icon: 'copy', label: t('Copy set'), onClick: () => onCopySetAt(setIdx) },
         { icon: 'trash', label: t('Delete set'), danger: true, disabled: entry.sets.length <= 1, onClick: () => onRemoveSetAt(setIdx) },
       ] },
+      // How the weight goes on, in words for the gym: plates left and right (a bar, a lever's
+      // horns), one stack of plates (a belt, a sled), or no plates (a pin stack, dumbbells, a cable).
       mode === 'reps' && { title: t('Plate loading'), items: [
-        { icon: 'plate', label: t('Per side'), on: kind === 'pairs', onClick: () => setLoad('pairs') },
-        { icon: 'plate', label: t('Single stack'), on: kind === 'single', onClick: () => setLoad('single') },
-        { icon: 'plate', label: t('Off'), on: kind === 'none', onClick: () => setLoad('none') },
+        { icon: 'plate', label: t('Plates, left and right'), on: kind === 'pairs', onClick: () => setLoad('pairs') },
+        { icon: 'plate', label: t('One stack of plates'), on: kind === 'single', onClick: () => setLoad('single') },
+        { icon: 'plate', label: t('No plates'), on: kind === 'none', onClick: () => setLoad('none') },
         kind !== 'none' && { icon: 'gear', label: t('Plate loading'), onClick: () => barWeightSheet(entry.id, cfg) },
       ] },
+      // The exercise's rest, one tap: the default, none, the usual times, or the wheel.
+      !editing && { title: t('Rest for this exercise'), items: [
+        { icon: 'timer', label: t('Default ({0})', fmtRest(S.restSec)), on: ownRest == null, onClick: () => setExerciseRest(null) },
+        { icon: 'pause', label: t('No timer'), on: ownRest === 0, onClick: () => setExerciseRest(0) },
+        ...[60, 90, 120, 150, 180].map(sec => ({ icon: 'clock', label: fmtRest(sec), on: ownRest === sec, onClick: () => setExerciseRest(sec) })),
+        { icon: 'clock', label: t('Pick a time'), on: ownRest > 0 && ![60, 90, 120, 150, 180].includes(ownRest), onClick: () => durationSheet({
+          title: t('Rest for this exercise'), value: restWheelValue(ownRest, S.restSec), max: REST_MAX, off: t('No timer'),
+          onDone: v => setExerciseRest(v > 0 ? v : 0),
+        }) },
+      ] },
       { title: t('Exercise settings'), items: [
+        // A property of the exercise, not of today: the day it came from keeps it too, so the next
+        // workout starts that way (not when correcting a saved workout or logging a past one).
         mode !== 'cardio' && { icon: 'sides', label: t('Each arm on its own'), on: sidesOn, onClick: () => update(s => {
           const e = s.active?.entries?.[entryIdx]
-          if (e) s.active.entries[entryIdx] = withEntrySides(e, !sidesOn)
+          if (!e) return
+          s.active.entries[entryIdx] = withEntrySides(e, !sidesOn)
+          if (editing || s.active.backfill) return
+          const r = (s.routines || []).find(x => x.id === (e.rid || s.active.routineId))
+          const at = r?.ex?.findIndex(x => x.id === e.id) ?? -1
+          if (at > -1) r.ex[at] = withConfigSides(r.ex[at], !sidesOn)
         }) },
         { icon: 'plus', label: t('Add set'), onClick: addRow(onAddSet) },
         { icon: 'sunrise', label: t('Add warm-up set'), onClick: addRow(onAddWarmup) },
-        onRest && { icon: 'timer', label: t('Rest timer'), onClick: onRest },
         { icon: 'pencil', label: entry.note ? t('Edit note') : t('Add note'), onClick: () => exerciseNoteSheet(entryIdx) },
         onNoProg && { icon: 'chartLineSlash', label: t('Don’t count for progression'), sub: t('This exercise, this session only'), on: entry.noProg === true, onClick: () => onNoProg(entry.noProg !== true) },
         onProgressionSettings && { icon: 'chartLine', label: t('Progression settings'), onClick: onProgressionSettings },
@@ -376,14 +436,14 @@ export default function FocusView({
     {asks ? <div className="wf-ask" role="group" aria-label={t('How is it loaded?')}>
       <p>{t('How is it loaded?')}</p>
       <div>
-        <button type="button" onClick={() => setLoad('pairs')}><Rig kind="lever" L={[20]} R={[20]} H={70} /><span>{t('With plates')}</span></button>
-        <button type="button" onClick={() => setLoad('none')}><Stack values={[5, 10, 15, 20]} value={10} unit="" /><span>{t('With a pin stack')}</span></button>
+        <button type="button" onClick={() => setLoad('pairs')}><span className="wf-askpic"><Rig kind="lever" L={[20, 10]} R={[20, 10]} H={120} /></span><span>{t('With plates')}</span></button>
+        <button type="button" onClick={() => setLoad('none')}><span className="wf-askpic"><Stack values={[5, 10, 15, 20, 25]} value={15} unit="" /></span><span>{t('With a pin stack')}</span></button>
       </div>
     </div> : plates ? <button type="button" className="wf-rig" aria-label={t('Plates')} disabled={readOnly} onClick={openPlates}>
       <Rig kind={bar ? 'bar' : 'lever'} L={plates.L} R={plates.R} unit={S.unit} H={150} />
       <span className="wf-cap focus-badge plate num">{plates.L.join() === plates.R.join()
-        ? t('{0} per side', plates.L.length ? plates.L.map(fmtNum).join(' + ') : '0') : `${t('Left')} ${plates.L.map(fmtNum).join(' + ') || 0} · ${t('Right')} ${plates.R.map(fmtNum).join(' + ') || 0}`}
-        {bar && ' · ' + (base > 0 ? t('Bar {0}', fmtNum(base)) : t('No bar'))}
+        ? t('{0} per side', plates.L.length ? plates.L.map(fmtPlate).join(' + ') : '0') : `${t('Left')} ${plates.L.map(fmtPlate).join(' + ') || 0} · ${t('Right')} ${plates.R.map(fmtPlate).join(' + ') || 0}`}
+        {bar && ' · ' + (base > 0 ? t('Bar {0}', fmtPlate(base)) : t('No bar'))}
         {/* a weight the plates you own cannot make: say what is missing rather than draw it wrong */}
         {(() => {
           const short = Math.round(((set.w || 0) - base - [...plates.L, ...plates.R].reduce((s, p) => s + p, 0)) * 100) / 100
@@ -405,10 +465,14 @@ export default function FocusView({
           onChange={value => onField(setIdx, 'speed', fromSpeed(value, speedUnit))} />
         {(inclineFits(ex) || entry.sets.some(hasIncline)) && <Stepper label={t('Incline (%)')} ariaLabel="incline" value={set.incline || 0} step={INCLINE_STEP} max={INCLINE_MAX} disabled={readOnly}
           onChange={value => onField(setIdx, 'incline', clampIncline(value))} />}
-      </div> : <div className="wf-vals">
+      </div> : <div className={'wf-vals' + (plates || stacked ? '' : ' rows')}>
+        {/* The weight: set on the drawing for a bar, a lever or a stack, so the number is just
+            read here (on a bar a tap opens the plates); stepped − and + for the rest (dumbbells,
+            a belt, a band), and then weight and reps each get a row of their own. */}
         <div className="wf-v">
-          {plates ? <button type="button" className="wf-big num" disabled={readOnly} onClick={openPlates} aria-label={t('Plates')}>{fmtNum(set.w || 0)}</button>
-            : <BigStep label={t('Load ({0})', S.unit)} aria="load" value={set.w || 0} step={loadStep} onStep={stepLoad} disabled={readOnly} onChange={v => onField(setIdx, 'w', v)} />}
+          {plates ? <button type="button" className="wf-big wide num" disabled={readOnly} onClick={openPlates} aria-label={t('Plates')}>{fmtNum(set.w || 0)}</button>
+            : stacked ? <b className="wf-big wide num">{fmtNum(set.w || 0)}</b>
+              : <BigStep label={t('Load ({0})', S.unit)} aria="load" value={set.w || 0} step={loadStep} onStep={stepLoad} disabled={readOnly} onChange={v => onField(setIdx, 'w', v)} />}
           <small>{S.unit}</small>
         </div>
         {mode === 'time' ? <div className="wf-v"><b className="wf-big num">{set.sec || entry.target?.sec || 45}</b><small>{t('sec')}</small></div>

@@ -2788,4 +2788,7 @@ export default {
   'How is it loaded?': 'Hogyan terheled?',
   'With plates': 'Tárcsákkal',
   'With a pin stack': 'Súlyoszloppal',
+  'Plates, left and right': 'Tárcsák bal és jobb oldalon',
+  'One stack of plates': 'Tárcsák egy halomban',
+  'No plates': 'Tárcsák nélkül',
 }

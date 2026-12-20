@@ -2785,4 +2785,7 @@ export default {
   'How is it loaded?': 'वज़न कैसे लगता है?',
   'With plates': 'प्लेटों से',
   'With a pin stack': 'पिन स्टैक से',
+  'Plates, left and right': 'बाएँ और दाएँ प्लेटें',
+  'One stack of plates': 'एक ढेर में प्लेटें',
+  'No plates': 'बिना प्लेटों के',
 }

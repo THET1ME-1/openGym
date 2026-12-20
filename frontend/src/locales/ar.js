@@ -2840,4 +2840,7 @@ export default {
   'How is it loaded?': 'كيف يُحمَّل الوزن؟',
   'With plates': 'بالأقراص',
   'With a pin stack': 'بمجموعة أوزان بمسمار',
+  'Plates, left and right': 'أقراص يسارًا ويمينًا',
+  'One stack of plates': 'أقراص في كومة واحدة',
+  'No plates': 'بلا أقراص',
 }

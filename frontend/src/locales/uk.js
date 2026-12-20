@@ -2782,4 +2782,7 @@ export default {
   'How is it loaded?': 'Як навантажується вага?',
   'With plates': 'З млинцями',
   'With a pin stack': 'Зі стопкою',
+  'Plates, left and right': 'Млинці зліва і справа',
+  'One stack of plates': 'Млинці в одну стопку',
+  'No plates': 'Без млинців',
 }

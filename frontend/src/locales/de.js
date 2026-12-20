@@ -2805,4 +2805,7 @@ export default {
   'How is it loaded?': 'Wie wird es beladen?',
   'With plates': 'Mit Scheiben',
   'With a pin stack': 'Mit Steckgewichten',
+  'Plates, left and right': 'Scheiben links und rechts',
+  'One stack of plates': 'Scheiben auf einem Stapel',
+  'No plates': 'Ohne Scheiben',
 }

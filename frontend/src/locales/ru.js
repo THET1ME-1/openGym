@@ -2789,4 +2789,7 @@ export default {
   'How is it loaded?': 'Как грузится вес?',
   'With plates': 'С блинами',
   'With a pin stack': 'Со стопкой',
+  'Plates, left and right': 'Блины слева и справа',
+  'One stack of plates': 'Блины в одну стопку',
+  'No plates': 'Без блинов',
 }

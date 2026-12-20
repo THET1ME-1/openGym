@@ -3328,8 +3328,9 @@ function beginBackfill({ iso, time, durationMin, routineIds, replaceId }) {
       name: routines.length ? deriveSessionName(routines.map(r => r.name)) : t('Freestyle'),
       bw: null, cur: 0, entries,
       backfill: { durationMin, replaceId: replaceId || null },
-      // Same layout snapshot as a live session (see beginWorkout).
-      workoutView: st.workoutView || 'cards',
+      // Same layout snapshot as a live session (see beginWorkout). Fork: logging a past workout
+      // is filling in every set at once, so the fork's Focus (one set at a time) opens as the list.
+      workoutView: st.workoutView === 'focus' ? 'list' : st.workoutView || 'cards',
     }
   })
   useUI.getState().stopRest()

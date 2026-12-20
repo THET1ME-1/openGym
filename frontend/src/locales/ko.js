@@ -2785,4 +2785,7 @@ export default {
   'How is it loaded?': '무게는 어떻게 거나요?',
   'With plates': '원판으로',
   'With a pin stack': '핀 스택으로',
+  'Plates, left and right': '좌우에 원판',
+  'One stack of plates': '한 줄로 원판',
+  'No plates': '원판 없음',
 }

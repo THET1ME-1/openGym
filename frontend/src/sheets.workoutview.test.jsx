@@ -60,6 +60,8 @@ describe('workout view is snapshot onto the active session', () => {
     const host = mountTopSheet()
     act(() => { type(host.querySelector('input[type=date]'), '2020-01-02') })
     act(() => { button(host, 'Continue').click() })
-    expect(useStore.getState().S.active.workoutView).toBe('focus')
+    // Fork: logging a past workout fills in every set at once, so the fork's Focus (one set at a
+    // time, the default workout view) opens it as the list.
+    expect(useStore.getState().S.active.workoutView).toBe('list')
   })
 })

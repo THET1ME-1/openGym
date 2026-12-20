@@ -11,6 +11,7 @@ import Workout from './Workout.jsx'
 import { DEF, useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { EXIDX } from '../lib/exercises.js'
+import { withPlatePairs } from '../lib/plates.js'
 
 vi.mock('../lib/sound.js', () => ({ beep: vi.fn(), vibrate: vi.fn(), unlock: vi.fn() }))
 vi.mock('../lib/api.js', () => ({ api: vi.fn(() => Promise.resolve({})) }))
@@ -91,8 +92,15 @@ describe('plates on the bar', () => {
     expect(page.querySelector('.pp-total').textContent).toContain('49')
   })
 
-  it('says what is missing when your plates cannot make the weight', () => {
+  it('with every size at hand, your 50 on a 9 kg Smith is 20 and 0.5 a side', () => {
     mount([entry(SMITH, [{ w: 50, r: 8, done: false }])], { barWeights: { [SMITH]: 9 } })
+    expect(container.querySelector('.wf-rig .focus-badge.plate').textContent).toContain('20 + 0.5 per side')
+    expect(container.querySelector('.wf-rig .short')).toBeNull()
+  })
+
+  it('says what is missing when the plates you counted cannot make the weight', () => {
+    // a count of your own (here the standard set, no 0.5) is what the screen goes by
+    mount([entry(SMITH, [{ w: 50, r: 8, done: false }])], { barWeights: { [SMITH]: 9 }, plates: withPlatePairs({ unit: 'kg' }, 20, 6, 1) })
     expect(container.querySelector('.wf-rig .short').textContent).toContain('1 kg short')
   })
 })
@@ -112,12 +120,16 @@ describe('your bars', () => {
     expect(useStore.getState().S.barList.kg).toEqual([0, 10, 15, 20, 25])
   })
 
-  it('0 is no bar, stored as such', () => {
+  it('0 is no bar, stored as such, and only with Save', () => {
     mount([entry(SMITH, [{ w: 49, r: 8, done: false }])])
     click(container.querySelector('button.wf-rig'))
     const page = top()
     click([...page.querySelectorAll('.pp-bars button.num')].find(b => b.textContent === '0'))
+    expect(useStore.getState().S.barWeights?.[SMITH]).toBeUndefined()
+    expect(page.querySelector('.pp-total').textContent).toContain('40')
+    click(page.querySelector('.pp-go .hm-go'))
     expect(useStore.getState().S.barWeights[SMITH]).toBe(0)
+    expect(sets()[0].w).toBe(40)
   })
 })
 
@@ -153,6 +165,46 @@ describe('each arm on its own', () => {
     click(container.querySelector('.wf-go'))
     expect(sets()[0].sides.L.done).toBe(true)
     expect(sets()[0].sides.R.done).toBe(false)
+  })
+})
+
+describe('each arm on its own, kept', () => {
+  it('goes into the day it came from, reps per arm, so the next workout starts that way', () => {
+    mount([{ ...entry(CABLE, [{ w: 2.5, r: 12, done: false }], { reps: 12 }), rid: 'r1' }], {
+      routines: [{ id: 'r1', name: 'Day 1', ex: [{ id: CABLE, sets: 3, reps: 12, weight: 2.5, mode: 'reps' }] }],
+    })
+    click(container.querySelector('button[aria-label="More"]'))
+    click([...top().querySelectorAll('.menu-item')].find(el => el.querySelector('.tt')?.textContent === 'Each arm on its own'))
+    const S = useStore.getState().S
+    expect(S.routines[0].ex[0]).toMatchObject({ side: true, reps: 24 })
+    expect(S.active.entries[0].target).toMatchObject({ side: true, reps: 24 })
+  })
+
+  it('a slab of the stack sets both arms still to do', () => {
+    mount([entry(CABLE, [{ w: 2.5, r: 24, done: false, sides: { L: { w: 2.5, r: 12, done: false }, R: { w: 2.5, r: 12, done: false } } }], { side: true })])
+    click(container.querySelector('.rig-slab[aria-label="5 kg"]'))
+    expect(sets()[0].sides.L.w).toBe(5)
+    expect(sets()[0].sides.R.w).toBe(5)
+  })
+})
+
+describe('plates from last time', () => {
+  it('a set of the same weight opens with the plates put on last time', () => {
+    mount([entry(SMITH, [{ w: 59, r: 8, done: false }])], {
+      barWeights: { [SMITH]: 9 },
+      workouts: [{ id: 'w1', d: '2026-12-18', start: 1, entries: [{ id: SMITH, sets: [{ w: 59, r: 8, done: true, pl: { L: [20, 5], R: [15, 10] } }] }] }],
+    })
+    expect(container.querySelector('.wf-rig .focus-badge.plate').textContent).toContain('Left 20 + 5')
+    expect(container.querySelector('.wf-rig .focus-badge.plate').textContent).toContain('Right 15 + 10')
+  })
+})
+
+describe('correcting a saved workout', () => {
+  it('opens as the list, every set being ticked', () => {
+    mount([entry(SMITH, [{ w: 49, r: 8, done: true }])], { workoutView: 'focus' })
+    act(() => useStore.setState(s => ({ S: { ...s.S, active: { ...s.S.active, workoutView: undefined, editingWorkoutId: 'w1' } } })))
+    expect(container.querySelector('[data-testid="focus-view"]')).toBeNull()
+    expect(container.querySelector('[data-testid="workout-list"]')).toBeTruthy()
   })
 })
 

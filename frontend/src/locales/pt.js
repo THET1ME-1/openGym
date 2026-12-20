@@ -2785,4 +2785,7 @@ export default {
   'How is it loaded?': 'Como é carregado?',
   'With plates': 'Com anilhas',
   'With a pin stack': 'Com bloco de pesos',
+  'Plates, left and right': 'Anilhas à esquerda e à direita',
+  'One stack of plates': 'Anilhas em uma só pilha',
+  'No plates': 'Sem anilhas',
 }

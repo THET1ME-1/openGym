@@ -269,6 +269,16 @@ export function platesOfSet(set, kind, base, inv) {
   return { L: side, R: side.slice() }
 }
 
+/**
+ * The plates the workout's plate screen offers and lays a weight out from: your own count when
+ * you made one (Settings → Equipment), else every size a gym stocks, the small change plates
+ * too, so a 50 on a 9 kg Smith is 20 and 0.5 a side rather than a kilo missing.
+ */
+export function platesAtHand(S) {
+  if (ownsPlates(S)) return inventoryFor(S)
+  return PLATE_SIZES[unitOf(S)].map(w => ({ w, n: DEFAULT_PAIRS }))
+}
+
 /** The set with these plates on: `pl` kept, `w` the base plus both sides. */
 export function withSetPlates(set, pl, base) {
   const L = cleanSide(pl?.L), R = cleanSide(pl?.R)

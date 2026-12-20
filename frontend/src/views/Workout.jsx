@@ -1012,7 +1012,9 @@ function ActiveWorkout() {
   // parameterised, so these only change what is rendered — completion, rest, top-weight and
   // auto-advance share one path. Unknown/absent values read as cards, keeping every
   // pre-existing profile (and a session started before this field) as it was.
-  const requestedView = A.workoutView || S.workoutView
+  // Fork: Focus is the fork's workout view, one set at a time with ticked sets read-only. A saved
+  // workout being corrected has every set ticked, so it opens as the list unless chosen here.
+  const requestedView = A.workoutView || (editing && S.workoutView === 'focus' ? 'list' : S.workoutView)
   const workoutView = ['list', 'compact', 'focus'].includes(requestedView) ? requestedView : 'cards'
   const listMode = workoutView === 'list' || workoutView === 'compact'
   const focusMode = workoutView === 'focus'

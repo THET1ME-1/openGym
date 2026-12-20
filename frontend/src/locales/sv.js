@@ -2832,4 +2832,7 @@ export default {
   'How is it loaded?': 'Hur lastas den?',
   'With plates': 'Med viktskivor',
   'With a pin stack': 'Med viktmagasin',
+  'Plates, left and right': 'Viktskivor till vänster och höger',
+  'One stack of plates': 'Viktskivor i en stapel',
+  'No plates': 'Utan viktskivor',
 }

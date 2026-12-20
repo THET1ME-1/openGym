@@ -2,7 +2,24 @@
 // being worked out from a typed weight. A lever machine is asked once: plates or a pin stack.
 import { describe, expect, test } from 'vitest'
 import { EXDB } from './exercises-data.js'
-import { loadKindFor, platesOfSet, withSetPlates, baseWeightFor, asksLoadKind } from './plates.js'
+import { loadKindFor, platesOfSet, withSetPlates, baseWeightFor, asksLoadKind, platesAtHand, withPlatePairs } from './plates.js'
+
+// The plates the plate screen offers and lays a weight out from: every size a gym stocks until
+// you count your own (Settings → Equipment), then yours.
+describe('plates at hand', () => {
+  test('without your own count: every size, the small change plates too', () => {
+    expect(platesAtHand({ unit: 'kg' }).map(p => p.w)).toEqual([25, 20, 15, 10, 5, 2.5, 2, 1.5, 1.25, 1, 0.5])
+    expect(platesAtHand({ unit: 'lb' }).map(p => p.w)).toEqual([45, 35, 25, 15, 10, 5, 2.5, 1.25, 1, 0.5])
+  })
+  test('with it: yours', () => {
+    const S = { unit: 'kg', plates: withPlatePairs({ unit: 'kg' }, 20, 4, 1) }
+    expect(platesAtHand(S).map(p => p.w)).toContain(20)
+    expect(platesAtHand(S).find(p => p.w === 20).n).toBe(4)
+  })
+  test('your Smith at 50 with a 9 kg bar is 20 and 0.5 a side, nothing missing', () => {
+    expect(platesOfSet({ w: 50 }, 'pairs', 9, platesAtHand({ unit: 'kg' }))).toEqual({ L: [20, 0.5], R: [20, 0.5] })
+  })
+})
 
 const lever = EXDB.find(e => e.eq === 'leverage machine' && !/assist/i.test(e.n)).id
 const assisted = EXDB.find(e => e.eq === 'leverage machine' && /assist/i.test(e.n)).id

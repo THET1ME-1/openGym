@@ -2785,4 +2785,7 @@ export default {
   'How is it loaded?': 'Nasıl yüklenir?',
   'With plates': 'Plakalarla',
   'With a pin stack': 'Pimli ağırlık bloğuyla',
+  'Plates, left and right': 'Plakalar sağda ve solda',
+  'One stack of plates': 'Plakalar tek yığında',
+  'No plates': 'Plakasız',
 }

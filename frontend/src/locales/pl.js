@@ -2785,4 +2785,7 @@ export default {
   'How is it loaded?': 'Jak się ją obciąża?',
   'With plates': 'Talerzami',
   'With a pin stack': 'Stosem płyt',
+  'Plates, left and right': 'Talerze z lewej i prawej',
+  'One stack of plates': 'Talerze na jednym stosie',
+  'No plates': 'Bez talerzy',
 }
