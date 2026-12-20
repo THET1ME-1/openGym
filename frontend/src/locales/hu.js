@@ -2791,7 +2791,4 @@ export default {
   'Plates, left and right': 'Tárcsák bal és jobb oldalon',
   'One stack of plates': 'Tárcsák egy halomban',
   'No plates': 'Tárcsák nélkül',
-  'Picture from the catalogue': 'Kép a katalógusból',
-  'Another picture': 'Másik kép',
-  'No picture': 'Nincs kép',
 }

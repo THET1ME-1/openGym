@@ -2785,7 +2785,4 @@ export default {
   'Plates, left and right': 'Млинці зліва і справа',
   'One stack of plates': 'Млинці в одну стопку',
   'No plates': 'Без млинців',
-  'Picture from the catalogue': 'Картинка з каталогу',
-  'Another picture': 'Інша картинка',
-  'No picture': 'Без картинки',
 }

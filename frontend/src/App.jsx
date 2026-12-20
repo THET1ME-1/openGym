@@ -6,6 +6,7 @@ import { useUI } from './store/useUI.js'
 import { bindUI } from './components/ui.jsx'
 import { setWeightDecimals, todayISO } from './lib/format.js'
 import { programOnDates } from './lib/cycle.js'
+import { withGymupPictures } from './lib/gymup-pictures.js'
 import { applyTintFallback } from './lib/accent.js'
 import { ACCENTS } from './lib/format.js'
 import { applyTheme, themeKey, themeMode, themeSeed } from './lib/theme.js'
@@ -193,6 +194,12 @@ function Shell() {
     if (!ready || S.forkCycle === 1) return
     useStore.getState().update(s => { programOnDates(s, todayISO()); s.forkCycle = 1 })
   }, [ready, S.forkCycle])
+  // Fork: the owner's exercises from GymUp get the catalogue picture of what they are
+  // (lib/gymup-pictures.js); a photo of their own, a picture picked or "No picture" stays.
+  useEffect(() => {
+    if (!ready || withGymupPictures(S.customEx) === S.customEx) return
+    useStore.getState().update(s => { s.customEx = withGymupPictures(s.customEx) })
+  }, [ready, S.customEx])
   // Same shape as the language: a module-level display setting, pushed when it changes (#139).
   useEffect(() => { setWeightDecimals(S.wdec) }, [S.wdec])
   useEffect(() => { document.documentElement.lang = lang }, [langV, lang])

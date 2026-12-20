@@ -1182,15 +1182,6 @@ function ExerciseDetail({ ex: opened, close }) {
       <button className="hm-ghost" onClick={() => { close(); customExSheet(ex) }}><Icon name="pencil" />{t('Edit')}</button>
       <button className="hm-ghost exd-danger" onClick={() => deleteCustomEx(ex, close)}><Icon name="trash" />{t('Delete')}</button>
     </div>}
-    {/* Fork: your own exercise without a photo of its own can show the picture of a catalogue
-        exercise like it (lib/exercises.js pictureOf); the picker lists the same muscle first. */}
-    {isCustomEx(ex) && !mediaOf(ex) && <div className="exd-pair">
-      <button className="hm-ghost" onClick={() => exercisePicker(pick => {
-        if (!pick || isCustomEx(pick)) return
-        update(s => { const c = (s.customEx || []).find(x => x.id === ex.id); if (c) c.picFrom = pick.id })
-      }, { title: t('Picture from the catalogue'), like: ex.id, catalogue: true })}><Icon name="image" />{ex.picFrom ? t('Another picture') : t('Picture from the catalogue')}</button>
-      {ex.picFrom && <button className="hm-ghost" onClick={() => update(s => { const c = (s.customEx || []).find(x => x.id === ex.id); if (c) delete c.picFrom })}><Icon name="xmark" />{t('No picture')}</button>}
-    </div>}
 
     {/* what you did on it: the figures, the curve, and the sessions one tap away */}
     {last && <section className="exd-blk">
@@ -1520,7 +1511,7 @@ function usageMap(st) {
 }
 // The swap pickers' own scope (#473): exercises sharing the swapped exercise's target muscle.
 const SAME = '≈'
-function ExercisePicker({ onPick, title, close, like, actionIcon, backups, catalogue = false }) {
+function ExercisePicker({ onPick, title, close, like, actionIcon, backups }) {
   const st = useStore(s => s.S)
   const isSwap = !!like || title === t('Swap exercise') || title === t('Replace exercise') || title === 'Swap exercise' || title === 'Replace exercise'
   const quickIcon = actionIcon || (isSwap ? 'swap' : 'plus')
@@ -1550,8 +1541,7 @@ function ExercisePicker({ onPick, title, close, like, actionIcon, backups, catal
   const bpStrip = useRef(null), eqStrip = useRef(null), catStrip = useRef(null)
   const onSearchFocus = useSheetKeyboard(searchRef)
   const moreRef = useAutoMore(() => setShown(s => s + 50))
-  // Fork: a picture for your own exercise comes from the catalogue alone (`catalogue`).
-  const all = catalogue ? allExercises(st).filter(e => !isCustomEx(e)) : allExercises(st)
+  const all = allExercises(st)
   const profile = activeProfile(st)
   const inScope = e => bp === '★' ? usage[e.id] : bp === '☆' ? isFav(st, e.id) : (!bp || e.bp === bp)
   let inPart = searchExercises(bp === SAME ? sameMuscleFirst(all, likeEx) : all.filter(inScope), q)
@@ -1648,7 +1638,7 @@ function ExercisePicker({ onPick, title, close, like, actionIcon, backups, catal
     </div>}
     <section className="pk-blk">
     <div className={'list' + (st.exerciseView === 'cards' ? ' ex-grid' : '')}>
-      {!special && !catalogue && <div className="item ex-new" {...tappable(() => customExSheet(null, ex => onPick(ex), q.trim()))}>
+      {!special && <div className="item ex-new" {...tappable(() => customExSheet(null, ex => onPick(ex), q.trim()))}>
         <div className="thumb thumb-x"><Icon name="plusCircle" /></div>
         <div className="grow"><div className="tt">{t('Create your own exercise')}</div><div className="ss">{t('name + body part, and a photo or video if you like')}</div></div><Icon name="plus" className="chev" />
       </div>}
@@ -1672,7 +1662,7 @@ function ExercisePicker({ onPick, title, close, like, actionIcon, backups, catal
 // `like` is the exercise a swap or a replace is away from: the picker then opens on the ones that
 // train the same muscle, same equipment first (#473).
 // `backups`: the slot's planned substitutes (lib/routine-backups.js), listed first in a swap.
-export const exercisePicker = (onPick, { title, like, actionIcon, backups, catalogue } = {}) => openPage(close => <ExercisePicker onPick={onPick} title={title} like={like} actionIcon={actionIcon} backups={backups} catalogue={catalogue} close={close} />)
+export const exercisePicker = (onPick, { title, like, actionIcon, backups } = {}) => openPage(close => <ExercisePicker onPick={onPick} title={title} like={like} actionIcon={actionIcon} backups={backups} close={close} />)
 
 /** Start a safe swap for one exact active-workout occurrence. */
 export function swapActiveWorkoutExercise(index) {

@@ -119,7 +119,7 @@ export default function Exercises() {
 
   // Your exercises: from the log, newest first; the body part narrows them too. Hidden while
   // searching, where the results already put yours first.
-  const mineAll = useMemo(() => yourExercises(S), [S.workouts])
+  const mineAll = useMemo(() => yourExercises(S), [S.workouts, S.customEx])
   const mine = mineAll.map(m => ({ ...m, ex: byId.get(m.id) })).filter(m => m.ex && (!bp || m.ex.bp === bp))
   const mineShown = allMine ? mine : mine.slice(0, 4)
 

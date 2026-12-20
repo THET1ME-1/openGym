@@ -2792,7 +2792,4 @@ export default {
   'Plates, left and right': 'Блины слева и справа',
   'One stack of plates': 'Блины в одну стопку',
   'No plates': 'Без блинов',
-  'Picture from the catalogue': 'Картинка из каталога',
-  'Another picture': 'Другая картинка',
-  'No picture': 'Без картинки',
 }

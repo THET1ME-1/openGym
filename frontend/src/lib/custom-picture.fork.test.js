@@ -20,6 +20,13 @@ describe('a picture from the catalogue for your own exercise', () => {
     expect(pictureOf(EXIDX[ROW])).toBe(null)
     registerCustom([])
   })
+  it('a copy kept from before the picture was set shows it too', () => {
+    const old = { id: 'c5', n: 'w', custom: true }
+    registerCustom([old])
+    registerCustom([{ ...old, picFrom: ROW }])
+    expect(pictureOf(old)).toBe(EXIDX[ROW])
+    registerCustom([])
+  })
   it('is kept on the phone like the plan’s own pictures', () => {
     const mine = { id: 'c4', n: 'z', custom: true, picFrom: ROW }
     registerCustom([mine])

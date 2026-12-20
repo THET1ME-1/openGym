@@ -2808,7 +2808,4 @@ export default {
   'Plates, left and right': 'Scheiben links und rechts',
   'One stack of plates': 'Scheiben auf einem Stapel',
   'No plates': 'Ohne Scheiben',
-  'Picture from the catalogue': 'Bild aus dem Katalog',
-  'Another picture': 'Anderes Bild',
-  'No picture': 'Kein Bild',
 }

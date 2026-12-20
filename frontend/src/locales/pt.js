@@ -2788,7 +2788,4 @@ export default {
   'Plates, left and right': 'Anilhas à esquerda e à direita',
   'One stack of plates': 'Anilhas em uma só pilha',
   'No plates': 'Sem anilhas',
-  'Picture from the catalogue': 'Imagem do catálogo',
-  'Another picture': 'Outra imagem',
-  'No picture': 'Sem imagem',
 }

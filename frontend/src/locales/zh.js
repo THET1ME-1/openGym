@@ -2788,7 +2788,4 @@ export default {
   'Plates, left and right': '左右挂片',
   'One stack of plates': '单侧叠片',
   'No plates': '不挂片',
-  'Picture from the catalogue': '用目录里的图',
-  'Another picture': '换一张图',
-  'No picture': '不用图',
 }

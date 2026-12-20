@@ -2788,7 +2788,4 @@ export default {
   'Plates, left and right': 'Plakalar sağda ve solda',
   'One stack of plates': 'Plakalar tek yığında',
   'No plates': 'Plakasız',
-  'Picture from the catalogue': 'Katalogdan görsel',
-  'Another picture': 'Başka görsel',
-  'No picture': 'Görsel yok',
 }

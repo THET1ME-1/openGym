@@ -2788,7 +2788,4 @@ export default {
   'Plates, left and right': '좌우에 원판',
   'One stack of plates': '한 줄로 원판',
   'No plates': '원판 없음',
-  'Picture from the catalogue': '카탈로그 이미지',
-  'Another picture': '다른 이미지',
-  'No picture': '이미지 없음',
 }

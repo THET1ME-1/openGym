@@ -112,9 +112,12 @@ export const isCustomEx = ex => !!ex && typeof ex === 'object' && !BUILTIN.has(e
 // catalogue entry itself, never a custom one shadowing its id; null when there is none.
 let catById = null
 export const pictureOf = ex => {
-  if (!isCustomEx(ex) || !ex.picFrom) return null
+  if (!isCustomEx(ex)) return null
+  // a copy kept from before the picture was set reads the exercise as it is now
+  const from = ex.picFrom ?? EXIDX[ex.id]?.picFrom
+  if (!from) return null
   if (!catById) catById = new Map(CATALOGUE.map(e => [e.id, e]))
-  return catById.get(ex.picFrom) || null
+  return catById.get(from) || null
 }
 
 // The stored list with the flag put back on every entry that lost it — the same array when
