@@ -2797,4 +2797,5 @@ export default {
   'From {0} on': 'Od {0}',
   'This week is over and stays as it went.': 'Ten tydzień minął i zostaje bez zmian.',
   'Hold its tab or tap it twice to run it.': 'Przytrzymaj kartę lub stuknij ją dwa razy, aby uruchomić.',
+  'Colour and icon': 'Kolor i ikona',
 }

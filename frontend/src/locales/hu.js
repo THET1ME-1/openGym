@@ -2800,4 +2800,5 @@ export default {
   'From {0} on': '{0}-tól',
   'This week is over and stays as it went.': 'Ez a hét elmúlt, és úgy marad, ahogy volt.',
   'Hold its tab or tap it twice to run it.': 'Tartsd nyomva a fülét, vagy koppints rá kétszer az indításhoz.',
+  'Colour and icon': 'Szín és ikon',
 }

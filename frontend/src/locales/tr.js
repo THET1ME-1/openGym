@@ -2797,4 +2797,5 @@ export default {
   'From {0} on': '{0} itibarıyla',
   'This week is over and stays as it went.': 'Bu hafta geçti ve olduğu gibi kalır.',
   'Hold its tab or tap it twice to run it.': 'Başlatmak için sekmesini basılı tutun ya da iki kez dokunun.',
+  'Colour and icon': 'Renk ve simge',
 }

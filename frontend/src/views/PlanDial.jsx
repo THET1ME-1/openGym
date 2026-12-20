@@ -18,6 +18,7 @@ import { DAY_PALETTE, routineColor, setRoutineColor } from '../lib/day-colors.js
 import { exerciseSummary } from '../lib/home-calendar.js'
 import { copyRoutine } from '../lib/routines.js'
 import { dayOverrideSheet, menuSheet, confirmSheet, starterPlanSheet, exportPlanFile, printWholePlan, importPlanFile, planHasRoutines } from '../sheets.jsx'
+import { dayLookSheet } from '../components/DayLookSheet.jsx'
 import './home.css'
 import './plan.css'
 
@@ -318,7 +319,7 @@ export default function PlanDial() {
       title: r.name,
       items: [
         { icon: 'pencil', label: t('Edit'), onClick: () => nav('/plan/r/' + id) },
-        { icon: 'palette', label: t('Day colour'), onClick: () => colorSheet(id) },
+        { icon: 'palette', label: t('Colour and icon'), onClick: () => dayLookSheet(id) },
         { icon: 'copy', label: t('Copy'), onClick: () => { const copy = copyRoutine(r, t('Copy')); update(s => { s.routines.push(copy); placeCopyNextTo(s, id, copy.id, today, Date.now(), fallback) }) } },
         programs.length > 1 && { icon: 'folder', label: t('Move “{0}” to', r.name), onClick: () => menuSheet({
           title: t('Move “{0}” to', r.name),
@@ -329,7 +330,6 @@ export default function PlanDial() {
       ].filter(Boolean),
     })
   }
-  const colorSheet = id => useUI.getState().openSheet(close => <ColorPick id={id} close={close} />)
 
   if (!p) return <div className="home narrow pl">
     <div className="pl-empty">
@@ -426,7 +426,7 @@ function DayCardPlan({ S, r, index, total, onMenu, onEdit, onAdd }) {
   const sets = ex.reduce((n, e) => n + (Number(e.sets) || 0), 0)
   return <article className={'pl-card' + (open ? ' open' : '')} style={{ '--dc': routineColor(S, r.id) }}>
     <div className="hd">
-      <span className="gl"><Icon name={glyphOf(r.emoji)} /></span>
+      <button className="gl" onClick={() => dayLookSheet(r.id)} aria-label={t('Colour and icon')}><Icon name={glyphOf(r.emoji)} /></button>
       <div><div className="k">{t('Day {0} of {1}', index + 1, total)}</div><div className="ttl">{r.name}</div></div>
       <button className="more" onClick={onMenu} aria-label={t('Edit')}><Icon name="more" /></button>
     </div>
@@ -446,14 +446,3 @@ function DayCardPlan({ S, r, index, total, onMenu, onEdit, onAdd }) {
   </article>
 }
 
-// The day's colour, picked from the palette (lib/day-colors.js)
-function ColorPick({ id, close }) {
-  const S = useStore(s => s.S)
-  const update = useStore(s => s.update)
-  const cur = routineColor(S, id)
-  return <div className="dps">
-    <h3>{t('Day colour')}</h3>
-    <div className="pal">{DAY_PALETTE.map(c => <button key={c} style={{ '--sw': c }} className={c === cur ? 'on' : ''} aria-label={c} aria-pressed={c === cur}
-      onClick={() => { update(s => setRoutineColor(s, id, c)); close() }} />)}</div>
-  </div>
-}

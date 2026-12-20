@@ -2817,4 +2817,5 @@ export default {
   'From {0} on': 'Ab {0}',
   'This week is over and stays as it went.': 'Diese Woche ist vorbei und bleibt, wie sie war.',
   'Hold its tab or tap it twice to run it.': 'Halte den Reiter gedrückt oder tippe zweimal, um es zu starten.',
+  'Colour and icon': 'Farbe und Symbol',
 }

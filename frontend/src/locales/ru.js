@@ -2801,4 +2801,5 @@ export default {
   'From {0} on': 'С {0} и дальше',
   'This week is over and stays as it went.': 'Неделя прошла и останется как была.',
   'Hold its tab or tap it twice to run it.': 'Удержите вкладку или нажмите на неё дважды, чтобы запустить.',
+  'Colour and icon': 'Цвет и значок',
 }

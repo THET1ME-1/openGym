@@ -398,3 +398,19 @@ body.wf-on.resting #app,body.wf-on.no-tabbar.resting #app{padding-bottom:calc(24
 .pg-sub{font-size:13px;color:var(--label-2);margin-top:2px}
 
 @media (prefers-reduced-motion:reduce){.pageview{animation:none}}
+
+/* A day's colour and icon on one sheet (components/DayLookSheet.jsx): the day as it looks on top,
+   the palette in one scrolling row, the icons by group, the one picked in the day's colour */
+.dlook-h{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.dlook-h .gl{width:52px;height:52px;border-radius:50%;background:var(--dc);color:var(--on-cal);display:grid;place-items:center;font-size:24px;flex:none;transition:background-color .3s var(--ease-h)}
+.dlook-h h3{margin:0;font:500 22px/1.15 Jost,system-ui,sans-serif;letter-spacing:-.01em;min-width:0;overflow-wrap:anywhere}
+.dlook-s{padding:0 2px 8px}
+.dlook .pal{display:flex;flex-wrap:nowrap;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 16px;padding:4px 16px 6px}
+.dlook .pal::-webkit-scrollbar{display:none}
+.dlook .pal button{flex:none;width:48px;height:48px;border-radius:50%;background:var(--sw)}
+.dlook .pal button.on{box-shadow:0 0 0 3px var(--bg-el),0 0 0 5px var(--label)}
+.dlook-g{margin-bottom:14px}
+.dlook .glyph-cell.on{background:var(--dc);color:var(--on-cal)}
+/* the day's own button on its screen: its colour and icon, the way in to change them */
+.hdr .iconbtn.day-look{background:var(--dc);color:var(--on-cal)}
+.lrow .day-sw{width:28px;height:28px;border-radius:50%;background:var(--dc);color:var(--on-cal);display:grid;place-items:center;font-size:15px;flex:none}
