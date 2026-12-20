@@ -402,7 +402,10 @@ body.wf-on.resting #app,body.wf-on.no-tabbar.resting #app{padding-bottom:calc(24
 /* A training day's icon from MingCute (lib/mingcute.js): filled, not stroked. On a pastel, the
    rimmed copy under it (.halo .h) is the same shape with a stroke round it. */
 .icn.icn-fill{fill:currentColor;stroke:none}
-.halo .icn-fill.h{stroke:currentColor;stroke-width:3;stroke-linejoin:round}
+/* No rim round them (owner, 20.12.2026: "I don't like the borders on the icons"): on a pastel the
+   icon is its day's colour taken darker, so a yellow one still reads on the mint */
+.halo .icn-fill.h{display:none}
+.halo .icn-fill.f{color:color-mix(in oklab,var(--dc) 68%,var(--on-cal))}
 
 /* A day's colour and icon on one sheet (components/DayLookSheet.jsx): the day as it looks on top,
    the palette in one scrolling row, the icons by group, the one picked in the day's colour */
