@@ -103,7 +103,7 @@ button.wf-big{width:auto;padding:0 4px}
    many sets scroll sideways instead of running off the screen */
 .focus-dots{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;min-width:0;margin:0 -8px;padding:0 8px}
 .focus-dots::-webkit-scrollbar{display:none}
-.focus-dots button{flex:1 0 66px;height:52px;border-radius:26px;background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;line-height:1;color:var(--label-2);transition:background .35s cubic-bezier(.05,.7,.1,1),color .35s}
+.focus-dots button{flex:1 0 auto;min-width:66px;padding:0 12px;height:52px;border-radius:26px;background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;line-height:1;color:var(--label-2);transition:background .35s cubic-bezier(.05,.7,.1,1),color .35s}
 .focus-dots button small{display:flex;align-items:center;gap:3px;font-size:11px;color:var(--label-3);white-space:nowrap}
 .focus-dots button small .icn{font-size:12px}
 .focus-dots button span{font-size:15px;font-weight:500;white-space:nowrap}
