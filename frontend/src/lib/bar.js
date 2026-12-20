@@ -66,6 +66,27 @@ export function withBarDefault(S, eq, w) {
   return all
 }
 
+// Fork: your own bar weights, the row of bars on the plate screen of a workout. Kept per unit like
+// S.barDefaults, as S.barList = { kg: [0, 9, …], lb: […] }, a plain setting synced as a whole.
+// 0 (no bar) is always in it. Without a list for the unit: no bar and the bars gyms rack.
+const BAR_MAX = { kg: 100, lb: 220 }
+const tidyBars = (list, unit) => [...new Set([0, ...(Array.isArray(list) ? list : [])
+  .map(v => Math.round(Number(v) * 100) / 100)
+  .filter(v => Number.isFinite(v) && v >= 0 && v <= BAR_MAX[unit])])].sort((a, b) => a - b)
+
+/** Your bar weights for the profile unit, lightest first, 0 first. */
+export function barListOf(S) {
+  const unit = S?.unit === 'lb' ? 'lb' : 'kg'
+  const own = S?.barList && typeof S.barList === 'object' ? S.barList[unit] : null
+  return tidyBars(Array.isArray(own) ? own : barPicks(unit), unit)
+}
+
+/** A new S.barList with the profile unit's list set to `weights`; the other unit's is kept. */
+export function withBarList(S, weights) {
+  const unit = S?.unit === 'lb' ? 'lb' : 'kg'
+  return { ...(S?.barList && typeof S.barList === 'object' ? S.barList : {}), [unit]: tidyBars(weights, unit) }
+}
+
 /** S.barDefaults with the profile unit back on the built-in bars; the other unit's are kept. */
 export const withStandardBars = S => BAR_TYPES.reduce((all, eq) => withBarDefault({ unit: S?.unit, barDefaults: all }, eq, 0), S?.barDefaults)
 

@@ -9,11 +9,11 @@
 //
 // Logged weights stay the total on the bar (or the added load). Everything here is display.
 
-import { exerciseOf as exOf } from './exercises.js'
+import { exerciseOf as exOf, isAssisted } from './exercises.js'
 import { usesBar, barTypeWeight } from './bar.js'
 import { isBw } from './history.js'
 import { weightIncrement } from './progression.js'
-import { ownedWeightsFor, ownedFloor } from './dumbbells.js'
+import { ownedWeightsFor, ownedFloor, stackOf } from './dumbbells.js'
 
 /** The plate sizes the inventory editor lists, heaviest first, per unit. The kg list has the
  *  2, 1.5 and 1 kg change plates of gyms that stock whole and half kilos (#510, Discord "1 kg /
@@ -195,6 +195,9 @@ export function loadKindFor(S, cfgOrId) {
   const own = loadKindOf(S?.loadKind?.[cfg.id])
   if (own) return own
   if (usesBar(ex)) return 'pairs'
+  // Fork: a lever machine takes plates on its two horns, no bar (the owner's chest press). Not an
+  // assisted one, whose weight is help, and not one whose own stack is listed (S.stackWeights).
+  if (ex?.eq === 'leverage machine' && !isAssisted(ex) && !stackOf(S, ex.id).length) return 'pairs'
   if (ex?.eq === 'band' || ex?.eq === 'resistance band') return 'none'
   if (SINGLE_EQ.has(ex?.eq) || isBw(cfg)) return 'single'
   return 'none'
@@ -231,6 +234,34 @@ export function rowLoad(kind, weight, base, inv) {
   const stock = kind === 'single' ? (inv || []).map(p => ({ ...p, n: p.n * 2 })) : inv
   const { plates, missing } = plateStack(perSide, stock)
   return { kind, barOnly: false, perSide, plates, missing }
+}
+
+// Fork: the weight is built from the plates you put on, left and right (the plate screen of the
+// workout), rather than the plates worked out from a typed weight. A set keeps what was put on as
+// `pl: { L, R }` (kg or lb plates of the profile unit, heaviest nearest the middle) and its `w` is
+// the base plus both sides, so everything that reads `w` reads it as before.
+const cleanSide = a => (Array.isArray(a) ? a.map(Number).filter(p => Number.isFinite(p) && p > 0) : []).sort((x, y) => y - x)
+const sumPlates = a => a.reduce((t, p) => t + Math.round(p * 1000), 0) / 1000
+
+/**
+ * The plates on each side of a set that loads per side: the ones picked for it while they still
+ * add up to its weight, otherwise laid out from the weight (a set from before, or one whose
+ * weight was stepped), both sides alike. null for loading that has no sides.
+ */
+export function platesOfSet(set, kind, base, inv) {
+  if (kind !== 'pairs') return null
+  const b = Math.max(0, num(base)), w = num(set?.w)
+  const L = cleanSide(set?.pl?.L), R = cleanSide(set?.pl?.R)
+  if ((L.length || R.length) && Math.abs(b + sumPlates(L) + sumPlates(R) - w) < 0.001) return { L, R }
+  const load = rowLoad('pairs', w, b, inv)
+  const side = load && !load.barOnly ? load.plates.slice() : []
+  return { L: side, R: side.slice() }
+}
+
+/** The set with these plates on: `pl` kept, `w` the base plus both sides. */
+export function withSetPlates(set, pl, base) {
+  const L = cleanSide(pl?.L), R = cleanSide(pl?.R)
+  return { ...set, w: Math.round((Math.max(0, num(base)) + sumPlates(L) + sumPlates(R)) * 1000) / 1000, pl: { L, R } }
 }
 
 /** Two rows load the same when their stacks match, both are (or are not) bar-only, and the same amount is missing. */
