@@ -32,6 +32,7 @@ vi.mock('../store/useUI.js', () => {
   return { useUI }
 })
 vi.mock('react-router-dom', () => ({ useNavigate: () => (...a) => mocks.navs.push(a) }))
+vi.mock('../lib/nav.js', async orig => ({ ...(await orig()), pathBefore: () => mocks.before ?? null }))
 vi.mock('../lib/api.js', () => ({ api: vi.fn(path => Promise.resolve(path === '/api/account/passkeys' ? { passkeys: [] } : {})), webauthnOK: () => false, passkeyLogin: vi.fn(), passkeyRegister: vi.fn(), IS_ANDROID: false }))
 vi.mock('../lib/push.js', () => ({ pushSupported: () => mocks.push, enablePush: vi.fn(), disablePush: vi.fn(), sendTestPush: vi.fn(), syncPushSubscription: vi.fn(() => Promise.resolve(mocks.pushOn)) }))
 vi.mock('../lib/wakelock.js', () => ({ wakeLockSupported: () => true }))
@@ -360,6 +361,23 @@ describe('the pages', () => {
     expect(host.querySelector('.sp-back').textContent).toBe('Workout')
     act(() => host.querySelector('.sp-back').click())
     expect(mocks.navs.at(-1)).toEqual(['/settings/workout', { replace: true }])
+  })
+
+  // Fork: "‹ Settings" goes to Settings. Back through history only when Settings is what is under
+  // the page; a page opened straight from elsewhere went back there instead (the owner: Account
+  // opened from Home, its Settings button landed on Home).
+  it('the back button goes where it says, even when the page was opened from elsewhere', () => {
+    window.history.replaceState({ idx: 1 }, '')
+    mocks.before = '/home'
+    mount('alerts')
+    act(() => host.querySelector('.sp-back').click())
+    expect(mocks.navs.at(-1)).toEqual(['/settings', { replace: true }])
+    mocks.before = '/settings'
+    mount('alerts')
+    act(() => host.querySelector('.sp-back').click())
+    expect(mocks.navs.at(-1)).toEqual([-1])
+    mocks.before = null
+    window.history.replaceState(null, '')
   })
 
   it('a search hit flashes its row', () => {

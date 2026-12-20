@@ -72,7 +72,8 @@ export default function Home() {
       {S.checkIn !== false && <button className="hm-rb" onClick={() => nav('/checkin')} aria-label={t('Check in')}><Icon name="qr" /></button>}
       {/* No account (a guest, a phone kept local): a small mark on the profile, the words are in
           Settings → Account. A connection problem marks it in orange instead. */}
-      <button className="hm-rb av" onClick={() => nav(user ? '/settings' : '/settings/account')}
+      {/* The owner: the profile button opens Settings itself, signed in or not; Account is its first row. */}
+      <button className="hm-rb av" onClick={() => nav('/settings')}
         aria-label={t('Settings') + (trouble ? ', ' + t('Connection problem') : !user ? '. ' + t('Guest mode: your data lives only in this browser.') : '')}>
         {user?.name ? user.name.trim().charAt(0).toUpperCase() : <Icon name="person" />}
         {trouble ? <span className="tab-dot" aria-hidden="true" /> : !user && <span className="tab-dot guest" aria-hidden="true" />}

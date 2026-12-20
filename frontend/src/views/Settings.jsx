@@ -472,10 +472,13 @@ export default function Settings({ page = null, find = null, via = null, entryKe
   }
   // Back the way you came when there is a way (the browser's back, Android's back, this button
   // all do the same); a page opened from a link with nothing behind it goes up to its parent.
+  // Fork: the button says where it goes ("‹ Settings"), so it goes there. Back through history
+  // only when that page is the one underneath; a page opened straight from elsewhere (Home's
+  // profile button opens Account for a guest) goes up to the page its button names, in place.
+  const upPath = PAGES[page]?.parent ? '/settings/' + PAGES[page].parent : '/settings'
   const back = () => {
-    const up = PAGES[page]?.parent ? '/settings/' + PAGES[page].parent : '/settings'
-    if ((window.history.state?.idx || 0) > 0) nav(-1)
-    else nav(up, { replace: true })
+    if ((window.history.state?.idx || 0) > 0 && pathBefore() === upPath) nav(-1)
+    else nav(upPath, { replace: true })
   }
 
   /* ---------------- the pages ---------------- */
@@ -1068,7 +1071,7 @@ export default function Settings({ page = null, find = null, via = null, entryKe
       <div className="sp-nav">
         {/* Named by what it says ("Settings", "Workout"), so a voice command for the visible
             word finds it; the chevron is hidden from assistive tech. */}
-        <button className="sp-back" data-back={((window.history.state?.idx || 0) > 0 ? pathBefore() : null) || (parent ? '/settings/' + parent : '/settings')} onClick={back}>
+        <button className="sp-back" data-back={upPath} onClick={back}>
           <Icon name="chevronLeft" /><span>{parent ? t(PAGES[parent].title) : t('Settings')}</span>
         </button>
         <h1 className="sp-title">{t(PAGES[page].title)}</h1>
