@@ -2843,4 +2843,7 @@ export default {
   'Plates, left and right': 'أقراص يسارًا ويمينًا',
   'One stack of plates': 'أقراص في كومة واحدة',
   'No plates': 'بلا أقراص',
+  'Picture from the catalogue': 'صورة من الدليل',
+  'Another picture': 'صورة أخرى',
+  'No picture': 'بلا صورة',
 }

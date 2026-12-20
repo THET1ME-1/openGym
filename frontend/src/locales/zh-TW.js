@@ -2781,4 +2781,7 @@ export default {
   'Plates, left and right': '左右掛片',
   'One stack of plates': '單疊掛片',
   'No plates': '不掛片',
+  'Picture from the catalogue': '用目錄裡的圖',
+  'Another picture': '換一張圖',
+  'No picture': '不用圖',
 }

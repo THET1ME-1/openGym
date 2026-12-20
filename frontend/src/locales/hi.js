@@ -2788,4 +2788,7 @@ export default {
   'Plates, left and right': 'बाएँ और दाएँ प्लेटें',
   'One stack of plates': 'एक ढेर में प्लेटें',
   'No plates': 'बिना प्लेटों के',
+  'Picture from the catalogue': 'सूची से तस्वीर',
+  'Another picture': 'दूसरी तस्वीर',
+  'No picture': 'बिना तस्वीर',
 }

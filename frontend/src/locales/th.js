@@ -2799,4 +2799,7 @@ export default {
   'Plates, left and right': 'แผ่นน้ำหนักซ้ายและขวา',
   'One stack of plates': 'แผ่นน้ำหนักกองเดียว',
   'No plates': 'ไม่ใช้แผ่นน้ำหนัก',
+  'Picture from the catalogue': 'รูปจากแคตตาล็อก',
+  'Another picture': 'รูปอื่น',
+  'No picture': 'ไม่มีรูป',
 }

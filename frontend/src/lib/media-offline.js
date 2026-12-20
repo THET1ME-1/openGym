@@ -7,7 +7,7 @@
 //
 // The list of kept files is saved beside them, so the first render after a start already knows
 // what is on the phone; the folder itself is read after that and has the last word.
-import { EXIDX, MEDIA_REMOTE, figureOf, isCustomEx, mediaFiles, setMediaResolver } from './exercises.js'
+import { EXIDX, MEDIA_REMOTE, figureOf, isCustomEx, mediaFiles, pictureOf, setMediaResolver } from './exercises.js'
 
 const INDEX_KEY = 'gym_media_kept_v1'
 const FOLDER = 'exercise-media'
@@ -81,7 +81,8 @@ export function mediaNamesFor(S, index = EXIDX) {
   ;(S?.active?.entries || []).forEach(e => { if (e?.id) ids.add(e.id) })
   const figure = figureOf(S), out = new Set()
   for (const id of ids) {
-    const ex = index[id]
+    // your own exercise with a catalogue picture keeps that picture on the phone too
+    const ex = isCustomEx(index[id]) ? pictureOf(index[id]) : index[id]
     if (!ex || isCustomEx(ex)) continue
     const { still, clip } = mediaFiles(ex, figure)
     if (still) out.add(still)

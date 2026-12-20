@@ -2835,4 +2835,7 @@ export default {
   'Plates, left and right': 'Viktskivor till vänster och höger',
   'One stack of plates': 'Viktskivor i en stapel',
   'No plates': 'Utan viktskivor',
+  'Picture from the catalogue': 'Bild från katalogen',
+  'Another picture': 'Annan bild',
+  'No picture': 'Ingen bild',
 }

@@ -2788,4 +2788,7 @@ export default {
   'Plates, left and right': 'Discos a izquierda y derecha',
   'One stack of plates': 'Discos en una sola pila',
   'No plates': 'Sin discos',
+  'Picture from the catalogue': 'Imagen del catálogo',
+  'Another picture': 'Otra imagen',
+  'No picture': 'Sin imagen',
 }

@@ -107,6 +107,16 @@ export const isBuiltinEx = ex => BUILTIN.has(ex)
 export const isCustomEx = ex => !!ex && typeof ex === 'object' && !BUILTIN.has(ex) &&
   (ex.custom === true || customIds.has(ex.id))
 
+// Fork: one of your own exercises may show the picture of a catalogue exercise it is like
+// (`picFrom`, that exercise's id): the owner's exercises brought over from GymUp have none. The
+// catalogue entry itself, never a custom one shadowing its id; null when there is none.
+let catById = null
+export const pictureOf = ex => {
+  if (!isCustomEx(ex) || !ex.picFrom) return null
+  if (!catById) catById = new Map(CATALOGUE.map(e => [e.id, e]))
+  return catById.get(ex.picFrom) || null
+}
+
 // The stored list with the flag put back on every entry that lost it — the same array when
 // nothing is missing, so a copy that is already right is never rewritten. The entry keeps its own
 // `_ts`: the heal is no edit, and a newer stamp would let it win a merge over a real rename made

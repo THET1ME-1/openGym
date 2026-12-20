@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { imgSrc, gifSrc, isVideoSrc, isCustomEx, figureOf } from '../lib/exercises.js'
+import { imgSrc, gifSrc, isVideoSrc, isCustomEx, figureOf, pictureOf } from '../lib/exercises.js'
+import { mediaOf, cleanUrl } from '../lib/media-refs.js'
 import { MOBILE } from '../lib/mobile.js'
 import { useStore } from '../store/useStore.js'
 import { t, exerciseNameFor } from '../lib/i18n.js'
@@ -11,7 +12,14 @@ import { useAnimSources } from './Animations.jsx'
 // photo, GIF, video or link, from the local media store — and never through imgSrc/gifSrc, which
 // name files of the shipped dataset (a stray img/gif on a custom exercise, written by a fork, is
 // ignored). The split is by component, not by branch, so each side keeps its own hooks in order.
+// Fork: your own exercise without a photo or video of its own shows the catalogue exercise it
+// is like, when you picked one (lib/exercises.js pictureOf).
+const ownMedia = ex => !!(mediaOf(ex) || cleanUrl(ex?.url))
+const borrowed = ex => (isCustomEx(ex) && !ownMedia(ex) ? pictureOf(ex) : null)
+
 export default function Media(p) {
+  const pic = borrowed(p.ex)
+  if (pic) return <BuiltinMedia {...p} ex={pic} />
   return isCustomEx(p.ex) ? <CustomMedia {...p} /> : <BuiltinMedia {...p} />
 }
 
@@ -167,6 +175,8 @@ export function autoplayClip(el) {
 // broken-image glyph in a list of them (#281). The failure is remembered per image, so a list
 // that re-renders does not ask again; a new exercise in the same slot tries its own.
 export function Thumb(p) {
+  const pic = borrowed(p.ex)
+  if (pic) return <BuiltinThumb {...p} ex={pic} />
   return isCustomEx(p.ex) ? <CustomThumb {...p} /> : <BuiltinThumb {...p} />
 }
 function BuiltinThumb({ ex }) {

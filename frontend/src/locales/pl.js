@@ -2788,4 +2788,7 @@ export default {
   'Plates, left and right': 'Talerze z lewej i prawej',
   'One stack of plates': 'Talerze na jednym stosie',
   'No plates': 'Bez talerzy',
+  'Picture from the catalogue': 'Obraz z katalogu',
+  'Another picture': 'Inny obraz',
+  'No picture': 'Bez obrazu',
 }
