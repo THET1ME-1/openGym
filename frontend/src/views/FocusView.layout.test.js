@@ -20,7 +20,9 @@ describe('Focus mode stays on the screen (#655)', () => {
     const row = rule('.focus-dots')
     expect(row).toMatch(/overflow-x:auto/)
     expect(row).toMatch(/min-width:0/)
-    expect(rule('.focus-dots button')).toMatch(/flex:1 0 66px/)
+    // fork: a capsule never shrinks below its text ("Л 12 · П 12"), the row scrolls instead
+    expect(rule('.focus-dots button')).toMatch(/flex:1 0 auto/)
+    expect(rule('.focus-dots button')).toMatch(/min-width:66px/)
   })
 
   it('breaks a long exercise or superset name instead of widening the card', () => {
