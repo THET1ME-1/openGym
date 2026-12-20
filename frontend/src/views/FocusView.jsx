@@ -27,6 +27,8 @@ import { adjustRestSheet } from '../components/RestTimer.jsx'
 import { Rig, Stack, stackWindow } from '../components/Rig.jsx'
 import { platePage, saveExerciseBar } from '../components/PlatePage.jsx'
 import Icon from '../components/Icon.jsx'
+import Media from '../components/Media.jsx'
+import { hasWorkoutMedia } from '../components/WorkoutThumb.jsx'
 import { Button, Stepper } from '../components/ui.jsx'
 import './FocusView.css'
 
@@ -414,6 +416,11 @@ export default function FocusView({
 
     <header className="focus-card-header">
       <h2 className={exerciseNameClass(ex)}>{exerciseNameFor(ex)}</h2>
+      {/* The exercise's own animation beside its name (it was the big block on top of the old
+          card); a tap opens the exercise with it large. Off when animations are off in Settings. */}
+      {S.gifSize !== 'off' && hasWorkoutMedia(ex) && <button type="button" className="wf-pic" aria-label={t('Details')} onClick={() => exerciseDetailSheet(ex)}>
+        <Media ex={ex} compact />
+      </button>}
     </header>
     {(lastLine || guidance) && <div className="wf-meta">
       {lastLine && <button type="button" className="wf-last" onClick={() => exerciseHistorySheet(entry.id)}>
