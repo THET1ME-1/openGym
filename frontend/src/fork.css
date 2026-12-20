@@ -193,10 +193,12 @@ input[type=range]{accent-color:var(--acc)}
 /* part done: the bead half filled from the bottom, the way a glass fills */
 .wchip.partial{background:linear-gradient(to top,var(--cal) 50%,var(--surface) 50%);color:var(--label);box-shadow:none}
 .wchip.cur,.wchip.done.cur,.wchip.partial.cur{background:var(--label);color:var(--bg);box-shadow:none}
-/* The owner, 20.12.2026: «Мне овалы не нравятся». The workout screen's keys are squares with soft
-   corners, not circles: the header buttons, the exercise beads, −/+ and the options key. */
-.wf-hdr .hdr.whdr-bar>.hm-rb{width:48px;height:48px;font-size:20px;border-radius:16px}
-.wf-hdr .wchip{min-width:34px;height:34px;padding:0 8px;font-size:14px;border-radius:11px}
+/* The owner, 20.12.2026: «Мне овалы не нравятся». The keys were squeezed narrower than tall in a
+   tight row, so a circle read as an oval. Now each is an exact square with soft corners that never
+   shrinks (the chain scrolls instead): the header buttons, the beads, −/+ and the options key. */
+.wf-hdr .hdr.whdr-bar>.hm-rb{width:48px;height:48px;flex:none;font-size:20px;border-radius:16px}
+.wf-hdr .wchip{width:34px;min-width:34px;height:34px;flex:none;padding:0;font-size:14px;border-radius:11px}
+.wf-rb,.wf-act .wf-opt,.wf-skip,.wf-sidechk{flex:none}
 .wf-rb{border-radius:13px}
 .wf-vals.rows .wf-rb{border-radius:17px}
 .wf-step.sm .wf-rb{border-radius:12px}
