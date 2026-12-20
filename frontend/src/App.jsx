@@ -5,7 +5,7 @@ import { useStore } from './store/useStore.js'
 import { useUI } from './store/useUI.js'
 import { bindUI } from './components/ui.jsx'
 import { setWeightDecimals, todayISO } from './lib/format.js'
-import { programOnDates, datePrograms } from './lib/cycle.js'
+import { programOnDates, datePrograms, mendRotation } from './lib/cycle.js'
 import { withGymupPictures } from './lib/gymup-pictures.js'
 import { applyTintFallback } from './lib/accent.js'
 import { ACCENTS } from './lib/format.js'
@@ -194,6 +194,12 @@ function Shell() {
     if (!ready || S.forkCycle === 1) return
     useStore.getState().update(s => { programOnDates(s, todayISO()); s.forkCycle = 1 })
   }, [ready, S.forkCycle])
+  // Fork: a program started from Plan up to 1.5.7 ran on the days of the program before; it gets
+  // its own back once (lib/cycle.js mendRotation), S.forkMend marks it done
+  useEffect(() => {
+    if (!ready || S.forkMend === 1) return
+    useStore.getState().update(s => { mendRotation(s, todayISO()); s.forkMend = 1 })
+  }, [ready, S.forkMend])
   // Fork: the running program learns the day it counts from (lib/cycle.js datePrograms), so the
   // month on Home stops marking missed the dates before it ran
   useEffect(() => {

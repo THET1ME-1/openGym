@@ -2,8 +2,9 @@
 // default a program gets before it has one, and every change Plan's dial makes. Changes take the
 // draft `s` of an update(); they always write the whole week of that program, normalised first.
 
-import { WEEK, addDays, circleOf, slotOf, slotDate, cycleIdsOn, daysBetween, weekOf, weekDays, weekStartOf } from './cycle-core.js'
+import { WEEK, addDays, circleOf, slotOf, slotDate, cycleIdsOn, daysBetween, weekOf, weekDays, weekStartOf, defaultCycle } from './cycle-core.js'
 import { programsOf } from './programs.js'
+import { uid } from './format.js'
 import { stopPass, scheduleModeOf } from './rotation.js'
 import { queueOf } from './queue.js'
 
@@ -137,11 +138,23 @@ export function arrangeCycle(s, id, kind, today, opts) {
 /** Runs program `id` on its week: the loop of the program before stops, its order is kept. */
 export function activateCycle(s, id, today) {
   if (!Array.isArray(s.programs)) s.programs = programsOf(s).map(p => ({ id: p.id, name: p.name, emoji: p.emoji, days: [...p.days] }))
+  const program = s.programs.find(p => p.id === id)
+  if (!program) return
+  mendRotation(s, today)
   // Fork (owner, 20.12.2026): a program started counts from that day, the running one keeps its day
   const runs = s.scheduleMode === 'cycle' && s.activeProgramId === id
   // The program left marks the day (`to`): picked again the same day, it goes on where it was
   const was = s.scheduleMode === 'cycle' && s.activeProgramId && !runs ? s.activeProgramId : null
   if (was && programsOf(s).some(p => p.id === was)) edit(s, was, today).to = today
+  // Fork (owner, 20.12.2026: "I picked this program, why are the days of the other one here?"):
+  // the running program's days are read from the loop (lib/programs.js programsOf). The days the
+  // loop holds go back to the program they are of, and the loop takes the new program's days.
+  if (s.activeProgramId !== id) {
+    const prev = s.programs.find(p => p.id === s.activeProgramId)
+    const known = new Set((s.routines || []).map(r => r.id))
+    if (prev && Array.isArray(s.rotation?.sequence)) prev.days = s.rotation.sequence.filter(d => d === 'rest' || known.has(d))
+    s.rotation = { id: uid(), sequence: [...program.days], label: program.name }
+  }
   const c = edit(s, id, today)
   const back = !runs && c.from && c.to === today
   if (!runs && !back) {
@@ -153,6 +166,34 @@ export function activateCycle(s, id, today) {
   stopPass(s, today)
   s.activeProgramId = id
   s.scheduleMode = 'cycle'
+}
+
+/**
+ * Fork: up to 1.5.7 a program started from Plan left the loop with the days of the program before,
+ * so it ran on those days and its own looked "outside programs". The loop goes back to the
+ * program whose days it holds (the one with exactly those days, or the one it is named for) and
+ * the running program gets its own; a week written from the other program's days is laid out
+ * again from its own, its start day kept. True when it mended.
+ */
+export function mendRotation(s, today) {
+  const seq = s?.rotation?.sequence
+  if (s?.scheduleMode !== 'cycle' || !Array.isArray(seq) || !Array.isArray(s.programs)) return false
+  const active = s.programs.find(p => p.id === s.activeProgramId)
+  if (!active || !Array.isArray(active.days)) return false
+  const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i])
+  if (same(active.days, seq)) return false
+  const others = s.programs.filter(p => p.id !== active.id && Array.isArray(p.days))
+  const owner = others.find(p => same(p.days, seq))
+    || (s.rotation.label && s.rotation.label !== active.name ? others.find(p => p.name === s.rotation.label) : null)
+  if (!owner) return false
+  owner.days = [...seq]
+  s.rotation = { id: uid(), sequence: [...active.days], label: active.name }
+  const c = s.cycles?.[active.id]
+  if (c && Array.isArray(c.days) && c.days.some(d => !active.days.includes(d.id))) {
+    s.cycles[active.id] = { ...c, days: defaultCycle(s, active.days).days }
+    settleCycle(s, active.id, today)
+  }
+  return true
 }
 
 /**
